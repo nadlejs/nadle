@@ -15,9 +15,34 @@ Before installing Nadle, make sure you have:
 - npm 10.x or later (or yarn/pnpm)
 - TypeScript 5.8+ (recommended)
 
-## Quick Install
+## Quick Start
 
-You can install Nadle using your preferred package manager:
+The fastest way to start is the project scaffolder. Run it in the root of an existing project:
+
+::: code-group
+
+```bash [npm]
+npm create nadle
+```
+
+```bash [yarn]
+yarn create nadle
+```
+
+```bash [pnpm]
+pnpm create nadle
+```
+
+:::
+
+It detects your package manager, installs `nadle` as a dev dependency, turns the task-like
+scripts in your `package.json` into tasks, and writes a `nadle.config.ts`. Pass `--yes` to skip the
+prompts. When it finishes it prints the command that starts your first run, such as
+`npx nadle build` with npm, `pnpm nadle build` with pnpm or `yarn nadle build` with yarn.
+
+## Manual Install
+
+You can also install Nadle yourself with your preferred package manager:
 
 ::: code-group
 
@@ -35,13 +60,41 @@ pnpm add -D nadle
 
 :::
 
-After installation, verify that Nadle is working correctly:
+A local install does not put `nadle` on your shell `PATH`. Typing `nadle` in a terminal fails with
+`command not found`; run it through your package manager instead. After installation, verify that
+Nadle is working correctly:
 
-```bash
-nadle --version
+::: code-group
+
+```bash [npm]
+npx nadle --version
 ```
 
+```bash [yarn]
+yarn nadle --version
+```
+
+```bash [pnpm]
+pnpm nadle --version
+```
+
+:::
+
 You should see the current version of Nadle printed to your terminal.
+
+::: tip Scripts
+Inside `package.json` scripts the local binaries are on the `PATH`, so a script can call `nadle`
+directly and you can run it with `npm run`:
+
+```json
+{
+	"scripts": {
+		"build": "nadle build"
+	}
+}
+```
+
+:::
 
 ## Write nadle.config.ts
 
@@ -76,20 +129,20 @@ which depends on `hello` and logs a farewell message.
 Run it with:
 
 ```bash
-nadle goodbye
+npx nadle goodbye
 ```
 
-You should see the output:
+You should see output like this (timings vary):
 
 ```
-> Task hello started
-Hello from Nadle!
-✓ Task hello done in 1ms
-> Task goodbye started
-Goodbye, Nadle!
-✓ Task goodbye done in 0ms
-
-RUN SUCCESSFUL in 505ms (2 tasks executed)
+> Task hello STARTED
+Hello from nadle!
+✓ Task hello DONE 0ms
+> Task goodbye STARTED
+Goodbye, tak!
+✓ Task goodbye DONE 0ms
+RUN SUCCESSFUL in 5s
+2 tasks executed
 ```
 
 ## Installing a release minutes after it ships
