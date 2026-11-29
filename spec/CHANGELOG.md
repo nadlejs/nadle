@@ -8,6 +8,13 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.11.1 — 2026-11-29
+
+### Added
+
+- 04-execution: New "Pool Sizing" note. The limits of the worker pool are capped at the number of
+  scheduled tasks; a run with a single task still runs it in one worker.
+
 ## 4.11.0 — 2026-11-29
 
 ### Changed
