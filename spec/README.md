@@ -1,6 +1,6 @@
 # Nadle Specification
 
-**Version**: 4.13.1
+**Version**: 4.14.0
 
 This directory contains the language-agnostic specification for Nadle, a type-safe,
 Gradle-inspired task runner for Node.js.
