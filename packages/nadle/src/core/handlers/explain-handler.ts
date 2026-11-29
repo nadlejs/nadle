@@ -48,7 +48,8 @@ export class ExplainHandler extends BaseHandler {
 			this.context.logger.log(
 				stringify({
 					...explanation,
-					dependencies: [...scheduler.getDirectDependencies(taskId)].map(label)
+					dependencies: [...scheduler.getDirectDependencies(taskId)].map(label),
+					transitiveDependencies: [...scheduler.getTransitiveDependencies(taskId)].map(label)
 				})
 			);
 

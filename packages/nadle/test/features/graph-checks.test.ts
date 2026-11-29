@@ -24,7 +24,7 @@ describe.concurrent("--explain and --doctor on a broken graph", () => {
 				const { stdout, exitCode } = await settle(exec`--explain b --json`);
 
 				expect(exitCode).toBe(0);
-				expect(JSON.parse(stdout)).toMatchObject({ label: "b", dependencies: ["a"] });
+				expect(JSON.parse(stdout)).toMatchObject({ label: "b", dependencies: ["a"], transitiveDependencies: ["a"] });
 			}
 		}));
 
