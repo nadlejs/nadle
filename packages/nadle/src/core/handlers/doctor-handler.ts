@@ -6,8 +6,8 @@ import c from "tinyrainbow";
 import { getWorkspaceById, countDeclaredWorkspaces } from "@nadle/project-resolver";
 
 import { BaseHandler } from "./base-handler.js";
-import { checkInputs } from "./doctor-input-checks.js";
 import { stringify } from "../utilities/stringify.js";
+import { checkInputs } from "./doctor-input-checks.js";
 import { NadleError } from "../utilities/nadle-error.js";
 import { MaybeArray } from "../utilities/maybe-array.js";
 import { Declaration } from "../models/cache/declaration.js";

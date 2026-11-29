@@ -213,15 +213,14 @@ codes are unchanged.
 on the error stream naming the commands that support it (standard output, the output of the
 ignoring command and its exit code are unchanged):
 
-| Command             | JSON document                                                                                                                                                                                                               |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--list`            | An array of task objects, each with `name`, `label`, `group`, `description`, `dependsOn`, `inputs`, `outputs`, and `workspace`.                                                                                             |
-| `--list-workspaces` | An array of workspace objects, each with `id`, `label`, and `parent` (the id of the nearest enclosing workspace, or null for the root).                                                                                     |
-| `--dry-run`         | An object with the ordered execution `plan`; each entry has the task `id`, `label`, its implicit-dependency ids, and the passthrough arguments it would receive. With `--since`, also a `since` object (see Handler Chain). |
-| `--graph`           | An object describing the dependency graph: the requested `roots` and a `nodes` array, each node with `id`, `label`, explicit `dependencies`, and `implicitDependencies`. The `tree`/`mermaid` format choice is ignored.     |
-
-| `--explain` | An object describing one task: its `label`, whether it was `requestedDirectly`, the `pullPaths` that transitively request it, its `dependents`, its `dependencies` and `transitiveDependencies` (labels), declared `inputs`, and whether caching is enabled. |
-| `--doctor` | An object with `checks` (each with `status`, `message`, and, when it concerns a task, `task` and `suggestions`) and a `summary` of the `checks`, `warnings` and `errors` counts. The exit code is unchanged. |
+| Command             | JSON document                                                                                                                                                                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--list`            | An array of task objects, each with `name`, `label`, `group`, `description`, `dependsOn`, `inputs`, `outputs`, and `workspace`.                                                                                                                              |
+| `--list-workspaces` | An array of workspace objects, each with `id`, `label`, and `parent` (the id of the nearest enclosing workspace, or null for the root).                                                                                                                      |
+| `--dry-run`         | An object with the ordered execution `plan`; each entry has the task `id`, `label`, its implicit-dependency ids, and the passthrough arguments it would receive. With `--since`, also a `since` object (see Handler Chain).                                  |
+| `--graph`           | An object describing the dependency graph: the requested `roots` and a `nodes` array, each node with `id`, `label`, explicit `dependencies`, and `implicitDependencies`. The `tree`/`mermaid` format choice is ignored.                                      |
+| `--explain`         | An object describing one task: its `label`, whether it was `requestedDirectly`, the `pullPaths` that transitively request it, its `dependents`, its `dependencies` and `transitiveDependencies` (labels), declared `inputs`, and whether caching is enabled. |
+| `--doctor`          | An object with `checks` (each with `status`, `message`, and, when it concerns a task, `task` and `suggestions`) and a `summary` of the `checks`, `warnings` and `errors` counts. The exit code is unchanged.                                                 |
 
 When a command fails under `--json`, its failure is also reported as the structured error
 record on the error stream (see Error Handling — Structured Error Output). The record never
