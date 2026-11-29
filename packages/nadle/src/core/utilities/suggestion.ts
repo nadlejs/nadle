@@ -19,6 +19,7 @@ const InitialsMatcher: Matcher = {
 const FUZZY_MATCH_THRESHOLD = 2;
 const MAX_SUGGESTION_DISTANCE = 3;
 const MAX_LISTED_NAMES = 10;
+const MIN_SHARED_PREFIX = 3;
 
 const fuzzyMatcher: Matcher = {
 	name: "FuzzyMatcher",
@@ -71,11 +72,17 @@ export function suggest(input: string, availableNames: string[], logger?: Pick<L
 	return { result: undefined, suggestions: suggestedTasks };
 }
 
-// A distance of 3 only reads as a typo when one name contains the other (`build` and `buildDev`).
+// A distance of 3 only reads as a typo when the names share a start or one contains the other
+// (`build` and `buildDev`); two short unrelated names are often 3 edits apart.
 function isRelated(input: string, name: string): boolean {
 	const [a, b] = [input.toLowerCase(), name.toLowerCase()];
+	let shared = 0;
 
-	return a.includes(b) || b.includes(a);
+	while (shared < Math.min(a.length, b.length) && a[shared] === b[shared]) {
+		shared++;
+	}
+
+	return shared >= MIN_SHARED_PREFIX || a.includes(b) || b.includes(a);
 }
 
 function getInitials(name: string): string {
