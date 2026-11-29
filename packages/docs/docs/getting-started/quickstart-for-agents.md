@@ -12,6 +12,9 @@ For the full flag list see the [CLI Reference](../cli-reference); for config fil
 
 - Node.js 22 or later.
 - A `package.json` at the project root.
+- In a monorepo, a `nadle.config.ts` at the **root** even when every task lives in a workspace.
+  Without it every command, including `nadle --list`, fails with exit code 2 ("No nadle.config.{js,mjs,ts,mts} found").
+  A root config with no tasks is enough; workspace configs sit next to each workspace's `package.json`.
 
 ## Install
 
@@ -119,7 +122,24 @@ nadle --reporter agent build
 
 # Print the task dependency graph instead of executing
 nadle --graph
+
+# Diagnose project, config and cache health without running tasks
+nadle --doctor
+
+# Print each task's cache outcome (hit or miss, and which file changed) before it runs
+nadle --why build
+
+# Fail on a mistyped or abbreviated task name instead of correcting it
+nadle --strict-names build
 ```
+
+## Task names are corrected, not rejected
+
+By default a mistyped or abbreviated task name runs the nearest task. With `build` and `test`
+registered, `nadle tst` runs `test` and exits 0; the only sign is a `Resolved tasks:` block
+(`tst  → root:test`) before the run. Check that block, or pass `--strict-names`: then the same
+typo fails with exit code 3 (`Task tst not found in root workspace. Did you mean test?`).
+See [Autocorrection](./features/auto-correction).
 
 ## Machine-readable errors
 
@@ -212,7 +232,7 @@ nadle --capabilities
 
 The document has four top-level fields:
 
-- `version` — the Nadle version that produced the document.
+- `version` — the Nadle version that produced the document (the output of `nadle --version`).
 - `flags` — every recognized CLI flag, each with its `name`, `type`, optional `default`,
   optional `choices`, `aliases`, and `description`. This list is derived from the same
   definitions that drive option parsing, so it never drifts from the flags Nadle accepts.
@@ -222,7 +242,7 @@ The document has four top-level fields:
 
 ```jsonc
 {
-	"version": "0.5.3",
+	"version": "<installed nadle version>",
 	"flags": [{ "name": "dry-run", "type": "boolean", "default": false, "aliases": ["m"], "description": "..." }],
 	"tasks": [{ "id": "root:build", "name": "build", "label": "build", "workspaceId": "root", "group": "CI" }],
 	"config": { "title": "TaskConfiguration", "type": "object", "properties": { "dependsOn": {} } }
