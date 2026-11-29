@@ -124,7 +124,7 @@ tasks.register("publish", {
 
 ## inputs
 
-- **Type:** `Declration[]`
+- **Type:** `Declaration[]`
 
 Declares files, directories, or glob patterns that the task reads from. Used to detect changes for cache invalidation.
 
@@ -137,9 +137,25 @@ tasks.register("build", {
 });
 ```
 
+Another workspace's files are not inputs unless declared. The cache key covers the task's own
+declared inputs plus the declared outputs of the tasks it directly depends on, through
+`dependsOn` or an implicit workspace dependency. A task without such an edge (for example one
+with `implicitDependencies: false`) is not invalidated when another workspace's output changes.
+Declare the files and order the producer first:
+
+```ts
+tasks.register("bundle", {
+	run: () => {
+		/* … */
+	},
+	dependsOn: ["packages:lib:build"],
+	inputs: [Inputs.dirs("../lib/dist")]
+});
+```
+
 ## outputs
 
-- **Type:** `Declration[]`
+- **Type:** `Declaration[]`
 
 Declares files or directories that the task generates. Nadle uses this information to manage task outputs and caching.
 
