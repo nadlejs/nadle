@@ -86,9 +86,7 @@ export class OptionsResolver {
 		} else if (typeof configValue === "string") {
 			result = Math.round((Number.parseInt(configValue) / 100) * this.availableWorkers);
 		} else {
-			const message = `Invalid worker value: ${configValue}`;
-			this.logger.error(message);
-			throw new ConfigurationError(message);
+			throw new ConfigurationError(`Invalid worker value: ${configValue}`);
 		}
 
 		return clamp(result, 1, this.availableWorkers);

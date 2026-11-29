@@ -2,13 +2,12 @@ import { uniq } from "lodash-es";
 import micromatch from "micromatch";
 import { type Project, getAllWorkspaces, getWorkspaceByLabelOrId } from "@nadle/project-resolver";
 
-import { highlight } from "../utilities/utils.js";
 import { Messages } from "../utilities/messages.js";
-import { suggest } from "../utilities/suggestion.js";
 import { type Logger } from "../interfaces/logger.js";
 import { TaskIdentifier } from "../models/task-identifier.js";
 import { TaskNotFoundError } from "../utilities/nadle-error.js";
 import { type ResolvedTask } from "../interfaces/resolved-task.js";
+import { suggest, formatSuggestions } from "../utilities/suggestion.js";
 
 export class TaskInputResolver {
 	public constructor(
@@ -96,9 +95,7 @@ export class TaskInputResolver {
 			}
 		}
 
-		const message = Messages.UnresolvedTaskPattern({ targetWorkspaceId, fallbackWorkspaceId, pattern: taskNameInput });
-		this.logger.error(message);
-		throw new TaskNotFoundError(message);
+		throw new TaskNotFoundError(Messages.UnresolvedTaskPattern({ targetWorkspaceId, fallbackWorkspaceId, pattern: taskNameInput }));
 	}
 
 	private resolveTask(options: {
@@ -108,6 +105,20 @@ export class TaskInputResolver {
 		fallbackWorkspaceId: string | undefined;
 	}): string {
 		const { project, taskNameInput, targetWorkspaceId, fallbackWorkspaceId } = options;
+		const elsewhere = this.findInOtherWorkspaces(project, taskNameInput, [targetWorkspaceId, fallbackWorkspaceId]);
+
+		// An exact name in another workspace beats a fuzzy guess among unrelated tasks.
+		if (elsewhere.length > 0) {
+			throw new TaskNotFoundError(
+				Messages.UnresolvedTaskWithSuggestions({
+					taskNameInput,
+					targetWorkspaceId,
+					fallbackWorkspaceId,
+					suggestions: formatSuggestions(elsewhere)
+				})
+			);
+		}
+
 		const resolvedTask = suggest(taskNameInput, this.taskNamesGetter(targetWorkspaceId), this.logger);
 
 		if (resolvedTask.result !== undefined) {
@@ -124,23 +135,33 @@ export class TaskInputResolver {
 			}
 		}
 
-		const message = Messages.UnresolvedTaskWithSuggestions({
-			taskNameInput,
-			targetWorkspaceId,
-			fallbackWorkspaceId,
-			suggestions: formatSuggestions(resolvedTask.suggestions)
-		});
-		this.logger.error(message);
-		throw new TaskNotFoundError(message);
+		throw new TaskNotFoundError(
+			Messages.UnresolvedTaskWithSuggestions({
+				taskNameInput,
+				targetWorkspaceId,
+				fallbackWorkspaceId,
+				suggestions: formatSuggestions(resolvedTask.suggestions)
+			})
+		);
+	}
+
+	private findInOtherWorkspaces(project: Project, taskName: string, searched: (string | undefined)[]): string[] {
+		const searchedIds = searched.flatMap((id) => (id === undefined ? [] : [getWorkspaceByLabelOrId(project, id).id]));
+
+		if (searchedIds.some((id) => this.taskNamesGetter(id).includes(taskName))) {
+			return [];
+		}
+
+		return getAllWorkspaces(project)
+			.filter(({ id }) => !searchedIds.includes(id) && this.taskNamesGetter(id).includes(taskName))
+			.map(({ id }) => TaskIdentifier.create(id, taskName));
 	}
 
 	private resolveWorkspace(workspaceInput: string, workspaceLabels: string[]): string {
 		const suggestedWorkspace = suggest(workspaceInput, workspaceLabels, this.logger);
 
 		if (suggestedWorkspace.result === undefined) {
-			const message = Messages.UnresolvedWorkspace(workspaceInput, formatSuggestions(suggestedWorkspace.suggestions));
-			this.logger.error(message);
-			throw new TaskNotFoundError(message);
+			throw new TaskNotFoundError(Messages.UnresolvedWorkspace(workspaceInput, formatSuggestions(suggestedWorkspace.suggestions)));
 		}
 
 		return suggestedWorkspace.result;
@@ -149,24 +170,4 @@ export class TaskInputResolver {
 
 function isGlob(taskNameInput: string): boolean {
 	return /[*?[\]{}!]/.test(taskNameInput);
-}
-
-function formatSuggestions(suggestions: string[]): string {
-	if (suggestions.length === 0) {
-		return "";
-	}
-
-	const formattedSuggestions = suggestions.map(highlight);
-
-	let displayNames;
-
-	if (formattedSuggestions.length === 1) {
-		displayNames = formattedSuggestions[0];
-	} else if (formattedSuggestions.length === 2) {
-		displayNames = `${formattedSuggestions[0]} or ${formattedSuggestions[1]}`;
-	} else {
-		displayNames = `${formattedSuggestions.slice(0, -1).join(", ")}, or ${formattedSuggestions.at(-1)}`;
-	}
-
-	return `Did you mean ${displayNames}?`;
 }

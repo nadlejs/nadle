@@ -18,7 +18,7 @@ describe.concurrent("workspaces > depends on tasks", () => {
 					testFn: async ({ cwd }) => {
 						// TODO: Should we enable --stacktrace by default?
 						await expect(getStderr(createExec({ cwd: Path.join(cwd, "packages", "one") })`check --stacktrace`)).resolves.toContain(
-							`Task build not found in packages:one workspace.`
+							`Task packages:one:check depends on build, which is not registered in packages:one workspace.`
 						);
 					}
 				});
@@ -37,7 +37,7 @@ describe.concurrent("workspaces > depends on tasks", () => {
 					}),
 					testFn: async ({ cwd }) => {
 						await expect(getStderr(createExec({ cwd: Path.join(cwd, "packages", "one") })`check --stacktrace`)).resolves.toContain(
-							`Task buidl not found in packages:one workspace.`
+							`Task packages:one:check depends on buidl, which is not registered in packages:one workspace. Did you mean build?`
 						);
 					}
 				});
@@ -105,8 +105,8 @@ describe.concurrent("workspaces > depends on tasks", () => {
 				},
 				{
 					dependency: ["packages:two:check"],
-					expectedError: "Task check not found in packages:two workspace.",
-					expectation: "should throw error when the workspace is found but the task is not"
+					expectation: "should throw error when the workspace is found but the task is not",
+					expectedError: "Task packages:one:build depends on packages:two:check, which is not registered in packages:two workspace."
 				}
 			];
 

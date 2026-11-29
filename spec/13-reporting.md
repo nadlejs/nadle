@@ -116,6 +116,11 @@ During execution, each task event produces a status message:
 | Task failed     | `✗ Task {label} FAILED {duration}` |
 | Task canceled   | `✗ Task {label} CANCELED`          |
 
+A failed task's status line is followed by the first line of its failure message,
+whether or not `--stacktrace` is set. The stack and the rest of the message stay behind
+`--stacktrace`. The message is the one the run's error carries, so a plain error thrown by a
+task reads `Task {label} failed: {message}`.
+
 ### Empty (Lifecycle-Only) Tasks
 
 Tasks registered with no function body (lifecycle-only tasks) only produce the DONE
@@ -161,6 +166,9 @@ unexecuted task as downstream of the failure, which misreported independent task
 `--continue` the not-started count is zero whenever the run ended because no task could be
 admitted any more, so a non-zero not-started count in a default run is exactly the signal
 that `--continue` would have produced more verdicts in the same run.
+
+When no task was scheduled (the run failed while resolving tasks or building the graph), the
+parenthesized counts are omitted.
 
 If `--stacktrace` is not set, a hint is shown:
 

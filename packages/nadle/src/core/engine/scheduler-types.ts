@@ -8,6 +8,7 @@ import { type TaskConfiguration } from "../interfaces/task-configuration.js";
  */
 export interface SchedulerTask {
 	readonly name: string;
+	readonly label: string;
 	readonly id: TaskIdentifier;
 	readonly workspaceId: string;
 	readonly configResolver: Callback<TaskConfiguration>;
@@ -44,5 +45,5 @@ export interface SchedulerDependencies {
 	getTaskById(taskId: TaskIdentifier): SchedulerTask;
 	getTasksByName(taskName: string): readonly SchedulerTask[];
 	getWorkspaceDependencies(workspaceId: string): readonly string[];
-	parseTaskRef(input: string, targetWorkspaceId: string): TaskIdentifier;
+	parseTaskRef(input: string, targetWorkspaceId: string, requester?: string): TaskIdentifier;
 }

@@ -9,7 +9,7 @@ export const Messages = {
 	InvalidWorkerConfig: (type: "min" | "max", value: string) =>
 		`Invalid value for --${type}-workers. Expect to be an integer or a percentage (e.g., 50%). Got: ${highlight(value)}`,
 	ConfigFileNotFound: (projectPath: string) =>
-		`No ${CONFIG_FILE_PATTERN}} found in ${highlight(projectPath)} directory or parent directories. Please use --config to specify a custom path.`,
+		`No ${CONFIG_FILE_PATTERN} found in ${highlight(projectPath)} directory or parent directories. Please use --config to specify a custom path.`,
 
 	NoTasksAffected: (ref: string) => `No requested tasks were affected by changes since ${highlight(ref)}. Nothing to run.`,
 	CycleDetected: (cyclePath: string) => `Cycle detected in task ${cyclePath}. Please resolve the cycle before executing tasks.`,
@@ -19,8 +19,6 @@ export const Messages = {
 		`No tasks were specified. Please specify one or more tasks to execute, or use the ${highlight("--list")} option to view available tasks.`,
 	PassthroughArgsNotice: (args: string[], taskLabels: string[]) =>
 		`Passing extra arguments [${args.join(" ")}] to ${taskLabels.length} tasks: ${taskLabels.join(", ")}`,
-	UnresolvedTaskWithoutSuggestions: (taskNameInput: string, targetWorkspaceId: string) =>
-		`Task ${highlight(taskNameInput)} not found in ${highlight(targetWorkspaceId)} workspace.`,
 	InvalidTaskName: (taskName: string) =>
 		`Invalid task name: ${highlight(taskName)}. Task names must contain only letters, numbers, and dashes; start with a letter, and not end with a dash.`,
 	UnknownTaskConfigKey: (taskName: string, key: string, suggestion: string | undefined) =>
@@ -36,6 +34,8 @@ export const Messages = {
 
 	UnresolvedTaskPattern: (options: { pattern: string; targetWorkspaceId: string; fallbackWorkspaceId: string | undefined }) =>
 		`No task matching pattern ${highlight(options.pattern)} found in ${highlight(options.targetWorkspaceId)}${options.fallbackWorkspaceId ? ` nor ${highlight(options.fallbackWorkspaceId)}` : ""} workspace.`,
+	UnresolvedDependency: (options: { requester: string; dependency: string; workspaceId: string; suggestions: string }) =>
+		`Task ${highlight(options.requester)} depends on ${highlight(options.dependency)}, which is not registered in ${highlight(options.workspaceId)} workspace.${options.suggestions ? ` ${options.suggestions}` : ""}`,
 
 	EmptyWorkspaceLabel: (workspaceId: string) => `Workspace ${highlight(workspaceId)} alias can not be empty.`,
 	UnresolvedWorkspace: (workspaceInput: string, suggestions: string) => `Workspace ${highlight(workspaceInput)} not found. ${suggestions}`,

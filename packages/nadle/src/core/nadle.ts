@@ -215,8 +215,8 @@ export class Nadle implements ExecutionContext {
 		return this.taskRegistry.getTaskByName(taskName);
 	}
 
-	public parseTaskRef(input: string, targetWorkspaceId: string): TaskIdentifier {
-		return this.taskRegistry.parse(input, targetWorkspaceId);
+	public parseTaskRef(input: string, targetWorkspaceId: string, requester?: string): TaskIdentifier {
+		return this.taskRegistry.parse(input, targetWorkspaceId, requester);
 	}
 
 	public isRootWorkspace(workspaceId: string): boolean {

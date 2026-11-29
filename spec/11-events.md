@@ -18,7 +18,7 @@ Events are listed in typical emission order:
 | `onTasksScheduled`       | `tasks` (list of registered tasks) | After the scheduler produces the execution plan.                        |
 | `onTaskStart`            | `task`, `threadId`                 | When a worker begins executing a task function (after "start" message). |
 | `onTaskFinish`           | `task`                             | When a task function completes successfully.                            |
-| `onTaskFailed`           | `task`                             | When a task function throws an error.                                   |
+| `onTaskFailed`           | `task`, `error`                    | When a task function throws an error; `error` is the failure.           |
 | `onTaskCanceled`         | `task`                             | When a worker is terminated while a task is running.                    |
 | `onTaskUpToDate`         | `task`                             | When cache validation determines outputs are current.                   |
 | `onTaskRestoreFromCache` | `task`                             | When outputs are restored from cache.                                   |

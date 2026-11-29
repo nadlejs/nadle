@@ -35,6 +35,7 @@ export function createMockDeps(tasks: TaskDef[], options?: MockOptions): Schedul
 
 		taskMap.set(id, {
 			id,
+			label: id,
 			workspaceId,
 			name: task.name,
 			configResolver: () => ({ dependsOn: task.dependsOn })

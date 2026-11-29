@@ -6,7 +6,7 @@ import { resolveImplicitDependencies } from "../../src/core/engine/implicit-depe
 function createTask(name: string, workspaceId: string): SchedulerTask {
 	const id = workspaceId === "root" ? name : `${workspaceId}:${name}`;
 
-	return { id, name, workspaceId, configResolver: () => ({}) };
+	return { id, name, label: id, workspaceId, configResolver: () => ({}) };
 }
 
 function createDeps(tasks: SchedulerTask[], workspaceDeps: Record<string, string[]> = {}, excludedTaskIds: ReadonlySet<string> = new Set()) {
