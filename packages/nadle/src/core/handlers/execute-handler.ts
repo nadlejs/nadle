@@ -2,7 +2,6 @@ import { BaseHandler } from "./base-handler.js";
 import { TaskPool } from "../engine/task-pool.js";
 import { Messages } from "../utilities/messages.js";
 import { ResolvedTask } from "../interfaces/resolved-task.js";
-import { renderTaskSelection } from "../views/tasks-selection.js";
 
 export class ExecuteHandler extends BaseHandler {
 	public readonly name = "execute";
@@ -23,6 +22,8 @@ export class ExecuteHandler extends BaseHandler {
 			}
 
 			this.context.updateState((state) => ({ ...state, selectingTasks: true }));
+			// Dynamic import keeps ink and react off every run that does not open the picker.
+			const { renderTaskSelection } = await import("../views/tasks-selection.js");
 			chosenTasks = await renderTaskSelection(
 				this.context.taskRegistry.tasks.map(({ id, label, configResolver }) => {
 					return { id, label, description: configResolver().description };
