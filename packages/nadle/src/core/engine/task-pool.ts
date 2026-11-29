@@ -182,6 +182,8 @@ export class TaskPool {
 		const notify: Notifier = async (message: WorkerMessage) => {
 			if (message.type === "start") {
 				await this.context.eventEmitter.onTaskStart(task, message.threadId);
+			} else if (message.type === "cache") {
+				this.context.executionTracker.recordCacheVerdict(task.id, message.cache);
 			} else if (message.type === "up-to-date") {
 				executeType = "up-to-date";
 			} else if (message.type === "from-cache") {

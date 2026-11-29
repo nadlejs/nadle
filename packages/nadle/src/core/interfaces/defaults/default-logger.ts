@@ -58,6 +58,11 @@ export class DefaultLogger implements Logger {
 		}
 	}
 
+	/** Sends log() output to stderr, keeping stdout free for a machine-readable document. */
+	public routeOutputToErrorStream(): void {
+		this.consola.options.stdout = this.errorStream;
+	}
+
 	/**
 	 * Log a standard message.
 	 */

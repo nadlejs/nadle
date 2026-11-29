@@ -51,7 +51,10 @@ export class PoolExecutor implements Executor {
 			try {
 				await notify(message);
 			} finally {
-				resolveMessageReceived();
+				// A verdict always precedes the lifecycle message that ends the task's report.
+				if (message.type !== "cache") {
+					resolveMessageReceived();
+				}
 			}
 		});
 

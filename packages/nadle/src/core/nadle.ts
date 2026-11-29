@@ -17,6 +17,7 @@ import { type State, type ExecutionContext } from "./context.js";
 import { ExecutionTracker } from "./models/execution-tracker.js";
 import { type SchedulerTask } from "./engine/scheduler-types.js";
 import { type TaskIdentifier } from "./models/task-identifier.js";
+import { RunResultReporter } from "./reporting/run-result-reporter.js";
 import { DefaultLogger } from "./interfaces/defaults/default-logger.js";
 import { FileOptionRegistry } from "./registration/file-option-registry.js";
 import { DefaultFileReader } from "./interfaces/defaults/default-file-reader.js";
@@ -61,6 +62,10 @@ export class Nadle implements ExecutionContext {
 			new OptionsResolver(this.logger, this.taskRegistry, this.fileOptionRegistry).resolve(this.cliOptions)
 		);
 		this.eventEmitter.addListener(this.resolveReporter());
+
+		if (this.options.json) {
+			this.eventEmitter.addListener(new RunResultReporter(this));
+		}
 
 		if (this.hasPluginHooks()) {
 			this.eventEmitter.addListener(new PluginListener(this, this.pluginRegistry));
@@ -120,6 +125,11 @@ export class Nadle implements ExecutionContext {
 	public async initForWorker(resolvedOptions: NadleResolvedOptions): Promise<this> {
 		this.#options = resolvedOptions;
 		this.logger.configure(resolvedOptions);
+
+		if (resolvedOptions.json) {
+			this.logger.routeOutputToErrorStream();
+		}
+
 		this.logger.debug("Worker init: loading config files (skipping project resolution)");
 
 		await runWithInstance(this, () => this.loadConfigFiles(resolvedOptions));
@@ -195,6 +205,11 @@ export class Nadle implements ExecutionContext {
 	private announceHandler(handlerName: string): void {
 		if (this.#options?.json && !JSON_HANDLERS.has(handlerName)) {
 			this.logger.warn(Messages.JsonIgnored());
+		}
+
+		if (this.#options?.json && handlerName === "execute") {
+			this.logger.routeOutputToErrorStream();
+			this.updateState((state) => ({ ...state, structuredRun: true }));
 		}
 
 		if (READ_ONLY_HANDLERS.has(handlerName)) {

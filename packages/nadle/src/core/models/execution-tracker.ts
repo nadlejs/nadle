@@ -2,6 +2,7 @@ import Perf from "node:perf_hooks";
 
 import { type Listener } from "../interfaces/listener.js";
 import { type TaskIdentifier } from "./task-identifier.js";
+import { type CacheVerdict } from "../engine/cache-verdict.js";
 import { TaskStatus, type RegisteredTask } from "../interfaces/registered-task.js";
 
 const DURATION_UPDATE_INTERVAL_MS = 100;
@@ -37,6 +38,7 @@ export class ExecutionTracker implements Listener {
 	/** Labels of failed tasks, in the order their failures were observed. */
 	public readonly failedLabels: string[] = [];
 
+	private readonly cacheVerdicts = new Map<TaskIdentifier, CacheVerdict>();
 	private taskStates: Record<string, TaskState | undefined> = {};
 	private durationInterval: NodeJS.Timeout | undefined = undefined;
 
@@ -60,6 +62,14 @@ export class ExecutionTracker implements Listener {
 
 	public getTaskState(taskId: TaskIdentifier): TaskState {
 		return this.taskStates[taskId] ?? defaultTaskState;
+	}
+
+	public recordCacheVerdict(taskId: TaskIdentifier, verdict: CacheVerdict): void {
+		this.cacheVerdicts.set(taskId, verdict);
+	}
+
+	public getCacheVerdict(taskId: TaskIdentifier): CacheVerdict | undefined {
+		return this.cacheVerdicts.get(taskId);
 	}
 
 	public getTaskStatus(taskId: TaskIdentifier): TaskStatus {

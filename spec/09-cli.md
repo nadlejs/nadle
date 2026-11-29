@@ -100,7 +100,7 @@ Rules:
 | `--since`           |       | string   |         | Run only the requested tasks affected by changes since a git ref.     |
 | `--show-config`     |       | boolean  | `false` | Print the resolved configuration.                                     |
 | `--config-key`      |       | string   |         | Path to a specific config value (dot/bracket notation).               |
-| `--json`            |       | boolean  | `false` | Emit machine-readable JSON from read commands instead of human text.  |
+| `--json`            |       | boolean  | `false` | Emit machine-readable JSON from read commands and run results.        |
 | `--doctor`          |       | boolean  | `false` | Diagnose project, config, and cache health; no execution.             |
 | `--capabilities`    |       | boolean  | `false` | Emit a machine-readable JSON description of flags, tasks, and config. |
 | `--stacktrace`      |       | boolean  | `false` | Print full stacktrace on error.                                       |
@@ -189,17 +189,22 @@ callback produce no other output (no banner, footer, or logs).
 
 ## JSON Output
 
-The `--json` flag switches the read-only inspection commands from human-oriented text to
-a single machine-readable JSON document on standard output. It is intended for tooling and
+The `--json` flag switches the read-only inspection commands and the execution of tasks from
+human-oriented text to a single machine-readable JSON document on standard output. It is intended for tooling and
 automation that need to parse Nadle's introspection output reliably.
 
 When `--json` is set:
 
-- The selected read command prints exactly one JSON document and nothing else: no banner,
-  no progress footer, no colors, and no trailing run summary.
+- The selected command prints exactly one JSON document on standard output and nothing else:
+  no banner, no progress footer, no colors, and no trailing run summary.
 - The live progress footer is forced off regardless of its own default.
 
-`--json` applies to these commands; any other command ignores it, with a one-line warning
+On an execution (running tasks) `--json` produces the run result described in
+[13-reporting.md](13-reporting.md#run-result---json); all human-oriented output of the run (task
+status lines, task output, `--why` explanations) goes to the error stream instead, and exit
+codes are unchanged.
+
+`--json` applies to the commands below and to execution; any other command ignores it, with a one-line warning
 on the error stream naming the commands that support it (standard output, the output of the
 ignoring command and its exit code are unchanged):
 

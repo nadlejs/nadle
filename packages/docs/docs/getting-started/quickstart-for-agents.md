@@ -200,8 +200,8 @@ nadle build --graph --json
 nadle --explain test --json
 ```
 
-`--json` applies to `--list`, `--list-workspaces`, `--dry-run`, `--graph`, and
-`--explain`. `--show-config` and `--config-key` already emit JSON. Example
+`--json` applies to `--list`, `--list-workspaces`, `--dry-run`, `--graph`, `--explain`,
+and to running tasks (see below). `--show-config` and `--config-key` already emit JSON. Example
 `nadle --list --json` shape:
 
 ```json
@@ -253,3 +253,38 @@ The document has four top-level fields:
 
 - [CLI Reference](../cli-reference) — every flag, alias, type, and default.
 - [Configuration Reference](../config-reference) — config file and `nadle.config.ts` fields.
+
+### Run result
+
+`--json` on a run (`nadle build test --json`) writes one document to stdout when the run ends,
+and sends everything else (status lines, task output, `--why` explanations) to stderr. The
+exit code is unchanged, so check it and parse stdout:
+
+```bash
+nadle build test --json --why 2>/dev/null
+```
+
+```json
+{
+	"version": 1,
+	"success": true,
+	"exitCode": 0,
+	"durationMs": 812,
+	"totals": { "scheduled": 2, "executed": 1, "upToDate": 1, "fromCache": 0, "skipped": 0, "failed": 0, "canceled": 0, "blocked": 0, "notStarted": 0 },
+	"tasks": [
+		{
+			"id": "root:build",
+			"label": "build",
+			"status": "executed",
+			"durationMs": 640,
+			"cache": { "verdict": "cache-miss", "reasons": ["No previous cache found"] }
+		},
+		{ "id": "root:test", "label": "test", "status": "up-to-date", "durationMs": null, "cache": { "verdict": "up-to-date", "reasons": [] } }
+	]
+}
+```
+
+Task `status` is one of `executed`, `up-to-date`, `from-cache`, `skipped`, `failed`, `canceled`,
+`blocked` or `not-started`. `cache.verdict` is the data `--why` explains. A failed task also has
+`error.message`. `--summary` adds `summary.criticalPath` and `summary.hotspots`. A failure before
+the run starts (unknown task, bad option) writes no document; read stderr and the exit code.

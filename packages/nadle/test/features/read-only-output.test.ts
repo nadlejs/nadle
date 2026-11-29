@@ -36,16 +36,16 @@ describe("read-only commands", () => {
 		}));
 });
 
-describe("--json on a run", () => {
-	it("warns on stderr that it only applies to read commands and keeps the exit code", () =>
+describe("--json on a command without a JSON document", () => {
+	it("warns on stderr that it does not apply and keeps the exit code", () =>
 		withGeneratedFixture({
 			files,
 			testFn: async ({ exec }) => {
-				const { stderr, exitCode } = await settle(exec`build --json`);
+				const { stderr, exitCode } = await settle(exec`--clean-cache --json`);
 
 				expect(exitCode).toBe(0);
 				expect(stderr).toContain("--json");
-				expect(stderr).toContain("--list");
+				expect(stderr).toContain("task runs");
 			}
 		}));
 

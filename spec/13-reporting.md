@@ -207,6 +207,45 @@ and before the final status line.
 Only tasks with status Finished are included in the summary (not up-to-date or
 from-cache tasks).
 
+## Run Result (`--json`)
+
+With `--json` on an execution, Nadle writes exactly one JSON document to standard output
+after the run ends, whether it succeeded or failed. Everything else the run prints (status
+lines, task output, `--why` explanations, the failure hint) goes to the error stream, so
+standard output parses as a whole. The process exit code is unchanged by `--json`.
+
+| Field        | Description                                                                           |
+| ------------ | ------------------------------------------------------------------------------------- |
+| `version`    | Schema version of the document; `1`.                                                  |
+| `success`    | True when the run succeeded.                                                          |
+| `exitCode`   | The process exit code of the run.                                                     |
+| `durationMs` | Wall-clock duration of the run in milliseconds.                                       |
+| `totals`     | Count of scheduled tasks per `status` (below) plus `scheduled`; zero counts included. |
+| `tasks`      | One entry per scheduled task, in scheduling order.                                    |
+| `summary`    | Present only with `--summary` on a successful run: `criticalPath` and `hotspots`.     |
+
+Each `tasks` entry has:
+
+| Field        | Description                                                                                          |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| `id`         | The task identifier.                                                                                 |
+| `label`      | The task label.                                                                                      |
+| `status`     | `executed`, `up-to-date`, `from-cache`, `skipped`, `failed`, `canceled`, `blocked` or `not-started`. |
+| `durationMs` | Execution time in milliseconds for a task that executed or failed; null for any other status.        |
+| `cache`      | The cache verdict, or null when none was computed (skipped, or never started). See below.            |
+| `error`      | Present only for a failed task: an object with the failure `message`.                                |
+
+`cache` is `{ verdict, reasons }`. `verdict` is the cache validation outcome, the same
+data `--why` explains: `not-cacheable`, `cache-disabled`, `up-to-date`, `restore-from-cache` or
+`cache-miss`. `reasons` lists the human-readable causes of a `cache-miss` and is empty for
+every other verdict. `blocked` and `not-started` have the meaning defined in
+[03-scheduling.md](03-scheduling.md). `summary.criticalPath` is `{ path, durationMs }` (or null)
+and `summary.hotspots` lists `{ label, durationMs, suggestion }`, the same data as the text summary.
+
+A failure that happens before the execution starts (an invalid option, an unknown task or a
+configuration error) produces no document: the message is on the error stream and the exit
+code identifies the failure.
+
 ## Welcome Banner
 
 At execution start (unless `--show-config` is active), Nadle prints:
