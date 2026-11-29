@@ -190,9 +190,9 @@ export default defineConfig({
 				},
 				test: {
 					name: "nadle",
-					pool: "threads",
 					// Each test spawns CLI processes; one file per core starved them and timed tests out.
 					maxWorkers: 4,
+					pool: "threads",
 					root: pkg("nadle"),
 					testTimeout: 20000,
 					retry: isCI ? 5 : 2,
