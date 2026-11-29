@@ -57,8 +57,22 @@ describe.concurrent("--exclude", () => {
 			testFn: async ({ exec }) => {
 				const stdout = await getStdout(exec`task-A --exclude task-A`);
 
-				expect(stdout).toContain("RUN SUCCESSFUL");
-				expect(stdout).toContain("No tasks were specified");
+				expect(stdout).toContain("Nothing to run");
+				expect(stdout).not.toContain("RUN SUCCESSFUL");
+			}
+		}));
+
+	it("should name the cause and hint when --exclude swallowed the tasks", () =>
+		withGeneratedFixture({
+			files: abcFiles,
+			testFn: async ({ exec }) => {
+				const stdout = await getStdout(exec`-x task-B-0 task-B`);
+
+				expect(stdout).toContain("Nothing to run");
+				expect(stdout).toContain("task-B-0");
+				expect(stdout).toContain("-x a,b");
+				expect(stdout).not.toRun("task-B");
+				expect(stdout).not.toContain("RUN SUCCESSFUL");
 			}
 		}));
 

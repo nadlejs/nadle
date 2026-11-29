@@ -10,6 +10,14 @@ nadle [tasks...] [options]
 
 - `tasks` — zero or more task names or task identifiers to execute.
 - If no tasks are specified and stdin is a TTY, Nadle enters interactive task selection.
+- If there is no task to run in a non-interactive context, nothing is executed and the exit
+  code is `0`, but the run is **not** reported as a successful run: no "RUN SUCCESSFUL"
+  summary is printed. Instead one message names the cause:
+  - no task was given at all (the message says no tasks were specified and points to the list
+    option); or
+  - every requested task was removed by `--exclude`. When more than one name was excluded
+    the message adds that `--exclude` takes every name that follows it (so `-x a b`
+    excludes both), and suggests writing `-x a,b` and putting the tasks first.
 
 ### Glob Task Selection
 

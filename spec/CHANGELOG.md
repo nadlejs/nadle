@@ -17,6 +17,10 @@ Versioning follows [Semantic Versioning](https://semver.org/):
   close and a pointer to the help option, instead of the full help text with the error last. The
   exit code is unchanged (`1`).
 - 12-error-handling: Known Error Types lists the unknown/invalid flag diagnostic.
+- 09-cli: A run with no task to run (none given, or all removed by `--exclude`) no longer ends
+  with the "RUN SUCCESSFUL" summary; it prints one message naming the cause, with a hint when
+  `--exclude` swallowed following names. The exit code is unchanged (`0`).
+- 13-reporting: Notes that such a run prints no success summary.
 
 ## 4.4.1 — 2026-11-29
 

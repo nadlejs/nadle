@@ -195,6 +195,10 @@ export class DefaultReporter implements Listener {
 			return;
 		}
 
+		if (this.context.state.nothingToRun) {
+			return;
+		}
+
 		if (this.context.options.summary) {
 			this.context.logger.log(
 				renderProfilingSummary({
