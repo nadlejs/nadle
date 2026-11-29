@@ -61,7 +61,7 @@ tasks.register("bundleSite", {
 	options: { args: ["build"], command: "vitepress" },
 	description: "Render the documentation site with VitePress",
 	dependsOn: ["prepareAPIMarkdown", "buildSpec", "buildCliReference", "buildRss", "buildLlmsTxt"],
-	inputs: [Inputs.dirs(".vitepress", "docs", "blog", "public"), Inputs.files("index.md", "../../pnpm-lock.yaml")]
+	inputs: [Inputs.dirs(".vitepress", "docs", "blog", "public", "scripts"), Inputs.files("index.md", "../../pnpm-lock.yaml")]
 });
 
 tasks.register("checkSite", {
@@ -72,8 +72,16 @@ tasks.register("checkSite", {
 	description: "Fail when a built page references a JS chunk that was not emitted"
 });
 
+tasks.register("checkMarkdown", {
+	run: PnpxTask,
+	group: "Checking",
+	dependsOn: ["bundleSite"],
+	options: { command: "tsx", args: "scripts/check-markdown.ts" },
+	description: "Fail when a docs page has no markdown copy or llms.txt links a missing one"
+});
+
 tasks.register("buildSite", {
 	group: "Building",
-	dependsOn: ["checkSite"],
+	dependsOn: ["checkSite", "checkMarkdown"],
 	description: "Build the documentation site and verify its output"
 });

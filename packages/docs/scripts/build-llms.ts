@@ -58,7 +58,7 @@ async function main() {
 
 		for (const { text, link } of section.links) {
 			const { body, frontmatter } = await readPage(sourceFile(link));
-			const url = `${SITE_URL}${link}`;
+			const url = `${SITE_URL}${link.endsWith("/") ? `${link}index` : link}.md`;
 
 			index.push(`- [${text}](${url})${frontmatter.description ? `: ${frontmatter.description}` : ""}`);
 			full.push(`### ${text}`, "", `Source: ${url}`, "", body, "");
