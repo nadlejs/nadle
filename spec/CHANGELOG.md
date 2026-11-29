@@ -8,6 +8,13 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.13.1 — 2026-11-29
+
+### Changed
+
+- 05-caching: A declared output file that is missing from disk counts as an output fingerprint
+  mismatch, which leads to a restore from the cache, not as an error.
+
 ## 4.13.0 — 2026-11-29
 
 ### Added
