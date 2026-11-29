@@ -148,6 +148,20 @@ After a task completes, its output fingerprint is stored by the task pool. When
 dispatching a downstream task, the pool collects fingerprints from all direct
 dependencies and passes them as `dependencyFingerprints` in the worker parameters.
 
+The fingerprint a task contributes is that of the outputs it leaves on disk: after a
+restore-from-cache it is the fingerprint of the restored entry, not of the previously latest run.
+
+Only direct dependencies contribute, and only tasks that snapshot outputs. Consequences:
+
+- A dependency's change reaches a transitive dependent only through the intermediate task's own
+  outputs: if the intermediate task reruns and produces identical outputs, the transitive dependent
+  stays up-to-date.
+- A task that is not cacheable contributes nothing, so it never invalidates its dependents.
+- Only tasks joined by an edge (explicit `dependsOn`, or the implicit workspace edge between
+  same-named tasks of a declared dependency) contribute. No edge, no contribution.
+- The outputs of a dependency that a task reads without an edge, or through a different task name,
+  are not part of its key unless declared as inputs.
+
 ## Up-to-date vs Restore-from-cache
 
 |                              | Up-to-date                | Restore-from-cache                              |
@@ -174,7 +188,9 @@ Multiple reasons may be reported for a single cache miss.
 `key-changed` is reported only when no other reason applies: the key also covers the outputs
 of the task's direct dependencies, its options, environment and passthrough arguments. The
 explanation names the dependencies whose outputs are part of the key, so a task that reruns
-only because a dependency ran is never explained with an empty reason list.
+only because a dependency ran is never explained with an empty reason list. The up-to-date and
+restored explanations name the same dependencies, and a not-cacheable explanation states that
+its dependents' keys ignore it.
 
 ## Storage Layout
 

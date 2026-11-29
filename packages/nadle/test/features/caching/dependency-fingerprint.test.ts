@@ -53,8 +53,7 @@ describe.skipIf(isWindows).concurrent("dependency fingerprint caching", () => {
 			fixtureDir: "caching-dependency",
 			testFn: async ({ cwd, exec }) => {
 				const fileModifier = createFileModifier(cwd);
-				const setSource = (newContent: string) =>
-					fileModifier.apply([{ newContent, type: "modify", path: "src-a/input.txt" }]);
+				const setSource = (newContent: string) => fileModifier.apply([{ newContent, type: "modify", path: "src-a/input.txt" }]);
 
 				await setSource("first");
 				await exec`compile-b`;

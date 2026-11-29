@@ -105,7 +105,7 @@ export async function runTask(
 	nadle.logger.debug({ tag: "Caching" }, c.yellow(taskId), validationResult.result);
 
 	if (nadle.options.why) {
-		nadle.logger.log(explainCacheOutcome(task.label, validationResult, taskConfig));
+		nadle.logger.log(explainCacheOutcome({ label: task.label, config: taskConfig, dependencyFingerprints, result: validationResult }));
 	}
 
 	if (nadle.options.json) {
