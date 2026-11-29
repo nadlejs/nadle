@@ -12,7 +12,6 @@ const REQUIRE_NADLE = /\brequire\(\s*["']nadle["']\s*\)/;
 const COMMONJS_HINT =
 	'Nadle configs must be ESM: write `import { tasks } from "nadle"` in nadle.config.ts or nadle.config.mjs, not `require("nadle")`.';
 
-/** The line the stack (or message) of a load failure reports inside the config file. */
 function locateInConfig(filePath: string, text: string): number | undefined {
 	const spellings = [filePath, filePath.replaceAll("\\", "/"), Url.pathToFileURL(filePath).toString()];
 

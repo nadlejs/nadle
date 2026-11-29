@@ -49,7 +49,6 @@ export function checkTaskGraph(context: ExecutionContext): Finding[] {
 	return findings;
 }
 
-/** One closed path (first id repeated last) per distinct cycle, found by depth-first search. */
 function findCycles(edges: ReadonlyMap<string, readonly string[]>): string[][] {
 	const cycles = new Map<string, string[]>();
 	const settled = new Set<string>();

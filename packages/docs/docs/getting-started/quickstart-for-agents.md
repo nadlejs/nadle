@@ -204,7 +204,7 @@ nadle --explain test --json
 ```
 
 `--json` applies to `--list`, `--list-workspaces`, `--dry-run`, `--graph`,
-`--explain` (which also lists the task's `dependencies` and `transitiveDependencies`),
+`--explain` (which also lists the task's `dependencies`),
 `--doctor` (an object with `checks` and a `summary`), and to running tasks (see below).
 `--show-config` and `--config-key` already emit JSON. Example
 `nadle --list --json` shape:

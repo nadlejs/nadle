@@ -72,8 +72,7 @@ export function suggest(input: string, availableNames: string[], logger?: Pick<L
 	return { result: undefined, suggestions: suggestedTasks };
 }
 
-// A distance of 3 only reads as a typo when the names share a start or one contains the other
-// (`build` and `buildDev`); two short unrelated names are often 3 edits apart.
+// Three edits only read as a typo when the names share a start or one contains the other.
 function isRelated(input: string, name: string): boolean {
 	const [a, b] = [input.toLowerCase(), name.toLowerCase()];
 	let shared = 0;

@@ -7,7 +7,7 @@ import Util from "node:util";
  * @public
  */
 export interface StructuredError {
-	/** The label of the task the error concerns (the failing task, or the one declaring a missing dependency), when known. */
+	/** The label of the task concerned, when known. */
 	readonly task?: string;
 	/** The config file the error was raised in, when known. */
 	readonly file?: string;
@@ -19,7 +19,7 @@ export interface StructuredError {
 	readonly errorCode: number;
 	/** The error category name (the error's class name). */
 	readonly errorType: string;
-	/** Close task names, or the available ones when none is close; present for unresolved tasks. */
+	/** Close task names, or the available ones when none is close. */
 	readonly suggestions?: readonly string[];
 	/** Every failed task with its repro command; present only when more than one task failed. */
 	readonly failed?: readonly { readonly task: string; readonly repro: string }[];
@@ -69,10 +69,7 @@ export class ConfigurationError extends NadleError {
 		this.line = location?.line;
 	}
 
-	/**
-	 * Produce the machine-readable representation of this error, including the
-	 * config file and line when known.
-	 */
+	/** Produce the machine-readable representation of this error. */
 	public override toStructured(): StructuredError {
 		return { ...super.toStructured(), file: this.file, line: this.line };
 	}
@@ -84,7 +81,7 @@ export class ConfigurationError extends NadleError {
  * @public
  */
 export class TaskNotFoundError extends NadleError {
-	/** The label of the task whose dependency is missing, when the lookup came from a dependency. */
+	/** The task declaring the missing dependency, when it is one. */
 	public readonly task?: string;
 	/** Close task names, or the available ones when none is close. */
 	public readonly suggestions?: readonly string[];
@@ -96,10 +93,7 @@ export class TaskNotFoundError extends NadleError {
 		this.suggestions = details?.suggestions;
 	}
 
-	/**
-	 * Produce the machine-readable representation of this error, including the
-	 * depending task and the suggested names when known.
-	 */
+	/** Produce the machine-readable representation of this error. */
 	public override toStructured(): StructuredError {
 		return { ...super.toStructured(), task: this.task, suggestions: this.suggestions };
 	}

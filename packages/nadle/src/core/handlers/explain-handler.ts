@@ -48,8 +48,7 @@ export class ExplainHandler extends BaseHandler {
 			this.context.logger.log(
 				stringify({
 					...explanation,
-					dependencies: [...scheduler.getDirectDependencies(taskId)].map(label),
-					transitiveDependencies: [...scheduler.getTransitiveDependencies(taskId)].map(label)
+					dependencies: [...scheduler.getDirectDependencies(taskId)].map(label)
 				})
 			);
 
@@ -59,10 +58,7 @@ export class ExplainHandler extends BaseHandler {
 		this.context.logger.log(renderTaskExplanation(explanation));
 	}
 
-	/**
-	 * The target plus every candidate whose own subgraph resolves, so a broken subgraph of an
-	 * unrelated task cannot fail the explanation. A broken target subgraph still throws.
-	 */
+	// An unrelated broken subgraph must not fail the explanation; the target's own still throws.
 	private seed(target: string, candidates: readonly string[]): string[] {
 		const scheduler = this.context.taskScheduler;
 
