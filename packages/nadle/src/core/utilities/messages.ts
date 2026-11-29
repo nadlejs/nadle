@@ -24,6 +24,9 @@ export const Messages = {
 	UnknownTaskConfigKey: (taskName: string, key: string, suggestion: string | undefined) =>
 		`Task ${highlight(taskName)} has an unknown configuration key ${highlight(key)}, which is ignored.` +
 		`${suggestion ? ` Did you mean ${highlight(suggestion)}?` : ""}`,
+	NothingLeftAfterExclude: (excluded: string[]) =>
+		`Nothing to run: --exclude removed every requested task (${excluded.map(highlight).join(", ")}).` +
+		(excluded.length > 1 ? ` --exclude takes every name that follows it, so write ${highlight("-x a,b")} and put the tasks first.` : ""),
 	UnresolvedTaskWithSuggestions: (options: {
 		suggestions: string;
 		taskNameInput: string;

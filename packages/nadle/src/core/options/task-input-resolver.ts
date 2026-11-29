@@ -2,17 +2,19 @@ import { uniq } from "lodash-es";
 import micromatch from "micromatch";
 import { type Project, getAllWorkspaces, getWorkspaceByLabelOrId } from "@nadle/project-resolver";
 
+import { highlight } from "../utilities/utils.js";
 import { Messages } from "../utilities/messages.js";
 import { type Logger } from "../interfaces/logger.js";
 import { TaskIdentifier } from "../models/task-identifier.js";
 import { TaskNotFoundError } from "../utilities/nadle-error.js";
 import { type ResolvedTask } from "../interfaces/resolved-task.js";
-import { suggest, formatSuggestions } from "../utilities/suggestion.js";
+import { suggest, formatSuggestions, type SuggestionResult } from "../utilities/suggestion.js";
 
 export class TaskInputResolver {
 	public constructor(
 		private readonly logger: Logger,
-		private readonly taskNamesGetter: (workspace: string) => string[]
+		private readonly taskNamesGetter: (workspace: string) => string[],
+		private readonly strictNames = false
 	) {}
 
 	public resolve(taskInputs: string[], project: Project): ResolvedTask[] {
@@ -141,19 +143,26 @@ export class TaskInputResolver {
 			);
 		}
 
-		const resolvedTask = suggest(taskNameInput, this.taskNamesGetter(targetWorkspaceId), this.logger);
+		const resolvedTask = this.suggestName(taskNameInput, this.taskNamesGetter(targetWorkspaceId));
 
 		if (resolvedTask.result !== undefined) {
 			return TaskIdentifier.create(targetWorkspaceId, resolvedTask.result);
 		}
 
+		let suggestions = resolvedTask.suggestions;
+
 		if (fallbackWorkspaceId !== undefined) {
 			const fallbackWorkspace = getWorkspaceByLabelOrId(project, fallbackWorkspaceId);
 
-			const resolvedFallbackTask = suggest(taskNameInput, this.taskNamesGetter(fallbackWorkspace.id), this.logger);
+			const resolvedFallbackTask = this.suggestName(taskNameInput, this.taskNamesGetter(fallbackWorkspace.id));
 
 			if (resolvedFallbackTask.result !== undefined) {
 				return TaskIdentifier.create(fallbackWorkspace.id, resolvedFallbackTask.result);
+			}
+
+			// In strict mode a correction in the fallback workspace is also a suggestion, not a match.
+			if (this.strictNames) {
+				suggestions = uniq([...suggestions, ...resolvedFallbackTask.suggestions]);
 			}
 		}
 
@@ -162,9 +171,24 @@ export class TaskInputResolver {
 				taskNameInput,
 				targetWorkspaceId,
 				fallbackWorkspaceId,
-				suggestions: formatSuggestions(resolvedTask.suggestions)
+				suggestions: formatSuggestions(suggestions) + this.strictNotice()
 			})
 		);
+	}
+
+	// In strict mode only an exact name is a match; a correction becomes a suggestion instead.
+	private suggestName(input: string, availableNames: string[]): SuggestionResult {
+		const suggestion = suggest(input, availableNames, this.logger);
+
+		if (this.strictNames && suggestion.result !== undefined && suggestion.result !== input) {
+			return { result: undefined, suggestions: [suggestion.result] };
+		}
+
+		return suggestion;
+	}
+
+	private strictNotice(): string {
+		return this.strictNames ? ` Names must match exactly because ${highlight("--strict-names")} is set.` : "";
 	}
 
 	private findInOtherWorkspaces(project: Project, taskName: string, searched: (string | undefined)[]): string[] {
@@ -180,10 +204,12 @@ export class TaskInputResolver {
 	}
 
 	private resolveWorkspace(workspaceInput: string, workspaceLabels: string[]): string {
-		const suggestedWorkspace = suggest(workspaceInput, workspaceLabels, this.logger);
+		const suggestedWorkspace = this.suggestName(workspaceInput, workspaceLabels);
 
 		if (suggestedWorkspace.result === undefined) {
-			throw new TaskNotFoundError(Messages.UnresolvedWorkspace(workspaceInput, formatSuggestions(suggestedWorkspace.suggestions)));
+			throw new TaskNotFoundError(
+				Messages.UnresolvedWorkspace(workspaceInput, formatSuggestions(suggestedWorkspace.suggestions) + this.strictNotice())
+			);
 		}
 
 		return suggestedWorkspace.result;

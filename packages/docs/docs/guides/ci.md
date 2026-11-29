@@ -77,8 +77,9 @@ Two behaviours to know before you script around Nadle:
 
 - A mistyped task name is autocorrected and still runs. With `nadle chekc` Nadle resolves it to `check`,
   prints `Resolved tasks:` followed by `chekc → root:check` and exits `0`. Spell task names exactly in CI.
-- Running `nadle` with no task exits `0` after printing `No tasks were specified.` A script that passes
-  an empty variable as the task name therefore succeeds without running anything.
+- Running `nadle` with no task exits `0` after printing `No tasks were specified.` and no `RUN SUCCESSFUL`
+  summary. A script that passes an empty variable as the task name therefore still exits `0` without
+  running anything; check the output or the variable before calling Nadle.
 
 ## Exit codes
 

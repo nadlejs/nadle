@@ -45,21 +45,23 @@ Execution options:
       --stacktrace       Print stacktrace on error                        [boolean] [default: false]
 
 General options:
-  -c, --config       Path to config file      [string] [default: <cwd>/nadle.config.{js,mjs,ts,mts}]
-      --cache-dir    Directory to store task cache results
+  -c, --config        Path to config file     [string] [default: <cwd>/nadle.config.{js,mjs,ts,mts}]
+      --cache-dir     Directory to store task cache results
                                           [string] [default: <projectDir>/node_modules/.cache/nadle]
-      --log-level    Set the logging level
+      --log-level     Set the logging level
                                   [string] [choices: "error", "log", "info", "debug"] [default: log]
-      --min-workers  Minimum number of workers (integer or percentage)
+      --min-workers   Minimum number of workers (integer or percentage)
                                                    [string] [default: Os.availableParallelism() - 1]
-      --max-workers  Maximum number of workers (integer or percentage)
+      --max-workers   Maximum number of workers (integer or percentage)
                                                    [string] [default: Os.availableParallelism() - 1]
-      --footer       Enables the in-progress summary footer during task execution
+      --footer        Enables the in-progress summary footer during task execution
                                                                  [boolean] [default: !isCI && isTTY]
-      --summary      Print a summary at the end of the run: task durations, critical path, and
-                     cache-miss hotspots                                  [boolean] [default: false]
-      --why          Explain each task's cache outcome (hit/miss and what changed)
+      --summary       Print a summary at the end of the run: task durations, critical path, and
+                      cache-miss hotspots                                 [boolean] [default: false]
+      --why           Explain each task's cache outcome (hit/miss and what changed)
                                                                           [boolean] [default: false]
+      --strict-names  Require exact task and workspace names: a mistyped or abbreviated name fails
+                      with a suggestion instead of being corrected        [boolean] [default: false]
 
 Miscellaneous options:
   -h, --help     Show this help                                                            [boolean]

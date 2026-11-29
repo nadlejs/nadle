@@ -103,17 +103,18 @@ else:
 
 ## Known Error Types
 
-| Error                   | Message Pattern                                                                                                                         | When Raised                                        |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Cycle detected          | `"Cycle detected in task {path}. Please resolve the cycle before executing tasks."`                                                     | During scheduling, before execution.               |
-| Duplicate task name     | `"Task {name} already registered in workspace {id}"`                                                                                    | During task registration.                          |
-| Invalid task name       | `"Invalid task name: {name}. Task names must contain only letters, numbers, and dashes; start with a letter, and not end with a dash."` | During task registration.                          |
-| Config file not found   | `"No nadle.config.{...} found in {path} directory or parent directories."`                                                              | During config resolution.                          |
-| Config file load failed | `"Failed to load config file {path}: {cause}"`                                                                                          | While loading a config file.                       |
-| Task not found          | `"Task {name} not found in {workspace} workspace."`                                                                                     | During task resolution (no root fallback).         |
-| Invalid worker config   | `"Invalid value for --{min/max}-workers. Expect to be an integer or a percentage."`                                                     | During CLI option parsing.                         |
-| Invalid configure usage | `"configure function can only be called from the root workspace."`                                                                      | When `configure()` called from non-root workspace. |
-| Workspace not found     | `"Workspace {input} not found. Available workspaces: {list}."`                                                                          | During workspace resolution.                       |
+| Error                       | Message Pattern                                                                                                                         | When Raised                                                        |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Cycle detected              | `"Cycle detected in task {path}. Please resolve the cycle before executing tasks."`                                                     | During scheduling, before execution.                               |
+| Duplicate task name         | `"Task {name} already registered in workspace {id}"`                                                                                    | During task registration.                                          |
+| Invalid task name           | `"Invalid task name: {name}. Task names must contain only letters, numbers, and dashes; start with a letter, and not end with a dash."` | During task registration.                                          |
+| Config file not found       | `"No nadle.config.{...} found in {path} directory or parent directories."`                                                              | During config resolution.                                          |
+| Config file load failed     | `"Failed to load config file {path}: {cause}"`                                                                                          | While loading a config file.                                       |
+| Task not found              | `"Task {name} not found in {workspace} workspace."`                                                                                     | During task resolution (no root fallback).                         |
+| Unknown or invalid CLI flag | `"Unknown option --{flag}. Did you mean --{flag}? Run nadle --help for all options."` (see [09-cli.md](09-cli.md))                      | During CLI option parsing, before any handler runs; exit code `1`. |
+| Invalid worker config       | `"Invalid value for --{min/max}-workers. Expect to be an integer or a percentage."`                                                     | During CLI option parsing.                                         |
+| Invalid configure usage     | `"configure function can only be called from the root workspace."`                                                                      | When `configure()` called from non-root workspace.                 |
+| Workspace not found         | `"Workspace {input} not found. Available workspaces: {list}."`                                                                          | During workspace resolution.                                       |
 
 ## Structured Error Output
 

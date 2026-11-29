@@ -8,7 +8,7 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
-## 4.5.0 — 2026-11-29
+## 4.6.0 — 2026-11-29
 
 ### Added
 
@@ -21,6 +21,24 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 
 - 12-error-handling: The same-named-task suggestion no longer applies to a root run; that
   case fans out. It stays for non-root runs, typos and qualified names.
+
+## 4.5.0 — 2026-11-29
+
+### Added
+
+- 09-cli: New "Usage Errors" section. A malformed command line (unknown flag, invalid value,
+  missing value) prints one diagnostic line with a "Did you mean" suggestion when a known flag is
+  close and a pointer to the help option, instead of the full help text with the error last. The
+  exit code is unchanged (`1`).
+- 12-error-handling: Known Error Types lists the unknown/invalid flag diagnostic.
+- 09-cli: A run with no task to run (none given, or all removed by `--exclude`) no longer ends
+  with the "RUN SUCCESSFUL" summary; it prints one message naming the cause, with a hint when
+  `--exclude` swallowed following names. The exit code is unchanged (`0`).
+- 13-reporting: Notes that such a run prints no success summary.
+- 09-cli: New "Task Name Resolution" section describing the two resolution modes, and a
+  `--strict-names` flag (default off). With it, a mistyped or abbreviated task or workspace
+  name fails with exit code 3 and a "Did you mean" suggestion instead of silently running the
+  corrected task. Default behavior is unchanged.
 
 ## 4.4.1 — 2026-11-29
 
