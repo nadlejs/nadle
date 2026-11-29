@@ -47,6 +47,29 @@ describe.skipIf(isWindows).concurrent("dependency fingerprint caching", () => {
 		})
 	);
 
+	it("should rerun downstream when upstream is restored from cache to an older state", { timeout: 90_000 }, () =>
+		withFixture({
+			copyAll: true,
+			fixtureDir: "caching-dependency",
+			testFn: async ({ cwd, exec }) => {
+				const fileModifier = createFileModifier(cwd);
+				const setSource = (newContent: string) => fileModifier.apply([{ newContent, type: "modify", path: "src-a/input.txt" }]);
+
+				await setSource("first");
+				await exec`compile-b`;
+				await setSource("second");
+				await exec`compile-b`;
+				await setSource("first");
+
+				const stdout = await getStdout(exec`compile-b`);
+
+				expect(stdout).toSettle("compile-a", "from-cache");
+				// compile-b last ran against the "second" outputs: it must not stay up-to-date.
+				expect(stdout).not.toSettle("compile-b", "up-to-date");
+			}
+		})
+	);
+
 	it("should keep downstream up-to-date when only downstream input changes", { timeout: 60_000 }, () =>
 		withFixture({
 			copyAll: true,

@@ -88,10 +88,13 @@ export class CacheValidator {
 			return { result: "up-to-date", outputsFingerprint: latestRunMetadata.outputsFingerprint };
 		}
 
+		// The restored entry's outputs, not the latest run's: dependents key on what is on disk after this.
+		const restored = (await this.cacheManager.readRunMetadata(cacheQuery)) ?? latestRunMetadata;
+
 		return {
 			cacheQuery,
 			result: "restore-from-cache",
-			outputsFingerprint: latestRunMetadata.outputsFingerprint,
+			outputsFingerprint: restored.outputsFingerprint,
 			restore: () => this.cacheManager.restoreOutputs(cacheQuery)
 		};
 	}

@@ -56,4 +56,17 @@ describe.skipIf(isWindows).concurrent("--why", () => {
 				expect(stdout).toMatch(/why compile-b: cache miss — will run because:\n  - Outputs of dependency (root:)?compile-a changed/);
 			}
 		}));
+
+	it("names the dependencies whose outputs are part of an up-to-date key", () =>
+		withFixture({
+			copyAll: true,
+			fixtureDir: "caching-dependency",
+			testFn: async ({ exec }) => {
+				await exec`compile-b`;
+
+				const stdout = await getStdout(exec`compile-b --why`);
+
+				expect(stdout).toMatch(/why compile-b: up-to-date — inputs and outputs unchanged \(key includes outputs of: (root:)?compile-a\)/);
+			}
+		}));
 });

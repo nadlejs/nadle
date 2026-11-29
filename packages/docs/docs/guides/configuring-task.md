@@ -206,6 +206,27 @@ entry names do not invalidate a task. Run `nadle <task> --why` to see what chang
 A failed task is never cached. The cache is local; see
 [Remote cache](./ci.md#remote-cache).
 
+### Dependencies and the cache key
+
+A task's cache key also contains the output fingerprints of the tasks it directly depends on, so
+`app:build` reruns when `lib:build` produces different outputs. No `Inputs` entry for the
+upstream output directory is needed. This covers an explicit `dependsOn` and the implicit edge to
+the same-named task of a declared workspace dependency (`dependencies` or `devDependencies`).
+
+What does not reach the key:
+
+- **No edge.** A workspace listed only in `peerDependencies`, reached through an alias or
+  referenced by path has no edge, and a differently named upstream task (`lib:compile` against
+  `app:build`) gets none either. Add `dependsOn: ["lib:compile"]`, which also orders it first.
+- **Transitive changes.** Only direct dependencies contribute. If `core` changes but `lib` rebuilds
+  to identical outputs, `app` stays up-to-date. If `lib` bundles `core`, its outputs differ and
+  `app` reruns.
+- **Upstream without `outputs`.** A task that is not cacheable contributes nothing and never
+  invalidates its dependents. Declare its `outputs`.
+- **`implicitDependencies: false`.** Removes the edge and, with it, the key contribution.
+
+`--why` shows which dependencies are in a task's key.
+
 ## implicitDependencies
 
 - **Type:** `boolean` (default `true`)

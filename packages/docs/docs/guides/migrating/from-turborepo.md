@@ -102,6 +102,15 @@ Execution plan:
 The upstream order comes from the workspace dependency, not from any `dependsOn`. See
 [Root workspace](../../concepts/workspace.md#root-workspace).
 
+### Cache invalidation without `^build`
+
+Turborepo hashes the upstream task into the dependent's key. Nadle does the same for direct
+dependencies: the output fingerprints of the same-named upstream task (implicit edge) or of any
+`dependsOn` task join the key, so no output directory has to be listed as an input. Only direct
+dependencies count, a workspace without a matching task or edge contributes nothing, and an
+upstream task without `outputs` is never part of the key. See
+[Dependencies and the cache key](../configuring-task.md#dependencies-and-the-cache-key).
+
 ## Commands you will miss
 
 | Turborepo                       | Nadle                                                                                                                                 |
