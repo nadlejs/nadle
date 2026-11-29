@@ -8,6 +8,15 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.15.0 — 2026-11-29
+
+- 13-reporting: New Color section: output is colored only for a terminal, a detected CI
+  environment, or an explicit `FORCE_COLOR` (not `0`/`false`); `NO_COLOR`/`TERM=dumb` disable it
+  on a terminal or CI log; the `agent` reporter and `--json` never color, including `--why` lines.
+  The footer is never written to a non-TTY stdout, even when enabled by configuration or `--footer`.
+- 05-caching: new `key-changed` cache miss reason, reported when no input file differs, naming the
+  direct dependencies whose outputs are part of the key.
+
 ## 4.14.1 — 2026-11-29
 
 - 09-cli: `--help` ends with one line pointing programs and agents at the machine-readable

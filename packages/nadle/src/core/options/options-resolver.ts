@@ -11,6 +11,7 @@ import { ResolvedTask } from "../interfaces/resolved-task.js";
 import { ConfigurationError } from "../utilities/nadle-error.js";
 import { DEFAULT_CACHE_DIR_NAME } from "../utilities/constants.js";
 import { type TaskRegistry } from "../registration/task-registry.js";
+import { applyColor, shouldColor } from "../utilities/color-policy.js";
 import { type DefaultLogger } from "../interfaces/defaults/default-logger.js";
 import { type FileOptionRegistry } from "../registration/file-option-registry.js";
 import { DefaultFileReader } from "../interfaces/defaults/default-file-reader.js";
@@ -57,12 +58,14 @@ export class OptionsResolver {
 		this.logger.configure(baseOptions);
 		this.taskRegistry.configure(project);
 
+		applyColor(shouldColor({ env: process.env, json: !!baseOptions.json, isTTY: !!process.stdout.isTTY, reporter: baseOptions.reporter }));
+
 		return {
 			...baseOptions,
 			project,
 
-			// JSON output must be the only thing on stdout: suppress the live footer.
-			footer: baseOptions.json ? false : baseOptions.footer,
+			// JSON must be the only thing on stdout, and repainted frames are noise in a capture.
+			footer: baseOptions.json || !process.stdout.isTTY ? false : baseOptions.footer,
 
 			cacheDir: Path.resolve(project.rootWorkspace.absolutePath, baseOptions.cacheDir ?? DEFAULT_CACHE_DIR_NAME),
 

@@ -74,7 +74,7 @@ export class CacheValidator {
 				cacheQuery,
 				inputsFingerprints,
 				result: "cache-miss",
-				reasons: CacheMissReason.compute(latestRunMetadata?.inputsFingerprints, inputsFingerprints)
+				reasons: this.explainMiss(latestRunMetadata?.inputsFingerprints, inputsFingerprints)
 			};
 		}
 
@@ -94,6 +94,10 @@ export class CacheValidator {
 			outputsFingerprint: latestRunMetadata.outputsFingerprint,
 			restore: () => this.cacheManager.restoreOutputs(cacheQuery)
 		};
+	}
+
+	private explainMiss(previous: FileFingerprints | undefined, current: FileFingerprints): CacheMissReason[] {
+		return CacheMissReason.ensureReason(CacheMissReason.compute(previous, current), Object.keys(this.context.dependencyFingerprints));
 	}
 
 	/** A declared file output that is gone has no hash: null makes the caller restore it. */
@@ -127,7 +131,7 @@ export class CacheValidator {
 			cacheQuery,
 			inputsFingerprints,
 			result: "cache-miss",
-			reasons: CacheMissReason.compute(latestRun.inputsFingerprints, inputsFingerprints)
+			reasons: this.explainMiss(latestRun.inputsFingerprints, inputsFingerprints)
 		};
 	}
 

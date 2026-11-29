@@ -10,6 +10,7 @@ import { bindObject } from "../utilities/utils.js";
 import { withTaskPrefix } from "./prefixed-logger.js";
 import { withPlainOutput } from "./plain-output-env.js";
 import { explainCacheOutcome } from "./explain-cache.js";
+import { applyColor } from "../utilities/color-policy.js";
 import { type RunnerContext } from "../interfaces/task.js";
 import { CacheValidator } from "../caching/cache-validator.js";
 import { type NadleResolvedOptions } from "../options/types.js";
@@ -41,6 +42,7 @@ export type Notifier = (message: WorkerMessage) => void | Promise<void>;
 
 export interface WorkerParams {
 	readonly taskId: string;
+	readonly color: boolean;
 	readonly env: NodeJS.ProcessEnv;
 	readonly options: NadleResolvedOptions;
 	/** Present only on the pool path; injected by PoolExecutor for the worker thread. */
@@ -60,9 +62,10 @@ async function getOrCreateNadle(options: NadleResolvedOptions): Promise<Nadle> {
 
 export async function runTask(
 	nadle: Nadle,
-	{ taskId, options, env: originalEnv, dependencyFingerprints }: WorkerParams,
+	{ color, taskId, options, env: originalEnv, dependencyFingerprints }: WorkerParams,
 	notify: Notifier
 ): Promise<string | undefined> {
+	applyColor(color);
 	const task = nadle.taskRegistry.getTaskById(taskId);
 	const taskConfig = task.configResolver();
 	const workspace = getWorkspaceById(options.project, task.workspaceId);
@@ -212,9 +215,8 @@ async function dispatchByValidationResult({ ctx, nadle, cacheValidator, validati
 		}
 
 		await executeTask(ctx);
-		const fp = await cacheValidator.update(validationResult);
 
-		return fp;
+		return cacheValidator.update(validationResult);
 	}
 
 	throw new Error(`Unexpected cache validation result: ${validationResult}`);

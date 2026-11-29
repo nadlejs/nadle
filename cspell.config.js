@@ -34,6 +34,8 @@ const config = {
 	language: "en",
 	ignoreWords: ["Hoang"],
 	words: [
+		"COLORTERM",
+		"truecolor",
 		"Cancelation",
 		"taskkill",
 		"chache",
