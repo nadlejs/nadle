@@ -1,5 +1,3 @@
-import { execa, parseCommandString } from "execa";
-
 import { type MaybeArray } from "../core/index.js";
 import { type RunnerContext } from "../core/interfaces/task.js";
 import { TaskExecutionError } from "../core/utilities/nadle-error.js";
@@ -10,8 +8,15 @@ import { IS_WINDOWS, trackChild } from "../core/engine/child-processes.js";
  * (backslash-escaped spaces are preserved); an array is taken as-is. One semantic
  * for all exec-based builtin tasks.
  */
-export function normalizeArgs(args: MaybeArray<string> | undefined): string[] {
-	return args == null ? [] : typeof args === "string" ? parseCommandString(args) : [...args];
+export async function normalizeArgs(args: MaybeArray<string> | undefined): Promise<string[]> {
+	if (typeof args !== "string") {
+		return args == null ? [] : [...args];
+	}
+
+	// execa loads on first use so that merely importing the package stays cheap.
+	const { parseCommandString } = await import("execa");
+
+	return parseCommandString(args);
 }
 
 interface RunCommandParams {
@@ -63,6 +68,7 @@ function createLineBuffer(log: (line: string) => void) {
  * TaskExecutionError.
  */
 export async function runCommand(context: RunnerContext, { args, command, doneMessage, startMessage }: RunCommandParams): Promise<void> {
+	const { execa } = await import("execa");
 	const finalArgs = [...args, ...context.passthroughArgs];
 
 	context.logger.info(startMessage(finalArgs));

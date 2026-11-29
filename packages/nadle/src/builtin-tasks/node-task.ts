@@ -22,7 +22,7 @@ export const NodeTask = defineTask<NodeTaskOptions>({
 		await runCommand(context, {
 			command: "node",
 			doneMessage: `Node script completed successfully.`,
-			args: [options.script, ...normalizeArgs(options.args)],
+			args: [options.script, ...(await normalizeArgs(options.args))],
 			startMessage: (finalArgs) => `Running node script: node ${finalArgs.join(" ")}`
 		});
 	}

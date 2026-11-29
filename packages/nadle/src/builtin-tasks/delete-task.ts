@@ -1,7 +1,6 @@
 import Path from "node:path";
 
-import { glob } from "glob";
-import { rimraf, type RimrafAsyncOptions } from "rimraf";
+import { type RimrafAsyncOptions } from "rimraf";
 
 import type { MaybeArray } from "../core/index.js";
 import { normalizeGlobPath } from "../core/utilities/utils.js";
@@ -24,6 +23,7 @@ export interface DeleteTaskOptions extends RimrafAsyncOptions {
 export const DeleteTask = defineTask<DeleteTaskOptions>({
 	run: async ({ options, context }) => {
 		const { paths, ...restOptions } = options;
+		const [{ glob }, { rimraf }] = await Promise.all([import("glob"), import("rimraf")]);
 		const { workingDir } = context;
 
 		// Glob once and delete the resolved paths literally, so the logged list is

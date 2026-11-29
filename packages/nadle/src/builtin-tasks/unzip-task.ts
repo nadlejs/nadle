@@ -1,7 +1,6 @@
 import Path from "node:path";
 import Fs from "node:fs/promises";
 
-import { unzipSync } from "fflate";
 import micromatch from "micromatch";
 
 import { MaybeArray } from "../core/index.js";
@@ -34,6 +33,7 @@ export const UnzipTask = defineTask<UnzipTaskOptions>({
 
 		const intoPath = Path.resolve(context.workingDir, options.into);
 		const include = MaybeArray.toArray(options.include ?? []);
+		const { unzipSync } = await import("fflate");
 		const entries = unzipSync(await Fs.readFile(archivePath));
 		let extracted = 0;
 

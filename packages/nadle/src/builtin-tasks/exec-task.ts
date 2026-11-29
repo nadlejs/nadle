@@ -23,7 +23,7 @@ export const ExecTask = defineTask<ExecTaskOptions>({
 
 		await runCommand(context, {
 			command,
-			args: normalizeArgs(args),
+			args: await normalizeArgs(args),
 			doneMessage: `Run completed successfully.`,
 			startMessage: (finalArgs) => `Running command: ${command} ${finalArgs.join(" ")}`
 		});
