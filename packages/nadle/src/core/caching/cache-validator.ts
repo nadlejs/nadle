@@ -100,22 +100,14 @@ export class CacheValidator {
 		return CacheMissReason.ensureReason(CacheMissReason.compute(previous, current), Object.keys(this.context.dependencyFingerprints));
 	}
 
-	/** A declared file output that is gone has no hash: null makes the caller restore it. */
-	private async computeCurrentOutputsHash(): Promise<string | null> {
-		try {
-			return hashObject(
-				await FileFingerprints.compute({
-					workingDir: this.context.workingDir,
-					declarations: MaybeArray.toArray(this.taskConfiguration.outputs!)
-				})
-			);
-		} catch (error) {
-			if (error instanceof Error && "code" in error && error.code === "ENOENT") {
-				return null;
-			}
-
-			throw error;
-		}
+	/** A declared file output that is gone fingerprints as absent, so the hash differs and restores. */
+	private async computeCurrentOutputsHash(): Promise<string> {
+		return hashObject(
+			await FileFingerprints.compute({
+				workingDir: this.context.workingDir,
+				declarations: MaybeArray.toArray(this.taskConfiguration.outputs!)
+			})
+		);
 	}
 
 	/**

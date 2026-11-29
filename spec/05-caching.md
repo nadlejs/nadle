@@ -107,6 +107,12 @@ fingerprint and never appear in a cache miss explanation. Nothing is excluded by
 in particular a directory declaration includes any `node_modules` below it unless a
 pattern excludes it.
 
+A declared file (or output file) that does not exist is not an error, consistent with
+directories and globs that match nothing. It enters the fingerprint with the fixed value
+`absent` in place of a hash, so the file appearing, or a declared output disappearing,
+changes the fingerprint. Tasks whose declarations are never evaluated against the working
+directory the author expected are surfaced by Doctor, not by a failure.
+
 ### Hashing Concurrency
 
 Files are hashed with a bounded number of concurrent reads, so fingerprinting a very large
