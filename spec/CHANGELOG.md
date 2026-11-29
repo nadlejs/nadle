@@ -8,6 +8,13 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.16.0 — 2026-11-29
+
+- 05-caching: a declared input file that does not exist is tolerated and fingerprinted as absent,
+  matching directories and globs that match nothing.
+- 09-cli: the Doctor "Declared inputs" check warns on an empty verdict-cached `inputs` list and on a
+  missing static input file, naming the path resolved against the working directory.
+
 ## 4.15.0 — 2026-11-29
 
 - 13-reporting: New Color section: output is colored only for a terminal, a detected CI
