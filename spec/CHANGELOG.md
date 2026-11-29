@@ -8,6 +8,20 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.5.0 — 2026-11-29
+
+### Added
+
+- 07-workspace: A task name requested from the root workspace that the root does not
+  register, but other workspaces do, now resolves to the same-named task of every such
+  workspace instead of failing. Why: it matches what a recursive package-manager run does and
+  removes the need for an empty root task whose only purpose was to fan out.
+
+### Changed
+
+- 12-error-handling: The same-named-task suggestion no longer applies to a root run; that
+  case fans out. It stays for non-root runs, typos and qualified names.
+
 ## 4.4.1 — 2026-11-29
 
 ### Changed

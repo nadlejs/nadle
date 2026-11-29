@@ -87,3 +87,18 @@ Aliases provide human-readable labels for workspaces. They are configured via th
   current workspace first.
 - If the task is not found in the current workspace, Nadle falls back to the root
   workspace.
+
+### Root Fan-Out Without a Root Task
+
+When a task name is requested from the root workspace, the root workspace does not
+register a task of that exact name, and at least one other workspace does, the request
+resolves to the same-named task of **each** workspace that registers it, as if each had
+been requested by its qualified identifier. No root task is created, so no root-last
+aggregation edge exists; inter-workspace ordering from
+[03-scheduling.md](03-scheduling.md) still applies between those tasks.
+
+- Only an exact name qualifies; a near-miss name still takes the suggestion error path.
+- A root workspace that registers the name keeps the behavior described in
+  [03-scheduling.md](03-scheduling.md) (workspace task expansion and aggregation).
+- Requests from a non-root workspace, or qualified with a workspace, never fan out.
+- If no workspace registers the name, the usual "task not found" error is raised.

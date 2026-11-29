@@ -20,6 +20,7 @@ hand to a coding agent to do the conversion for you.
 | `pre`/`post` hooks (`prebuild`)            | an explicit dependency via [`dependsOn`](../configuring-task.md#dependson)    |
 | `npm run a & npm run b` (parallel)         | two independent tasks, run with `nadle a b --parallel`                        |
 | workspace scripts (`npm run build -w pkg`) | a per-[workspace](../../concepts/workspace.md) task, run as `nadle pkg:build` |
+| recursive scripts (`pnpm -r test`)         | `nadle test` at the root runs `test` in every workspace that registers it     |
 
 To migrate gradually instead, see [Move one script at a time](#move-one-script-at-a-time).
 

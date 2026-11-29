@@ -39,7 +39,22 @@ describe("task-not-found messages", () => {
 			}
 		}));
 
-	it("suggests the same-named tasks of the workspaces", () =>
+	it("suggests the same-named tasks of the other workspaces for a qualified name", () =>
+		withFixture({
+			fixtureDir: "monorepo",
+			files: workspaceFixture({
+				root: { tasks: [{ name: "build" }] },
+				workspaces: { "packages/one": { tasks: [{ name: "build" }] }, "packages/two": { tasks: [{ name: "test" }] } }
+			}),
+			testFn: async ({ exec }) => {
+				const output = combined(await settle(exec`packages:one:test`));
+
+				expect(output).toContain("Did you mean packages:two:test?");
+				expect(output).not.toContain("build");
+			}
+		}));
+
+	it("runs a root name that only workspaces register instead of suggesting it", () =>
 		withFixture({
 			fixtureDir: "monorepo",
 			files: workspaceFixture({
@@ -49,8 +64,9 @@ describe("task-not-found messages", () => {
 			testFn: async ({ exec }) => {
 				const output = combined(await settle(exec`test`));
 
-				expect(output).toContain("Did you mean packages:one:test or packages:two:test?");
-				expect(output).not.toContain("lint");
+				expect(output).not.toContain("Did you mean");
+				expect(output).toContain("Task packages:one:test DONE");
+				expect(output).toContain("Task packages:two:test DONE");
 			}
 		}));
 
