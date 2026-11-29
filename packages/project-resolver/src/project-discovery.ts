@@ -2,7 +2,7 @@ import Path from "node:path";
 
 import { findUp } from "find-up";
 import { findRoot } from "@manypkg/find-root";
-import { NpmTool, PnpmTool, YarnTool, type Tool, type Packages } from "@manypkg/tools";
+import { BunTool, NpmTool, PnpmTool, YarnTool, type Tool, type Packages } from "@manypkg/tools";
 
 import { type Project } from "./types.js";
 import { readJson, isPathExists } from "./fs.js";
@@ -11,12 +11,14 @@ import { resolveWorkspaceDependencies } from "./dependency-resolver.js";
 import { PACKAGE_JSON, DEFAULT_CONFIG_FILE_NAMES } from "./constants.js";
 import { createWorkspace, createRootWorkspace } from "./workspace-factory.js";
 
-const MonorepoDetectors: Tool[] = [PnpmTool, NpmTool, YarnTool];
+const MonorepoDetectors: Tool[] = [PnpmTool, NpmTool, YarnTool, BunTool];
 
 const LockfileToPackageManager: ReadonlyArray<readonly [string, string]> = [
 	["pnpm-lock.yaml", "pnpm"],
 	["yarn.lock", "yarn"],
-	["package-lock.json", "npm"]
+	["package-lock.json", "npm"],
+	["bun.lock", "bun"],
+	["bun.lockb", "bun"]
 ];
 
 async function detectPackageManager(projectDir: string): Promise<string> {

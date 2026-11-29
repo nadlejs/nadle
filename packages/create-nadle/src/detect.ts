@@ -7,7 +7,7 @@ import { preferredPM } from "preferred-pm";
 import { parseScripts } from "./migrate.js";
 import type { PackageManager, ProjectContext } from "./types.js";
 
-const LOCK_FILES = ["pnpm-lock.yaml", "package-lock.json", "yarn.lock", "pnpm-workspace.yaml"];
+const LOCK_FILES = ["pnpm-lock.yaml", "package-lock.json", "yarn.lock", "bun.lock", "bun.lockb", "pnpm-workspace.yaml"];
 
 const CONFIG_FILES = ["nadle.config.ts", "nadle.config.js", "nadle.config.mjs", "nadle.config.mts"];
 
@@ -27,10 +27,14 @@ async function detectRoot(cwd: string): Promise<string> {
 	return found ? Path.dirname(found) : cwd;
 }
 
+function isPackageManager(name: string): name is PackageManager {
+	return name === "pnpm" || name === "npm" || name === "yarn" || name === "bun";
+}
+
 async function detectPackageManager(rootDir: string): Promise<PackageManager> {
 	const result = await preferredPM(rootDir);
 
-	if (result && (result.name === "pnpm" || result.name === "npm" || result.name === "yarn")) {
+	if (result && isPackageManager(result.name)) {
 		return result.name;
 	}
 
