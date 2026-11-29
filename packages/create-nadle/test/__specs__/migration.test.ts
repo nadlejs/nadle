@@ -133,4 +133,128 @@ describe("script migration", () => {
 			}
 		});
 	});
+
+	describe("shell operators", () => {
+		const run = async (name: string, scripts: Record<string, string>) => {
+			let result = { config: "", stdout: "" };
+
+			await withFixture({
+				fixtureDir: "migration",
+				files: {
+					"package-lock.json": "{}",
+					[PACKAGE_JSON]: createPackageJson(name, { scripts, devDependencies: { nadle: "*" } })
+				},
+				testFn: async ({ cwd }) => {
+					const { stdout } = await execa("node", [cliPath, "--yes"], { cwd });
+					const config = await Fs.readFile(Path.join(cwd, CONFIG_FILE), "utf8");
+
+					result = { config, stdout };
+				}
+			});
+
+			return result;
+		};
+
+		it("turns a chain of package scripts into dependsOn", async () => {
+			const { config } = await run("chain", {
+				build: "tsc",
+				test: "vitest",
+				check: "npm run build && npm run test"
+			});
+
+			expect(config).toContain('tasks.register("check", { dependsOn: ["build", "test"] });');
+			expect(config).not.toContain("&&");
+		});
+
+		it("keeps a trailing command as the task body after its script dependencies", async () => {
+			const { config } = await run("tail", {
+				build: "tsc",
+				release: "npm run build && node release.js"
+			});
+
+			expect(config).toContain('{ script: "release.js" }');
+			expect(config).toContain('dependsOn: ["build"]');
+		});
+
+		it("wraps scripts it cannot convert instead of passing operators as arguments", async () => {
+			const { config, stdout } = await run("wrapped", {
+				quoted: 'eslint "src/**"',
+				find: "git ls-files | wc -l",
+				fallback: "tsc || echo failed",
+				lint: "eslint . && prettier --check ."
+			});
+
+			expect(config).not.toMatch(/"(&&|\|\||\||;)"/);
+			expect(config).toContain('tasks.register("lint", { run: NpmTask, options: { args: ["run", "lint"] } });');
+			expect(config).toContain('options: { args: ["run", "find"] }');
+			expect(config).toContain('options: { args: ["run", "fallback"] }');
+			expect(config).toContain('options: { args: ["run", "quoted"] }');
+			expect(stdout).toContain("lint");
+			expect(stdout).toContain("wrapped");
+		});
+
+		it("does not add a dependency on a script that is not migrated", async () => {
+			const { config } = await run("missing-dep", {
+				dev: "vite",
+				build: "tsc",
+				check: "npm run dev && npm run build"
+			});
+
+			expect(config).toContain('options: { args: ["run", "check"] }');
+			expect(config).not.toContain('dependsOn: ["dev"');
+		});
+	});
+
+	describe("summary", () => {
+		it("lists every script with its fate and every rename", async () => {
+			await withFixture({
+				fixtureDir: "migration",
+				files: {
+					"package-lock.json": "{}",
+					[PACKAGE_JSON]: createPackageJson("summary", {
+						devDependencies: { nadle: "*" },
+						scripts: {
+							dev: "vite",
+							build: "tsc",
+							postbuild: "echo done",
+							lint: "eslint . | cat",
+							"build:docs": "typedoc",
+							postinstall: "patch-package"
+						}
+					})
+				},
+				testFn: async ({ cwd }) => {
+					const { stdout } = await execa("node", [cliPath, "--yes"], { cwd });
+
+					expect(stdout).toMatch(/build:docs\s+->\s+build-docs/);
+					expect(stdout).toMatch(/dev\s+skipped.*long-running/);
+					expect(stdout).toMatch(/postinstall\s+skipped.*lifecycle/);
+					expect(stdout).toMatch(/postbuild\s+skipped/);
+					expect(stdout).toMatch(/lint\s+->\s+lint\s+wrapped.*pipe/);
+					expect(stdout).toMatch(/Renamed/);
+				}
+			});
+		});
+	});
+
+	it("generates dependsOn for a pre hook that only calls a script", async () => {
+		await withFixture({
+			fixtureDir: "migration",
+			files: {
+				"package-lock.json": "{}",
+				[PACKAGE_JSON]: createPackageJson("pre-run", {
+					devDependencies: { nadle: "*" },
+					scripts: { build: "tsc", clean: "rimraf dist", prebuild: "npm run clean" }
+				})
+			},
+			testFn: async ({ cwd }) => {
+				await execa("node", [cliPath, "--yes"], { cwd });
+
+				const config = await Fs.readFile(Path.join(cwd, CONFIG_FILE), "utf8");
+
+				expect(config).toContain('tasks.register("prebuild", { dependsOn: ["clean"] });');
+				expect(config).not.toContain('args: ["run", "clean"]');
+			}
+		});
+	});
 });

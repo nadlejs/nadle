@@ -37,6 +37,10 @@ function renderConfigure(context: ProjectContext): string {
 }
 
 function renderTaskRegistration(script: ScriptEntry): string {
+	if (script.taskType === "aggregate") {
+		return renderAggregateTask(script);
+	}
+
 	if (TASK_TYPE_IMPORTS.has(script.taskType)) {
 		return renderBuiltinTask(script);
 	}
@@ -49,7 +53,15 @@ function renderBuiltinTask(script: ScriptEntry): string {
 	const configFields = buildConfigFields(script);
 	const fields = [`run: ${script.taskType}`, `options: ${options}`, ...configFields];
 
-	return `tasks.register("${script.nadleTaskName}", { ${fields.join(", ")} });\n`;
+	return `tasks.register(${quote(script.nadleTaskName)}, { ${fields.join(", ")} });\n`;
+}
+
+function renderAggregateTask(script: ScriptEntry): string {
+	return `tasks.register(${quote(script.nadleTaskName)}, { ${buildConfigFields(script).join(", ")} });\n`;
+}
+
+function quote(value: string): string {
+	return JSON.stringify(value);
 }
 
 function buildTaskOptions(script: ScriptEntry): string {
@@ -74,12 +86,12 @@ function formatExecOptions(script: ScriptEntry): string {
 	const args = script.parsedArgs;
 
 	if (args.length === 0) {
-		return `{ command: "${script.parsedCommand}" }`;
+		return `{ command: ${quote(script.parsedCommand)} }`;
 	}
 
-	const argsStr = args.map((a) => `"${a}"`).join(", ");
+	const argsStr = args.map(quote).join(", ");
 
-	return `{ command: "${script.parsedCommand}", args: [${argsStr}] }`;
+	return `{ command: ${quote(script.parsedCommand)}, args: [${argsStr}] }`;
 }
 
 function formatNodeOptions(script: ScriptEntry): string {
@@ -87,28 +99,32 @@ function formatNodeOptions(script: ScriptEntry): string {
 	const rest = script.parsedArgs.slice(1);
 
 	if (rest.length === 0) {
-		return `{ script: "${scriptPath}" }`;
+		return `{ script: ${quote(scriptPath)} }`;
 	}
 
-	const argsStr = rest.map((a) => `"${a}"`).join(", ");
+	const argsStr = rest.map(quote).join(", ");
 
-	return `{ script: "${scriptPath}", args: [${argsStr}] }`;
+	return `{ script: ${quote(scriptPath)}, args: [${argsStr}] }`;
 }
 
 function formatDeleteOptions(script: ScriptEntry): string {
-	const paths = script.parsedArgs.join(" ");
+	const { parsedArgs } = script;
 
-	return `{ paths: "${paths}" }`;
+	if (parsedArgs.length === 1) {
+		return `{ paths: ${quote(parsedArgs[0])} }`;
+	}
+
+	return `{ paths: [${parsedArgs.map(quote).join(", ")}] }`;
 }
 
 function formatPmOptions(script: ScriptEntry): string {
 	const args = script.parsedArgs;
 
 	if (args.length === 1) {
-		return `{ args: "${args[0]}" }`;
+		return `{ args: ${quote(args[0])} }`;
 	}
 
-	const argsStr = args.map((a) => `"${a}"`).join(", ");
+	const argsStr = args.map(quote).join(", ");
 
 	return `{ args: [${argsStr}] }`;
 }
@@ -117,13 +133,13 @@ function buildConfigFields(script: ScriptEntry): string[] {
 	const parts: string[] = [];
 
 	if (script.dependsOn.length > 0) {
-		const deps = script.dependsOn.map((d) => `"${d}"`).join(", ");
+		const deps = script.dependsOn.map(quote).join(", ");
 		parts.push(`dependsOn: [${deps}]`);
 	}
 
 	if (Object.keys(script.envVars).length > 0) {
 		const entries = Object.entries(script.envVars)
-			.map(([k, v]) => `${k}: "${v}"`)
+			.map(([k, v]) => `${k}: ${quote(v)}`)
 			.join(", ");
 		parts.push(`env: { ${entries} }`);
 	}
@@ -135,13 +151,13 @@ function renderInlineTask(script: ScriptEntry): string {
 	const configFields = buildConfigFields(script);
 
 	if (configFields.length === 0) {
-		return `tasks.register("${script.nadleTaskName}", async () => {\n\t// TODO: review this migrated script\n\t// Original: ${script.command}\n});\n`;
+		return `tasks.register(${quote(script.nadleTaskName)}, async () => {\n\t// TODO: review this migrated script\n\t// Original: ${script.command}\n});\n`;
 	}
 
 	const run = `async () => {\n\t\t// TODO: review this migrated script\n\t\t// Original: ${script.command}\n\t}`;
 	const fields = [`run: ${run}`, ...configFields].map((field) => `\t${field}`).join(",\n");
 
-	return `tasks.register("${script.nadleTaskName}", {\n${fields}\n});\n`;
+	return `tasks.register(${quote(script.nadleTaskName)}, {\n${fields}\n});\n`;
 }
 
 function renderDefaultTask(hasTypeScript: boolean): string {

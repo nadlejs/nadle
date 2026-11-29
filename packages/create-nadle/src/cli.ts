@@ -8,9 +8,11 @@ import meow from "meow";
 import { execa } from "execa";
 
 import { runWizard } from "./wizard.js";
+import { planScripts } from "./plan.js";
+import { formatReport } from "./report.js";
 import { detectProject } from "./detect.js";
 import { generateConfig } from "./generate.js";
-import type { PackageManager, ProjectContext } from "./types.js";
+import type { ScriptEntry, PackageManager, ProjectContext } from "./types.js";
 
 const cli = meow(
 	`
@@ -85,6 +87,16 @@ function printDetectionSummary(context: ProjectContext): void {
 	}
 }
 
+function generateAndReport(context: ProjectContext, selected: ScriptEntry[]): string {
+	const plan = planScripts(context.scripts, selected, context.packageManager);
+
+	for (const line of formatReport(plan.fates)) {
+		console.log(line);
+	}
+
+	return generateConfig(context, plan.tasks);
+}
+
 async function runNonInteractive(cwd: string): Promise<void> {
 	const context = await detectProject(cwd);
 
@@ -97,7 +109,7 @@ async function runNonInteractive(cwd: string): Promise<void> {
 	}
 
 	const taskScripts = context.scripts.filter((s) => s.category === "task" || s.category === "pre-post");
-	const config = generateConfig(context, taskScripts);
+	const config = generateAndReport(context, taskScripts);
 
 	if (!context.hasNadle) {
 		await installNadle(context);
@@ -116,7 +128,7 @@ async function runInteractive(cwd: string): Promise<void> {
 	}
 
 	const selected = context.scripts.filter((s) => answers.selectedScripts.includes(s.name));
-	const config = generateConfig(context, selected);
+	const config = generateAndReport(context, selected);
 
 	if (!context.hasNadle) {
 		await installNadle(context);

@@ -2,7 +2,17 @@ export type PackageManager = "pnpm" | "npm" | "yarn";
 
 export type ScriptCategory = "task" | "long-running" | "lifecycle" | "pre-post";
 
-export type NadleTaskType = "ExecTask" | "PnpmTask" | "NpmTask" | "NpxTask" | "PnpxTask" | "NodeTask" | "DeleteTask" | "CopyTask" | "inline";
+export type NadleTaskType =
+	| "ExecTask"
+	| "PnpmTask"
+	| "NpmTask"
+	| "NpxTask"
+	| "PnpxTask"
+	| "NodeTask"
+	| "DeleteTask"
+	| "CopyTask"
+	| "aggregate"
+	| "inline";
 
 export interface ScriptEntry {
 	name: string;
@@ -14,6 +24,15 @@ export interface ScriptEntry {
 	taskType: NadleTaskType;
 	category: ScriptCategory;
 	envVars: Record<string, string>;
+}
+
+type ScriptStatus = "converted" | "wrapped" | "skipped";
+
+export interface ScriptFate {
+	script: string;
+	detail: string;
+	taskName?: string;
+	status: ScriptStatus;
 }
 
 export interface ProjectContext {
