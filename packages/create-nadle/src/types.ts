@@ -46,7 +46,10 @@ export interface ProjectContext {
 	packageJson: Record<string, unknown>;
 }
 
+export type MigrationMode = "convert" | "wrap";
+
 export interface WizardAnswers {
+	mode: MigrationMode;
 	confirmRoot: boolean;
 	overwriteConfig: boolean;
 	selectedScripts: string[];
