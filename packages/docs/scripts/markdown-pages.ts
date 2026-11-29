@@ -57,7 +57,12 @@ export function toMarkdown(source: string): string {
 		output.push((prefix + line.replace(SITE_LINK, toMarkdownLink)).trimEnd());
 	}
 
-	return output.join("\n").replace(/\n>(?=\n[^>])/g, "").replace(/\n{3,}/g, "\n\n") + "\n";
+	return (
+		output
+			.join("\n")
+			.replace(/\n>(?=\n[^>])/g, "")
+			.replace(/\n{3,}/g, "\n\n") + "\n"
+	);
 }
 
 /** Writes <page>.md into the output directory next to each rendered <page>. */
