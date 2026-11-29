@@ -1,4 +1,4 @@
-import { get } from "lodash-es";
+import get from "lodash-es/get.js";
 
 import { BaseHandler } from "./base-handler.js";
 import { stringify } from "../utilities/stringify.js";

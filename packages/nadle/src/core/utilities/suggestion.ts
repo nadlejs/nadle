@@ -1,4 +1,4 @@
-import { words } from "lodash-es";
+import words from "lodash-es/words.js";
 import { distance } from "fastest-levenshtein";
 
 import { highlight } from "./utils.js";

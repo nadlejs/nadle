@@ -1,5 +1,5 @@
 import c from "tinyrainbow";
-import { groupBy } from "lodash-es";
+import groupBy from "lodash-es/groupBy.js";
 import { isRootWorkspaceId } from "@nadle/project-resolver";
 
 import { BaseHandler } from "./base-handler.js";

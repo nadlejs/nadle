@@ -1,4 +1,4 @@
-import { uniq } from "lodash-es";
+import uniq from "lodash-es/uniq.js";
 import micromatch from "micromatch";
 import { type Project, getAllWorkspaces, getWorkspaceByLabelOrId } from "@nadle/project-resolver";
 
