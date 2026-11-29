@@ -1,5 +1,8 @@
+import Process from "node:process";
+
 import { type Nadle } from "../nadle.js";
 import { type ExecutionContext } from "../context.js";
+import { terminateChildren } from "./child-processes.js";
 import { TaskStatus } from "../interfaces/registered-task.js";
 import { type TaskIdentifier } from "../models/task-identifier.js";
 import { PoolExecutor, type Executor, InlineExecutor } from "./executor.js";
@@ -19,6 +22,8 @@ function toTaskExecutionError(error: unknown, label: string): NadleError {
 
 	return new TaskExecutionError(`Task ${label} failed: ${message}`, { task: label, cause: error });
 }
+
+const CHILD_STOP_GRACE_MS = 5000;
 
 export class TaskPool {
 	private readonly executor: Executor;
@@ -54,10 +59,12 @@ export class TaskPool {
 	 */
 	public async run() {
 		let settle: () => void;
+		const stopListening = this.stopChildrenOnSignal();
 
 		try {
 			settle = await this.pushTasks(this.getNextReadyTasks());
 		} finally {
+			stopListening();
 			await this.executor.destroy();
 		}
 
@@ -68,6 +75,23 @@ export class TaskPool {
 		if (firstFailure !== undefined) {
 			throw firstFailure;
 		}
+	}
+
+	/**
+	 * On SIGINT or SIGTERM, stops every child the tasks started (bounded wait), then re-raises
+	 * the signal so the exit status stays the conventional one for that signal.
+	 */
+	private stopChildrenOnSignal(): () => void {
+		const signals = ["SIGINT", "SIGTERM"] as const;
+		const remove = () => signals.forEach((signal) => Process.removeListener(signal, onSignal));
+		const onSignal = (signal: NodeJS.Signals) => {
+			remove();
+			void terminateChildren(signal, CHILD_STOP_GRACE_MS).finally(() => Process.kill(Process.pid, signal));
+		};
+
+		signals.forEach((signal) => Process.on(signal, onSignal));
+
+		return remove;
 	}
 
 	/**

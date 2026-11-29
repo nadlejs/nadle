@@ -127,7 +127,7 @@ Run `nadle` directly (a local `.envrc` adds `node_modules/.bin` to PATH via dire
   `vp pack` (`nadle bundle`, `pack` in root `vite.config.ts`) for nadle (cli/index/worker),
   language-server, and vscode-extension. Linting is oxlint and formatting oxfmt, both configured in
   `vite.config.ts`; `pnpm install` runs `vp config`, which installs the `.vite-hooks` git hooks
-- **Bundle size limit**: 160 KB (tracked by `size-limit`)
+- **Bundle size limit**: 260 KB (tracked by `size-limit`)
 - **API surface**: Tracked by `@microsoft/api-extractor` → `index.api.md`
 - **Release**: `release-please` for automated changelog + version bumps
 - **CI**: Ubuntu + macOS + Windows, Node 22/24

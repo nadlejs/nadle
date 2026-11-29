@@ -139,6 +139,25 @@ In those cases the terminated worker throws a "Terminating worker thread" error.
 detects this error, checks whether the task's status is Running, and if so marks the task
 Canceled (not Failed).
 
+## Interruption and Child Processes
+
+A task that runs an external command (the exec-based built-in tasks) starts it as a child
+process. When Nadle receives an interrupt (SIGINT) or a termination request (SIGTERM) while
+tasks are executing:
+
+1. Every child process started by a running task is sent the same signal. Where the platform
+   has process groups, each child is started as the leader of its own group and the signal
+   goes to the whole group, so the processes the child itself started are reached too. On a
+   platform without signals or process groups, the child's process tree is force-ended.
+2. Nadle waits for those processes to end for a bounded time (5 seconds). Processes still
+   alive after that are killed.
+3. Nadle then ends by the same signal, so the exit status is the conventional one for it
+   (128 plus the signal number as shells report it). A second signal during the wait ends
+   Nadle at once.
+
+A child process never outlives the Nadle process that started it: when Nadle exits for any
+other reason while a child is still running, the child is killed.
+
 ## Cleanup
 
 The pool is **always** destroyed in a `finally` block after execution, whether it
