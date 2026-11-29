@@ -224,9 +224,10 @@ export class DefaultReporter implements Listener {
 
 		const nonExecuted = countNonExecuted(this.context);
 
-		this.context.logger.log(
-			`\n${c.bold(c.red("RUN FAILED"))} in ${c.bold(formatTime(this.duration))} ${c.dim(`(${renderFailureCounts(this.stats, nonExecuted)})`)}`
-		);
+		// Nothing was scheduled: the run failed before it started, so counts would only read "0 task failed".
+		const counts = this.stats[TaskStatus.Scheduled] === 0 ? "" : ` ${c.dim(`(${renderFailureCounts(this.stats, nonExecuted)})`)}`;
+
+		this.context.logger.log(`\n${c.bold(c.red("RUN FAILED"))} in ${c.bold(formatTime(this.duration))}${counts}`);
 
 		if (!this.context.options.stacktrace) {
 			this.context.logger.log(

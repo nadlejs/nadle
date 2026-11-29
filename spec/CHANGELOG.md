@@ -8,6 +8,15 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.4.1 — 2026-11-29
+
+### Changed
+
+- 12-error-handling: Unresolved-task errors are printed once, name the task that declared an
+  unregistered dependency and the workspace searched, and suggest same-named tasks of other
+  workspaces before fuzzy matches. A failure line for a run that never scheduled a task
+  omits the zero counts.
+
 ## 4.4.0 — 2026-11-29
 
 ### Added

@@ -167,6 +167,9 @@ unexecuted task as downstream of the failure, which misreported independent task
 admitted any more, so a non-zero not-started count in a default run is exactly the signal
 that `--continue` would have produced more verdicts in the same run.
 
+When no task was scheduled (the run failed while resolving tasks or building the graph), the
+parenthesized counts are omitted.
+
 If `--stacktrace` is not set, a hint is shown:
 
 ```

@@ -26,6 +26,21 @@ Invariant violations (states that should be impossible — unset working
 directory, project not yet configured, exhaustiveness fallbacks) remain plain
 `Error`, not NadleError subclasses.
 
+## Unresolved Tasks
+
+A task that cannot be found is reported once, as a task-not-found error, and names what was
+asked for:
+
+- A requested task name that exists in no searched workspace lists the closest registered
+  names. When the exact name is registered in other workspaces, those fully qualified tasks
+  are suggested instead of fuzzy matches among unrelated names.
+- A dependency declaration that names an unregistered task states which task declared it,
+  the dependency, the workspace searched (never blank), and the closest registered name.
+- Each error is printed once: the resolution step raises it and the top-level handler
+  reports it; no step prints it a second time.
+- A run that fails before any task is scheduled omits the per-status counts from its
+  failure line, since they would only read zero.
+
 ## Error Propagation
 
 Errors flow through the system in this chain:

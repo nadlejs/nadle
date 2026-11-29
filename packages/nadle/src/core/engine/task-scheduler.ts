@@ -102,7 +102,6 @@ export class TaskScheduler {
 
 			if (startIndex !== -1) {
 				const message = Messages.CycleDetected([...paths.slice(startIndex), dependency].map(highlight).join(` ${RIGHT_ARROW} `));
-				this.deps.logger.error(message);
 				throw new CyclicDependencyError(message);
 			}
 
@@ -115,10 +114,10 @@ export class TaskScheduler {
 			return;
 		}
 
-		const { workspaceId, configResolver } = this.deps.getTaskById(taskId);
+		const { label, workspaceId, configResolver } = this.deps.getTaskById(taskId);
 		const dependencies = new Set(
 			MaybeArray.toArray(configResolver().dependsOn ?? [])
-				.map((input) => this.deps.parseTaskRef(input, workspaceId))
+				.map((input) => this.deps.parseTaskRef(input, workspaceId, label))
 				.filter((id) => !this.excludedTaskIds.has(id))
 		);
 

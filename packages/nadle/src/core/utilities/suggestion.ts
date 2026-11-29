@@ -1,6 +1,7 @@
 import { words } from "lodash-es";
 import { distance } from "fastest-levenshtein";
 
+import { highlight } from "./utils.js";
 import { type Logger } from "../interfaces/logger.js";
 
 interface Matcher {
@@ -31,22 +32,22 @@ function match(input: string, allTasks: string[], matcher: Matcher): string[] {
 
 type SuggestionResult = { result: string } | { result: undefined; suggestions: string[] };
 
-export function suggest(input: string, availableNames: string[], logger: Logger): SuggestionResult {
-	logger.debug(`Suggesting for input: '${input}' with [${availableNames.join(", ")}]`);
+export function suggest(input: string, availableNames: string[], logger?: Pick<Logger, "debug">): SuggestionResult {
+	logger?.debug(`Suggesting for input: '${input}' with [${availableNames.join(", ")}]`);
 
 	if (availableNames.includes(input)) {
 		return { result: input };
 	}
 
 	const initialsMatches = match(input, availableNames, InitialsMatcher);
-	logger.debug(`Using InitialsMatcher: [${initialsMatches.join(", ")}]`);
+	logger?.debug(`Using InitialsMatcher: [${initialsMatches.join(", ")}]`);
 
 	if (initialsMatches.length === 1) {
 		return { result: initialsMatches[0] };
 	}
 
 	const fuzzyMatches = match(input, availableNames, fuzzyMatcher);
-	logger.debug(`Using FuzzyMatcher: [${fuzzyMatches.join(", ")}]`);
+	logger?.debug(`Using FuzzyMatcher: [${fuzzyMatches.join(", ")}]`);
 
 	if (fuzzyMatches.length === 1) {
 		return { result: fuzzyMatches[0] };
@@ -64,7 +65,7 @@ export function suggest(input: string, availableNames: string[], logger: Logger)
 		})
 		.sort((a, b) => a.score - b.score)
 		.map(({ name }) => name);
-	logger.debug(`Using LevenshteinMatcher: [${suggestedTasks.join(", ")}]`);
+	logger?.debug(`Using LevenshteinMatcher: [${suggestedTasks.join(", ")}]`);
 
 	return { result: undefined, suggestions: suggestedTasks };
 }
@@ -74,4 +75,24 @@ function getInitials(name: string): string {
 		.map((w) => w[0])
 		.join("")
 		.toLowerCase();
+}
+
+export function formatSuggestions(suggestions: string[]): string {
+	if (suggestions.length === 0) {
+		return "";
+	}
+
+	const formattedSuggestions = suggestions.map(highlight);
+
+	let displayNames;
+
+	if (formattedSuggestions.length === 1) {
+		displayNames = formattedSuggestions[0];
+	} else if (formattedSuggestions.length === 2) {
+		displayNames = `${formattedSuggestions[0]} or ${formattedSuggestions[1]}`;
+	} else {
+		displayNames = `${formattedSuggestions.slice(0, -1).join(", ")}, or ${formattedSuggestions.at(-1)}`;
+	}
+
+	return `Did you mean ${displayNames}?`;
 }
