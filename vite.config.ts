@@ -134,6 +134,8 @@ export default defineConfig({
 		}
 	],
 	test: {
+		// A retried or timed-out attempt can register extra snapshot keys; never write them unless -u is passed.
+		update: "none",
 		// Files the import graph cannot see but that change what tests do (config the spawned CLI loads,
 		// install state). Listed with the vitest defaults, which setting this option would otherwise replace.
 		forceRerunTriggers: [
@@ -188,6 +190,8 @@ export default defineConfig({
 				},
 				test: {
 					name: "nadle",
+					// Each test spawns CLI processes; one file per core starved them and timed tests out.
+					maxWorkers: 4,
 					pool: "threads",
 					root: pkg("nadle"),
 					testTimeout: 20000,
