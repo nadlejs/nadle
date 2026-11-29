@@ -1,5 +1,5 @@
-import Fs from "node:fs/promises";
 import Path from "node:path";
+import Fs from "node:fs/promises";
 
 import { it, expect, describe } from "vite-plus/test";
 import { fixture, getStdout, createExec, withGeneratedFixture } from "setup";
