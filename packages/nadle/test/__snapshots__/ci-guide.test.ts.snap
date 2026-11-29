@@ -1,0 +1,11 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`CI guide > runs the workflow's nadle command and caches under the documented path 1`] = `
+---------- Context -----------
+Working Directory: /ROOT/test/__temp__/__{hash}__
+Command: /ROOT/lib/cli.js --max-workers 1 --no-footer check --reporter agent
+---------- Stdout ------------
+DONE build {duration}
+DONE check {duration}
+SUCCESS in {duration} (done 2)
+`;

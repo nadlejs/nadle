@@ -39,7 +39,7 @@ Define aliases in your Nadle config to simplify workspace references. See [Label
 ## Example Usage
 
 ```sh
-# Run a task in all workspaces
+# Run a task in all workspaces (the root nadle.config.ts must register `build` too)
 nadle build
 
 # Run a task in a specific workspace

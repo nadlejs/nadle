@@ -35,7 +35,33 @@ Gradle-inspired task runner for Node.js.
 - **Smart CLI** — abbreviation matching, auto-correction, dry run, summary mode
 - **Zero legacy** — ESM-only, Node.js 22+, no backwards-compatibility baggage
 
+## Status
+
+Nadle is **pre-1.0**: the `nadle` package is at 0.x and the companion packages are at 0.0.x. The public API is not frozen
+until v1.0, as the [roadmap](https://github.com/nadlejs/nadle/blob/main/ROADMAP.md) says.
+
+- **Version policy.** Releases are cut with release-please configured to bump the minor version for a
+  breaking change before 1.0. The [changelog](https://github.com/nadlejs/nadle/blob/main/packages/nadle/CHANGELOG.md)
+  lists breaking changes under their own heading: 0.4.0, 0.5.0 and 0.6.0 each have one. 0.6.0 replaced the
+  `tasks.register(...).config()` form with a single keyed spec object. Pin the exact version you use and read the
+  changelog before upgrading.
+- **Newest features.** No feature is flagged experimental in the code. The most recently added ones, and so the
+  least used, are the plugin system, `--watch` and `--since` (0.6.0) and the agent reporter (0.5.2).
+- **Good fit.** TypeScript or JavaScript projects, single-package or pnpm, npm or yarn workspaces, that want a
+  task graph with local caching and a typed config on Node.js 22 or later.
+- **Not yet.** A shared remote cache (the cache is local only), a frozen API, and `--since` that also selects
+  dependent workspaces.
+
 ## Quick Start
+
+The fastest way is `npm create nadle`. It installs Nadle and turns the scripts in your `package.json` into tasks:
+
+```bash
+npm create nadle
+npx nadle --list
+```
+
+To set it up by hand instead:
 
 Install Nadle:
 

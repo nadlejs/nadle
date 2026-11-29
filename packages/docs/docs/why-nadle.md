@@ -1,5 +1,5 @@
 ---
-description: Compare Nadle with Gradle, npm scripts, nx, and turborepo. Learn why Nadle is the best task runner for modern JavaScript and TypeScript projects.
+description: Compare Nadle with Gradle, npm scripts, nx, and turborepo, and see where each approach fits a JavaScript or TypeScript project.
 keywords: [nadle, Gradle, npm scripts, nx, turborepo, comparison, task runner]
 ---
 
@@ -54,11 +54,11 @@ Gulp and Grunt helped define early JavaScript build tooling, but their plugin-he
 
 Nadle is built with today’s needs in mind: fast local builds, scalable monorepos, intelligent caching, and flexible APIs. It avoids legacy concepts and offers a clean, minimal surface designed for composability.
 
-## Why Nadle (Will) Wins
+## What Nadle Offers
 
 Nadle gives developers the best parts of modern build systems — task graphs, parallel execution, caching — while removing the pain of configuration-heavy platforms or limited script runners.
 
-- It’s **typed**: No more misspelled task names or broken logic hidden in stringified scripts.
+- It’s **typed**: task options are checked by the TypeScript compiler instead of living in stringified scripts. Task names in `dependsOn` are plain strings, so a misspelled name is reported when the run starts (exit code `3`) and flagged by the [language server](./getting-started/features/editor-support.md), not by the compiler.
 - It’s **declarative** and **programmable**: Declare dependencies clearly, and express complex flows with real code.
 - It’s **ecosystem-native**: Uses ESM, respects Node.js conventions, and integrates easily with any frontend or backend stack.
 - It’s **lightweight** but **scalable**: Start with a single task. Grow to a monorepo without switching tools.

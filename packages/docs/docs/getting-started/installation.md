@@ -145,6 +145,10 @@ RUN SUCCESSFUL in 5s
 2 tasks executed
 ```
 
+## Next steps
+
+To run Nadle on a CI server, see [Using Nadle in CI](../guides/ci.md).
+
 ## Installing a release minutes after it ships
 
 pnpm applies a `minimumReleaseAge` delay by default (reported for pnpm 12: 24 hours), so a release

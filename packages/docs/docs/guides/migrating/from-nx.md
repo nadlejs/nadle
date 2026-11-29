@@ -11,16 +11,17 @@ Nx describes work as **targets** on projects, configured in `project.json` (per 
 
 ## How concepts map
 
-| Nx                                            | Nadle                                                                                           |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| target (`build`, `test`, …) in `project.json` | `tasks.register(name, { run: ExecTask, … })`                                                    |
-| `executor` + `options`                        | `ExecTask` with `command`/`args` (or a [reusable task](../registering-task.md#3-reusable-task)) |
-| `dependsOn: ["^build"]` (project deps)        | [workspace dependencies](../../concepts/workspace.md) + task `dependsOn`                        |
-| `dependsOn: ["build"]` (same project)         | `dependsOn: ["build"]`                                                                          |
-| `inputs` / `outputs` (caching)                | [`inputs`](../configuring-task.md) / [`outputs`](../configuring-task.md)                        |
-| project = a directory with `project.json`     | a [workspace](../../concepts/workspace.md)                                                      |
-| `nx run app:build` / `nx build app`           | `nadle app:build`                                                                               |
-| `nx run-many -t build`                        | `nadle build` (runs the task across workspaces)                                                 |
+| Nx                                            | Nadle                                                                                                                    |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| target (`build`, `test`, …) in `project.json` | `tasks.register(name, { run: ExecTask, … })`                                                                             |
+| `executor` + `options`                        | `ExecTask` with `command`/`args` (or a [reusable task](../registering-task.md#3-reusable-task))                          |
+| `dependsOn: ["^build"]` (project deps)        | implicit: upstream [workspace](../../concepts/workspace.md) tasks of the same name run first                             |
+| `dependsOn: ["build"]` (same project)         | `dependsOn: ["build"]`                                                                                                   |
+| `inputs` / `outputs` (caching)                | [`inputs`](../configuring-task.md) / [`outputs`](../configuring-task.md)                                                 |
+| Nx Cloud / remote cache                       | none: the cache is local only, in `--cache-dir`                                                                          |
+| project = a directory with `project.json`     | a [workspace](../../concepts/workspace.md)                                                                               |
+| `nx run app:build` / `nx build app`           | `nadle packages:app:build` (the workspace ID is its path; see [aliases](../../concepts/workspace.md#labels-and-aliases)) |
+| `nx run-many -t build`                        | `nadle build`, with a [root placeholder task](#run-a-task-across-all-workspaces)                                         |
 
 Nx targets usually wrap an executor (`@nx/vite:build`). In Nadle you call the underlying tool
 directly through `ExecTask`, or wrap a repeated pattern in your own
@@ -64,8 +65,56 @@ tasks.register("test", {
 });
 ```
 
-`nadle app:build` replaces `nx build app`. See
-[Monorepo](../../getting-started/features/monorepo.md) for wiring workspaces together.
+`nadle packages:app:build` replaces `nx build app`; the `^build` ordering comes from the workspace
+dependencies in `package.json` (verified with pnpm's `"lib": "workspace:*"`), so it needs no `dependsOn`.
+See [Monorepo](../../getting-started/features/monorepo.md) for wiring workspaces together.
+
+## Run a task across all workspaces
+
+`nx run-many -t build` runs a target in every project. In Nadle, `nadle build` at the repository root does the same only
+when the **root** `nadle.config.ts` registers a task with that name. An empty registration is enough; it
+makes the root task a placeholder that fans out to every workspace task with the same name:
+
+```ts
+// nadle.config.ts at the repository root
+import { tasks } from "nadle";
+
+tasks.register("build");
+tasks.register("test");
+```
+
+Without it, a root run fails with exit code `3` (`Task build not found in root workspace.`). The root
+`nadle.config.ts` itself must exist, otherwise Nadle exits with code `2`.
+
+In a two-package workspace (`packages/app` depends on `packages/lib` through `"lib": "workspace:*"`),
+`nadle build --dry-run` prints the plan:
+
+```text
+Execution plan:
+> Task packages:lib:build
+> Task packages:app:build (after packages:lib:build — implicit)
+> Task build (after packages:app:build, packages:lib:build — implicit)
+```
+
+The upstream order comes from the workspace dependency, not from any `dependsOn`. See
+[Root workspace](../../concepts/workspace.md#root-workspace).
+
+## Commands you will miss
+
+| Nx                                   | Nadle                                                                                                                                 |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `nx build app`                       | `nadle packages:app:build`                                                                                                            |
+| `nx run-many -t build --exclude=lib` | `nadle packages:app:build packages:lib:build --exclude packages:lib:build`                                                            |
+| `nx affected -t build`               | `nadle packages:app:build packages:lib:build --since main`: only tasks whose workspace changed since the ref, plus their dependencies |
+| `nx graph`                           | `nadle build --graph`                                                                                                                 |
+
+Two behaviours differ from what the table suggests:
+
+- `--exclude` removes tasks you name on the command line. When `nadle build` fans out from the root,
+  the workspace tasks are dependencies of the root task and still run, so list the workspace tasks
+  explicitly when you need to leave one out.
+- `--since <ref>` filters the tasks you request; a dependent workspace is not added because its
+  dependency changed. Request every task you want considered, as above.
 
 ## Migrate with an agent
 
@@ -80,9 +129,14 @@ For each target in each project.json:
   and put that in command/args. If you can't resolve an executor, leave a TODO and ask me.
 - Map same-project "dependsOn": ["x"] to dependsOn: ["x"].
 - Map "inputs"/"outputs" to Inputs.dirs/files(...) and Outputs.dirs/files(...).
-- For "^build" (upstream project) deps, leave a TODO noting it needs workspace dependencies,
-  and ask me which projects this one depends on.
+- Do not translate "^build" (upstream project) deps: Nadle orders workspace tasks by the
+  workspace dependencies in package.json automatically (e.g. "lib": "workspace:*" under pnpm).
+  Check that each project lists its workspace dependencies there, and tell me if one is missing.
 - Put each project's tasks in that project's directory as nadle.config.ts (it becomes a workspace).
+- Add a root nadle.config.ts that registers an empty placeholder per task name
+  (tasks.register("build")) so "nadle build" at the root runs the task in every workspace.
+- Map "nx affected" to --since <ref> and "--exclude" to --exclude, naming workspace tasks as
+  packages:app:build.
 
 Import only what you use from "nadle". Show me the files you produced.
 ```
