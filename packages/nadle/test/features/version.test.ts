@@ -1,11 +1,11 @@
-import Fs from "node:fs";
 import Path from "node:path";
+import Fs from "node:fs/promises";
 
 import { execa } from "execa";
-import { it, expect, describe } from "vite-plus/test";
 import { cliPath } from "setup";
+import { it, expect, describe } from "vite-plus/test";
 
-const { version } = JSON.parse(Fs.readFileSync(Path.join(import.meta.dirname, "../../package.json"), "utf8"));
+const { version } = JSON.parse(await Fs.readFile(Path.join(import.meta.dirname, "../../package.json"), "utf8"));
 
 describe.concurrent("--version", () => {
 	it("prints the package version", async () => {

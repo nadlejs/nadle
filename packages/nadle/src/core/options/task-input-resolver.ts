@@ -1,5 +1,5 @@
-import uniq from "lodash-es/uniq.js";
 import micromatch from "micromatch";
+import uniq from "lodash-es/uniq.js";
 import { type Project, getAllWorkspaces, getWorkspaceByLabelOrId } from "@nadle/project-resolver";
 
 import { highlight } from "../utilities/utils.js";

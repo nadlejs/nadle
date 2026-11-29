@@ -1,4 +1,4 @@
-import Fs from "node:fs";
+import Fs from "node:fs/promises";
 import Process from "node:process";
 
 // Dependencies of the real CLI throw a raw SyntaxError below Node 20, so check first and
@@ -11,13 +11,13 @@ if (Number(nodeVersion.split(".")[0]) < 20) {
 }
 
 /** Lets `--version` skip loading the whole CLI; any other argument list takes the normal path. */
-function readRequestedVersion(args: readonly string[]): string | undefined {
+async function readRequestedVersion(args: readonly string[]): Promise<string | undefined> {
 	if (args.length !== 1 || (args[0] !== "--version" && args[0] !== "-v")) {
 		return undefined;
 	}
 
 	try {
-		const manifest = JSON.parse(Fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+		const manifest = JSON.parse(await Fs.readFile(new URL("../package.json", import.meta.url), "utf8"));
 
 		return typeof manifest.version === "string" ? manifest.version : undefined;
 	} catch {
@@ -25,7 +25,7 @@ function readRequestedVersion(args: readonly string[]): string | undefined {
 	}
 }
 
-const version = readRequestedVersion(Process.argv.slice(2));
+const version = await readRequestedVersion(Process.argv.slice(2));
 
 if (version === undefined) {
 	await import("./run-cli.js");
