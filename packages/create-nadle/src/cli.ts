@@ -7,13 +7,13 @@ import Process from "node:process";
 import meow from "meow";
 import { execa } from "execa";
 
-import { formatReport } from "./report.js";
 import { detectProject } from "./detect.js";
 import { generateConfig } from "./generate.js";
 import type { MigrationPlan } from "./plan.js";
 import { writeAgentsSection } from "./agents.js";
 import { planScripts, planWrapAll } from "./plan.js";
 import { runWizard, confirmRewrite } from "./wizard.js";
+import { formatReport, formatHandWork } from "./report.js";
 import { planRewrites, applyRewrites, formatRewriteDiff } from "./rewrite.js";
 import type { ScriptEntry, PackageManager, ProjectContext } from "./types.js";
 
@@ -124,6 +124,12 @@ function printDetectionSummary(context: ProjectContext, wrap: boolean): void {
 	}
 }
 
+function reportHandWork(context: ProjectContext, plan: MigrationPlan): void {
+	for (const line of formatHandWork(plan, context.hasTurbo)) {
+		console.log(line);
+	}
+}
+
 function reportPlan(plan: MigrationPlan): void {
 	for (const line of formatReport(plan.fates)) {
 		console.log(line);
@@ -173,7 +179,11 @@ async function offerAgents(context: ProjectContext, wanted: boolean): Promise<vo
 		return;
 	}
 
-	const message = { created: "Created AGENTS.md", updated: "Updated AGENTS.md", unchanged: "AGENTS.md is up to date" };
+	const message = {
+		created: "Created AGENTS.md",
+		updated: "Updated AGENTS.md",
+		unchanged: "AGENTS.md is up to date"
+	};
 
 	console.log(`\u2713 ${message[outcome]}`);
 }
@@ -209,6 +219,7 @@ async function runNonInteractive(cwd: string): Promise<void> {
 	await offerRewrite(context, plan, false);
 	await offerAgents(context, cli.flags.agents);
 	printReady(context.packageManager);
+	reportHandWork(context, plan);
 }
 
 async function runInteractive(cwd: string): Promise<void> {
@@ -234,6 +245,7 @@ async function runInteractive(cwd: string): Promise<void> {
 	await offerRewrite(context, plan, true);
 	await offerAgents(context, answers.addAgents);
 	printReady(context.packageManager);
+	reportHandWork(context, plan);
 }
 
 async function main(): Promise<void> {
