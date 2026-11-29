@@ -56,7 +56,8 @@ If a dependency references another workspace in the project (e.g., via
 When `implicitDependencies` is enabled (the default), these workspace
 dependencies are used to automatically create task dependency edges between
 workspaces. See [03-scheduling.md](03-scheduling.md) for details on implicit
-dependency resolution and root task aggregation.
+dependency resolution and root task aggregation. The edges are per task name and a
+task can opt out of them with its `implicitDependencies` field.
 
 ## Aliases
 

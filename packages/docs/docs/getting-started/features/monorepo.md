@@ -33,6 +33,14 @@ Nadle provides flexible ways to run and resolve tasks:
 
 See [Executing Task](../../guides/executing-task.md) for CLI usage and orchestration details.
 
+## Task Ordering Between Workspaces
+
+When workspace `app` depends on workspace `lib`, `app:build` runs after `lib:build`, and the same holds
+for every task name both workspaces share. Keep that for tasks that consume the other workspace's
+output, such as `build`. Tasks that do not, such as `test`, `lint` and `clean`, should set
+[`implicitDependencies: false`](../../guides/configuring-task.md#implicitdependencies) so they run in parallel.
+The root task of the same name still runs last.
+
 ## Aliasing Workspaces
 
 Define aliases in your Nadle config to simplify workspace references. See [Labels and Aliases](../../concepts/workspace.md#labels-and-aliases) for configuration examples and usage.

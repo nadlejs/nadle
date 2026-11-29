@@ -141,7 +141,7 @@ export class TaskScheduler {
 	}
 
 	private addImplicitDeps(taskId: string, dependencies: Set<string>): void {
-		const { name, workspaceId } = this.deps.getTaskById(taskId);
+		const { name, workspaceId, configResolver } = this.deps.getTaskById(taskId);
 
 		const resolverDeps = {
 			logger: this.deps.logger,
@@ -149,8 +149,10 @@ export class TaskScheduler {
 			getTasksByName: (n: string) => this.deps.getTasksByName(n),
 			getWorkspaceDependencies: (id: string) => this.deps.getWorkspaceDependencies(id)
 		};
+		// A task-level opt-out drops only the workspace-derived edges; root aggregation stays.
+		const workspaceEdges = configResolver().implicitDependencies === false ? [] : resolveImplicitDependencies(name, workspaceId, resolverDeps);
 
-		for (const dep of resolveImplicitDependencies(name, workspaceId, resolverDeps)) {
+		for (const dep of workspaceEdges) {
 			if (!dependencies.has(dep)) {
 				this.implicitEdges.add(`${dep}->${taskId}`);
 			}

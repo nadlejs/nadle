@@ -364,6 +364,7 @@ export interface TaskConfiguration<Options = unknown> {
     description?: string;
     env?: TaskEnv;
     group?: string;
+    implicitDependencies?: boolean;
     inputs?: MaybeArray<Declaration>;
     maxCacheEntries?: number;
     onlyIf?(params: {

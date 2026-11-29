@@ -40,6 +40,10 @@ export const TaskConfigurationSchema = {
 			type: "boolean",
 			description: "Caches the success verdict of an inputs-only task that produces no output files."
 		},
+		implicitDependencies: {
+			type: "boolean",
+			description: "Set to false to not wait for the same-named task of the workspaces this one depends on."
+		},
 		maxCacheEntries: {
 			minimum: 0,
 			type: "integer",
