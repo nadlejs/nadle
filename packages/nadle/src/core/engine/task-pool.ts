@@ -3,6 +3,7 @@ import Process from "node:process";
 import { type Nadle } from "../nadle.js";
 import { type ExecutionContext } from "../context.js";
 import { terminateChildren } from "./child-processes.js";
+import { shouldColor } from "../utilities/color-policy.js";
 import { TaskStatus } from "../interfaces/registered-task.js";
 import { type TaskIdentifier } from "../models/task-identifier.js";
 import { PoolExecutor, type Executor, InlineExecutor } from "./executor.js";
@@ -197,7 +198,14 @@ export class TaskPool {
 			taskId: task.id,
 			env: process.env,
 			options: { ...this.context.options, footer: false },
-			dependencyFingerprints: this.collectDependencyFingerprints(taskId)
+			dependencyFingerprints: this.collectDependencyFingerprints(taskId),
+			// Worker threads have no TTY of their own: they follow the main thread's verdict.
+			color: shouldColor({
+				env: process.env,
+				isTTY: !!process.stdout.isTTY,
+				json: this.context.options.json,
+				reporter: this.context.options.reporter
+			})
 		};
 
 		const outputsFingerprint = await this.executor.run(workerParams, notify);

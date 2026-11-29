@@ -52,7 +52,8 @@ export function createExec(options?: ExecOptions): Exec {
 			command = `${SINGLE_WORKER} ` + command;
 		}
 
-		let env: ExecOptions["env"] = { CI: "false", TEST: "true", ...options?.env };
+		// Snapshots record color as tags: ask for it explicitly, as a piped run is plain by default.
+		let env: ExecOptions["env"] = { CI: "false", TEST: "true", FORCE_COLOR: "1", ...options?.env };
 
 		if (env.CI === "false") {
 			// std-env requires GITHUB_ACTIONS to be undefined to not be detected as CI
