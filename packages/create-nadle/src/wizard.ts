@@ -90,8 +90,15 @@ async function selectScripts(context: ProjectContext): Promise<string[] | null> 
 	return result;
 }
 
+/** Ask whether to add the nadle section to AGENTS.md. Defaults to yes. */
+async function confirmAgents(): Promise<boolean | null> {
+	const result = await p.confirm({ initialValue: true, message: "Add a nadle section to AGENTS.md for coding agents?" });
+
+	return p.isCancel(result) ? null : result;
+}
+
 /** Run the interactive setup wizard. Returns null if user cancels. */
-export async function runWizard(context: ProjectContext, cwd: string, wrap: boolean): Promise<WizardAnswers | null> {
+export async function runWizard(context: ProjectContext, cwd: string, wrap: boolean, askAgents: boolean): Promise<WizardAnswers | null> {
 	p.intro("create-nadle");
 
 	const rootConfirmed = await confirmRoot(context, cwd);
@@ -128,8 +135,17 @@ export async function runWizard(context: ProjectContext, cwd: string, wrap: bool
 		return null;
 	}
 
+	const addAgents = askAgents ? await confirmAgents() : false;
+
+	if (addAgents === null) {
+		p.cancel("Setup cancelled.");
+
+		return null;
+	}
+
 	return {
 		mode,
+		addAgents,
 		confirmRoot: true,
 		selectedScripts: selected,
 		overwriteConfig: context.hasConfig

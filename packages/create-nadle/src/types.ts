@@ -50,6 +50,7 @@ export type MigrationMode = "convert" | "wrap";
 
 export interface WizardAnswers {
 	mode: MigrationMode;
+	addAgents: boolean;
 	confirmRoot: boolean;
 	overwriteConfig: boolean;
 	selectedScripts: string[];

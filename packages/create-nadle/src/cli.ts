@@ -7,6 +7,7 @@ import Process from "node:process";
 import meow from "meow";
 import { execa } from "execa";
 
+import { writeAgentsSection } from "./agents.js";
 import { formatReport } from "./report.js";
 import { detectProject } from "./detect.js";
 import { generateConfig } from "./generate.js";
@@ -25,6 +26,7 @@ const cli = meow(
     --yes, -y          Skip prompts and use defaults
     --wrap             Make every script a task that runs it; convert nothing
     --rewrite-scripts  Point converted scripts in package.json at nadle (shows the diff first)
+    --no-agents        Do not add the nadle section to AGENTS.md
 
   Examples
     $ npm create nadle
@@ -35,6 +37,7 @@ const cli = meow(
 		importMeta: import.meta,
 		flags: {
 			wrap: { default: false, type: "boolean" },
+			agents: { default: true, type: "boolean" },
 			rewriteScripts: { default: false, type: "boolean" },
 			yes: { shortFlag: "y", default: false, type: "boolean" }
 		}
@@ -45,13 +48,17 @@ function isInteractive(): boolean {
 	return !cli.flags.yes && Boolean(Process.stdin.isTTY);
 }
 
-function getStartCommand(pm: PackageManager): string {
+function getRunner(pm: PackageManager): string {
 	// A local install does not put nadle on PATH, so each manager needs its own runner.
 	if (pm === "bun") {
-		return "bunx nadle build";
+		return "bunx nadle";
 	}
 
-	return pm === "npm" ? "npx nadle build" : `${pm} nadle build`;
+	return pm === "npm" ? "npx nadle" : `${pm} nadle`;
+}
+
+function getStartCommand(pm: PackageManager): string {
+	return `${getRunner(pm)} build`;
 }
 
 function printReady(pm: PackageManager): void {
@@ -152,6 +159,25 @@ async function offerRewrite(context: ProjectContext, plan: MigrationPlan, ask: b
 	console.log(`\u2713 Rewrote ${rewritePlan.rewrites.length} package.json scripts`);
 }
 
+/** Add or refresh the marked section; reruns update it in place. */
+async function offerAgents(context: ProjectContext, wanted: boolean): Promise<void> {
+	if (!wanted) {
+		return;
+	}
+
+	const outcome = await writeAgentsSection(context.rootDir, getRunner(context.packageManager));
+
+	if (outcome === "skipped") {
+		console.log("\u26a0 AGENTS.md has an unpaired nadle marker \u2014 left it untouched.");
+
+		return;
+	}
+
+	const message = { created: "Created AGENTS.md", updated: "Updated AGENTS.md", unchanged: "AGENTS.md is up to date" };
+
+	console.log(`\u2713 ${message[outcome]}`);
+}
+
 function planFor(context: ProjectContext, selected: ScriptEntry[], wrap: boolean): MigrationPlan {
 	return wrap ? planWrapAll(context.scripts, context.packageManager) : planScripts(context.scripts, selected, context.packageManager);
 }
@@ -163,6 +189,7 @@ async function runNonInteractive(cwd: string): Promise<void> {
 
 	if (context.hasConfig) {
 		console.log(`\u26a0 nadle.config.ts already exists \u2014 skipping config generation.`);
+		await offerAgents(context, cli.flags.agents);
 
 		return;
 	}
@@ -180,12 +207,13 @@ async function runNonInteractive(cwd: string): Promise<void> {
 
 	await writeConfig(context.rootDir, config);
 	await offerRewrite(context, plan, false);
+	await offerAgents(context, cli.flags.agents);
 	printReady(context.packageManager);
 }
 
 async function runInteractive(cwd: string): Promise<void> {
 	const context = await detectProject(cwd);
-	const answers = await runWizard(context, cwd, cli.flags.wrap);
+	const answers = await runWizard(context, cwd, cli.flags.wrap, cli.flags.agents);
 
 	if (answers === null) {
 		return;
@@ -204,6 +232,7 @@ async function runInteractive(cwd: string): Promise<void> {
 
 	await writeConfig(context.rootDir, config);
 	await offerRewrite(context, plan, true);
+	await offerAgents(context, answers.addAgents);
 	printReady(context.packageManager);
 }
 
