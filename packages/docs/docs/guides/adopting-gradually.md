@@ -118,5 +118,9 @@ later, edit them by hand following the rule above.
   between them if order matters.
 - The scaffolder skips an existing `nadle.config.ts` in `--yes` mode and asks before overwriting it
   in interactive mode.
+- The scaffolder also adds a short marked section about nadle to `AGENTS.md` (created if missing) so
+  coding agents find the right commands. The section sits between `<!-- nadle:begin -->` and
+  `<!-- nadle:end -->`; a rerun updates it in place and never touches text outside the markers. Interactive
+  mode asks first (default yes), `--yes` writes it, and `--no-agents` skips it.
 - Extra flags typed after `npm run <script>` reach nadle once the script calls it. See
   [Flags typed after a script](./migrating/from-npm-scripts.md#flags-typed-after-pnpm-script).

@@ -49,6 +49,7 @@ export interface ProjectContext {
 export type MigrationMode = "convert" | "wrap";
 
 export interface WizardAnswers {
+	addAgents: boolean;
 	mode: MigrationMode;
 	confirmRoot: boolean;
 	overwriteConfig: boolean;

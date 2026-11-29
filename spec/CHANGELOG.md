@@ -8,6 +8,11 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.14.1 — 2026-11-29
+
+- 09-cli: `--help` ends with one line pointing programs and agents at the machine-readable
+  options and the agent-facing documentation.
+
 ## 4.14.0 — 2026-11-29
 
 - 09-cli, 13-reporting: `--json` on an execution writes one run-result JSON document to stdout

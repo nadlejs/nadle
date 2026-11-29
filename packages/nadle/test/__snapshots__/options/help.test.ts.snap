@@ -75,4 +75,6 @@ Miscellaneous options:
 
 Examples:
   nadle test -- -u  Run the test task, passing -u through to its underlying command
+
+Agents and scripts: --reporter agent, --json, --capabilities. Guide: https://nadle.dev/llms.txt
 `;
