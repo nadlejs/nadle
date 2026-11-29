@@ -64,6 +64,7 @@ const config = {
 		"TSES",
 		"nadlejs",
 		"pnpx",
+		"bunx",
 		"tsgo",
 		"direnv",
 		"envrc",

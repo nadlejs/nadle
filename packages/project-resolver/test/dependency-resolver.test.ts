@@ -152,9 +152,23 @@ describe("resolveWorkspaceDependencies", () => {
 	});
 
 	it("should throw for unsupported package manager", () => {
-		const project = createProject([], "bun");
+		const project = createProject([], "cargo");
 
-		expect(() => resolveWorkspaceDependencies(project)).toThrow("Unsupported package manager: bun");
+		expect(() => resolveWorkspaceDependencies(project)).toThrow("Unsupported package manager: cargo");
+	});
+
+	it("should resolve bun dependencies by workspace protocol and by matching version", () => {
+		const app = createWorkspace({
+			id: "app",
+			packageJson: { name: "app", version: "1.0.0", dependencies: { util: "^2.0.0", other: "^9.0.0", lib: "workspace:*" } }
+		});
+		const lib = createWorkspace({ id: "lib", packageJson: { name: "lib", version: "1.0.0" } });
+		const util = createWorkspace({ id: "util", packageJson: { name: "util", version: "2.0.0" } });
+		const other = createWorkspace({ id: "other", packageJson: { name: "other", version: "1.0.0" } });
+
+		const result = resolveWorkspaceDependencies(createProject([app, lib, util, other], "bun"));
+
+		expect(result.workspaces[0].dependencies).toEqual(["util", "lib"]);
 	});
 
 	it("should deduplicate dependencies", () => {

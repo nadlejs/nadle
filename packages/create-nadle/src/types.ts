@@ -1,4 +1,4 @@
-export type PackageManager = "pnpm" | "npm" | "yarn";
+export type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
 
 export type ScriptCategory = "task" | "long-running" | "lifecycle" | "pre-post";
 

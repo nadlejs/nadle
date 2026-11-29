@@ -5,12 +5,12 @@ zero or more child workspaces, and a detected package manager.
 
 ## Project Structure
 
-| Field                | Description                                                     |
-| -------------------- | --------------------------------------------------------------- |
-| `rootWorkspace`      | The root workspace (always present, always has a config file).  |
-| `workspaces`         | Sorted list of child workspaces.                                |
-| `packageManager`     | Detected package manager name (`"pnpm"`, `"npm"`, or `"yarn"`). |
-| `currentWorkspaceId` | ID of the workspace where Nadle was invoked (defaults to root). |
+| Field                | Description                                                              |
+| -------------------- | ------------------------------------------------------------------------ |
+| `rootWorkspace`      | The root workspace (always present, always has a config file).           |
+| `workspaces`         | Sorted list of child workspaces.                                         |
+| `packageManager`     | Detected package manager name (`"pnpm"`, `"npm"`, `"yarn"`, or `"bun"`). |
+| `currentWorkspaceId` | ID of the workspace where Nadle was invoked (defaults to root).          |
 
 ## Root Detection
 
@@ -18,7 +18,8 @@ The project root is found by searching upward from the current directory:
 
 1. Look for a `package.json` marked with `nadle.root: true`. If found, that directory is the
    root (and is further inspected for a monorepo layout).
-2. Otherwise, detect a monorepo root via package manager tooling (lock files, workspace config).
+2. Otherwise, detect a monorepo root via package manager tooling (lock files, workspace config),
+   or the closest ancestor whose `package.json` declares `workspaces`.
 3. Otherwise, fall back to the closest ancestor directory that contains a `package.json`,
    treated as a single-package project.
 
@@ -34,6 +35,8 @@ library.
 | ------------------- | --------------- |
 | `pnpm-lock.yaml`    | pnpm            |
 | `package-lock.json` | npm             |
+| `bun.lock`          | bun             |
+| `bun.lockb`         | bun             |
 | `yarn.lock`         | yarn            |
 
 ## Workspace Discovery
@@ -41,7 +44,10 @@ library.
 Child workspaces are discovered via the package manager's workspace configuration:
 
 - **pnpm**: `pnpm-workspace.yaml`
-- **npm/yarn**: `workspaces` field in root `package.json`
+- **npm/yarn/bun**: `workspaces` field in root `package.json` (an array, or an object with a
+  `packages` array). The field is read whether or not a lock file exists, so workspaces
+  are found before the first install. Without a lock file the package manager is reported
+  as `npm`.
 
 Each discovered package directory becomes a workspace (see
 [07-workspace.md](07-workspace.md)), **except the project root itself**: a workspace

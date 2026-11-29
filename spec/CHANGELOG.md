@@ -8,15 +8,29 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.8.1 — 2026-11-29
+
+### Changed
+
+- 12-error-handling: When an invalid task name contains a colon, the message explains that the
+  colon separates the workspace from the task name and suggests the dash form.
+
 ## 4.8.0 — 2026-11-29
 
 ### Added
 
-- 05-caching: An input or output declaration accepts a leading `!` pattern as an exclusion. It
-  applies to the other patterns of the same declaration, for files and directories. Excluded
-  files are not part of the fingerprint and never appear in a cache-miss explanation.
-- 05-caching: New "Hashing Concurrency" section. Fingerprint hashing reads a bounded number of
-  files at a time, so a very large declaration cannot exhaust file descriptors.
+- 04-execution: New "Local Executables" section. The built-in tasks that start a process put the
+  local executable directories of the working directory and of its ancestors on the search path,
+  so a locally installed tool is found however the run was started.
+- 06-project-discovery: The workspace list declared in the root manifest is read when no lock file
+  exists yet. One more package manager is detected by its lock files.
+- 09-cli: The doctor report warns when the declared and the resolved workspace counts differ.
+
+### Changed
+
+- 08-configuration-loading: States that a configuration file must use module syntax.
+- 12-error-handling: A failure raised before options are resolved prints its message instead of
+  ending the run silently.
 
 ## 4.7.0 — 2026-11-29
 

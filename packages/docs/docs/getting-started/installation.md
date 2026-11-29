@@ -58,6 +58,10 @@ yarn add -D nadle
 pnpm add -D nadle
 ```
 
+```bash [bun]
+bun add -d nadle
+```
+
 :::
 
 A local install does not put `nadle` on your shell `PATH`. Typing `nadle` in a terminal fails with
@@ -95,6 +99,19 @@ directly and you can run it with `npm run`:
 ```
 
 :::
+
+## Compatibility
+
+| Area                  | Supported                            | Notes                                                                                            |
+| --------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Node.js               | 22 and 24 (CI)                       | Older releases are untested. Below Node 20 Nadle stops with a one-line message.                  |
+| Operating systems     | Linux, macOS, Windows (CI)           |                                                                                                  |
+| Workspaces: pnpm      | `pnpm-workspace.yaml`                | Tested in CI.                                                                                    |
+| Workspaces: npm, yarn | `workspaces` field of `package.json` | Read with or without a lockfile. Tested in CI.                                                   |
+| Workspaces: bun       | `workspaces` field of `package.json` | Resolution is tested with fixtures; running under the bun runtime is untested.                   |
+| Config files          | `.ts`, `.mts`, `.mjs`, `.js`         | ESM syntax only, in a package of either `type`. `require("nadle")` and `.cjs` are not supported. |
+
+`nadle --doctor` warns when the `workspaces` field declares workspaces that were not resolved.
 
 ## Write nadle.config.ts
 

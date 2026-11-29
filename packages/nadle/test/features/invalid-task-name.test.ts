@@ -10,6 +10,26 @@ const testCases = [
 	{ task: "1build", description: "starts with a number" }
 ] as const;
 
+describe("when the task name contains a colon", () => {
+	it("should explain the colon and suggest the dash form", () =>
+		withGeneratedFixture({
+			files: fixture().packageJson("invalid-task-name").config(config().task("lint:format")).build(),
+			testFn: async ({ exec }) => {
+				await expect(getStderr(exec``)).resolves.toContain(
+					"A colon separates the workspace from the task name (workspace:task), so it cannot be part of a name. Try lint-format."
+				);
+			}
+		}));
+
+	it("should not suggest a name that is still invalid", () =>
+		withGeneratedFixture({
+			files: fixture().packageJson("invalid-task-name").config(config().task("1:build")).build(),
+			testFn: async ({ exec }) => {
+				await expect(getStderr(exec``)).resolves.not.toContain("Try ");
+			}
+		}));
+});
+
 describe.each(testCases)("when the task name $description", ({ task }) => {
 	it("should throw invalid task name error", () =>
 		withGeneratedFixture({
