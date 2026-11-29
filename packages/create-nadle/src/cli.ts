@@ -7,11 +7,13 @@ import Process from "node:process";
 import meow from "meow";
 import { execa } from "execa";
 
-import { runWizard } from "./wizard.js";
-import { planScripts } from "./plan.js";
 import { formatReport } from "./report.js";
 import { detectProject } from "./detect.js";
 import { generateConfig } from "./generate.js";
+import type { MigrationPlan } from "./plan.js";
+import { planScripts, planWrapAll } from "./plan.js";
+import { runWizard, confirmRewrite } from "./wizard.js";
+import { planRewrites, applyRewrites, formatRewriteDiff } from "./rewrite.js";
 import type { ScriptEntry, PackageManager, ProjectContext } from "./types.js";
 
 const cli = meow(
@@ -20,15 +22,20 @@ const cli = meow(
     $ create-nadle
 
   Options
-    --yes, -y  Skip prompts and use defaults
+    --yes, -y          Skip prompts and use defaults
+    --wrap             Make every script a task that runs it; convert nothing
+    --rewrite-scripts  Point converted scripts in package.json at nadle (shows the diff first)
 
   Examples
     $ npm create nadle
     $ pnpm create nadle -- --yes
+    $ npm create nadle -- --yes --wrap
 `,
 	{
 		importMeta: import.meta,
 		flags: {
+			wrap: { default: false, type: "boolean" },
+			rewriteScripts: { default: false, type: "boolean" },
 			yes: { shortFlag: "y", default: false, type: "boolean" }
 		}
 	}
@@ -84,7 +91,7 @@ async function writeConfig(rootDir: string, content: string): Promise<void> {
 	console.log(`\u2713 Wrote nadle.config.ts`);
 }
 
-function printDetectionSummary(context: ProjectContext): void {
+function printDetectionSummary(context: ProjectContext, wrap: boolean): void {
 	console.log(`\u2713 Detected project root: ${context.rootDir}`);
 	console.log(`\u2713 Detected package manager: ${context.packageManager}`);
 
@@ -96,6 +103,12 @@ function printDetectionSummary(context: ProjectContext): void {
 		console.log(`\u2713 Detected monorepo`);
 	}
 
+	if (wrap && context.scripts.length > 0) {
+		console.log(`\u2713 Wrapping all ${context.scripts.length} scripts as tasks`);
+
+		return;
+	}
+
 	const migratable = context.scripts.filter((s) => s.category === "task" || s.category === "pre-post");
 
 	if (migratable.length > 0) {
@@ -104,20 +117,49 @@ function printDetectionSummary(context: ProjectContext): void {
 	}
 }
 
-function generateAndReport(context: ProjectContext, selected: ScriptEntry[]): string {
-	const plan = planScripts(context.scripts, selected, context.packageManager);
-
+function reportPlan(plan: MigrationPlan): void {
 	for (const line of formatReport(plan.fates)) {
 		console.log(line);
 	}
+}
 
-	return generateConfig(context, plan.tasks);
+/** Show the diff, then apply it when the flag or the prompt says so. */
+async function offerRewrite(context: ProjectContext, plan: MigrationPlan, ask: boolean): Promise<void> {
+	if (!cli.flags.rewriteScripts && !ask) {
+		return;
+	}
+
+	const rewritePlan = planRewrites(context.scripts, plan);
+	const lines = formatRewriteDiff(rewritePlan);
+
+	if (rewritePlan.rewrites.length === 0) {
+		if (cli.flags.rewriteScripts) {
+			console.log("\u2713 No package.json script to rewrite: only natively converted scripts qualify");
+		}
+
+		return;
+	}
+
+	for (const line of lines) {
+		console.log(line);
+	}
+
+	if (!cli.flags.rewriteScripts && !(ask && (await confirmRewrite()))) {
+		return;
+	}
+
+	await applyRewrites(context.rootDir, rewritePlan.rewrites);
+	console.log(`\u2713 Rewrote ${rewritePlan.rewrites.length} package.json scripts`);
+}
+
+function planFor(context: ProjectContext, selected: ScriptEntry[], wrap: boolean): MigrationPlan {
+	return wrap ? planWrapAll(context.scripts, context.packageManager) : planScripts(context.scripts, selected, context.packageManager);
 }
 
 async function runNonInteractive(cwd: string): Promise<void> {
 	const context = await detectProject(cwd);
 
-	printDetectionSummary(context);
+	printDetectionSummary(context, cli.flags.wrap);
 
 	if (context.hasConfig) {
 		console.log(`\u26a0 nadle.config.ts already exists \u2014 skipping config generation.`);
@@ -126,32 +168,42 @@ async function runNonInteractive(cwd: string): Promise<void> {
 	}
 
 	const taskScripts = context.scripts.filter((s) => s.category === "task" || s.category === "pre-post");
-	const config = generateAndReport(context, taskScripts);
+	const plan = planFor(context, taskScripts, cli.flags.wrap);
+
+	reportPlan(plan);
+
+	const config = generateConfig(context, plan.tasks);
 
 	if (!context.hasNadle) {
 		await installNadle(context);
 	}
 
 	await writeConfig(context.rootDir, config);
+	await offerRewrite(context, plan, false);
 	printReady(context.packageManager);
 }
 
 async function runInteractive(cwd: string): Promise<void> {
 	const context = await detectProject(cwd);
-	const answers = await runWizard(context, cwd);
+	const answers = await runWizard(context, cwd, cli.flags.wrap);
 
 	if (answers === null) {
 		return;
 	}
 
 	const selected = context.scripts.filter((s) => answers.selectedScripts.includes(s.name));
-	const config = generateAndReport(context, selected);
+	const plan = planFor(context, selected, answers.mode === "wrap");
+
+	reportPlan(plan);
+
+	const config = generateConfig(context, plan.tasks);
 
 	if (!context.hasNadle) {
 		await installNadle(context);
 	}
 
 	await writeConfig(context.rootDir, config);
+	await offerRewrite(context, plan, true);
 	printReady(context.packageManager);
 }
 

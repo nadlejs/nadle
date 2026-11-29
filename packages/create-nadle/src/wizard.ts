@@ -1,6 +1,6 @@
 import * as p from "@clack/prompts";
 
-import type { ScriptEntry, WizardAnswers, ProjectContext } from "./types.js";
+import type { ScriptEntry, WizardAnswers, MigrationMode, ProjectContext } from "./types.js";
 
 function formatScriptLabel(script: ScriptEntry): string {
 	const tag = script.category === "long-running" ? " [long-running]" : "";
@@ -52,6 +52,25 @@ async function confirmOverwrite(): Promise<boolean> {
 	return result;
 }
 
+async function selectMode(): Promise<MigrationMode | null> {
+	const result = await p.select<MigrationMode>({
+		message: "How should your scripts become nadle tasks?",
+		options: [
+			{ value: "convert", label: "Convert", hint: "turn scripts into native tasks where possible" },
+			{ value: "wrap", label: "Wrap all", hint: "every script becomes a task that runs it, nothing converted" }
+		]
+	});
+
+	return p.isCancel(result) ? null : result;
+}
+
+/** Ask whether to apply the package.json rewrite shown just before. Defaults to no. */
+export async function confirmRewrite(): Promise<boolean> {
+	const result = await p.confirm({ initialValue: false, message: "Rewrite these package.json scripts to call nadle?" });
+
+	return !p.isCancel(result) && result;
+}
+
 async function selectScripts(context: ProjectContext): Promise<string[] | null> {
 	const options = buildScriptOptions(context);
 
@@ -72,7 +91,7 @@ async function selectScripts(context: ProjectContext): Promise<string[] | null> 
 }
 
 /** Run the interactive setup wizard. Returns null if user cancels. */
-export async function runWizard(context: ProjectContext, cwd: string): Promise<WizardAnswers | null> {
+export async function runWizard(context: ProjectContext, cwd: string, wrap: boolean): Promise<WizardAnswers | null> {
 	p.intro("create-nadle");
 
 	const rootConfirmed = await confirmRoot(context, cwd);
@@ -93,7 +112,15 @@ export async function runWizard(context: ProjectContext, cwd: string): Promise<W
 		}
 	}
 
-	const selected = await selectScripts(context);
+	const mode = wrap ? "wrap" : await selectMode();
+
+	if (mode === null) {
+		p.cancel("Setup cancelled.");
+
+		return null;
+	}
+
+	const selected = mode === "wrap" ? [] : await selectScripts(context);
 
 	if (selected === null) {
 		p.cancel("Setup cancelled.");
@@ -102,6 +129,7 @@ export async function runWizard(context: ProjectContext, cwd: string): Promise<W
 	}
 
 	return {
+		mode,
 		confirmRoot: true,
 		selectedScripts: selected,
 		overwriteConfig: context.hasConfig

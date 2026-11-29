@@ -124,6 +124,24 @@ export interface MigrationPlan {
 	tasks: ScriptEntry[];
 }
 
+/** Wrap every script, lifecycle and long-running ones included, and convert nothing. */
+export function planWrapAll(all: ScriptEntry[], pm: PackageManager): MigrationPlan {
+	const tasks = all.map((entry) => ({ ...entry }));
+
+	for (const entry of tasks) {
+		wrapScript(entry, pm);
+	}
+
+	const fates = tasks.map((entry): ScriptFate => ({
+		status: "wrapped",
+		script: entry.name,
+		taskName: entry.nadleTaskName,
+		detail: `${entry.parsedCommand} run ${entry.name}`
+	}));
+
+	return { fates, tasks };
+}
+
 /** Decide, per script, whether it converts to a native task, a dependsOn, a wrapper or is skipped. */
 export function planScripts(all: ScriptEntry[], selected: ScriptEntry[], pm: PackageManager): MigrationPlan {
 	const names = new Set(all.map((entry) => entry.name));
