@@ -6,7 +6,8 @@ export type CacheMissReason =
 	| { type: "no-previous-cache" }
 	| { file: string; type: "input-changed" }
 	| { file: string; type: "input-removed" }
-	| { file: string; type: "input-added" };
+	| { file: string; type: "input-added" }
+	| { type: "key-changed"; dependencies: readonly string[] };
 
 export namespace CacheMissReason {
 	export function toString(reason: CacheMissReason): string {
@@ -19,6 +20,8 @@ export namespace CacheMissReason {
 				return `File ${reason.file} was removed`;
 			case "input-added":
 				return `File ${reason.file} was added`;
+			case "key-changed":
+				return describeKeyChange(reason.dependencies);
 			default:
 				throw new Error(`Unknown cache miss reason: ${stringify(reason)}`);
 		}
@@ -45,4 +48,20 @@ export namespace CacheMissReason {
 			throw new Error(`Unknown diff type: ${stringify(diff)}`);
 		});
 	}
+
+	/** A miss with unchanged input files still needs a reason: the rest of the cache key changed. */
+	export function ensureReason(reasons: CacheMissReason[], dependencies: readonly string[]): CacheMissReason[] {
+		return reasons.length > 0 ? reasons : [{ dependencies, type: "key-changed" }];
+	}
+}
+function describeKeyChange(dependencies: readonly string[]): string {
+	const options = "the task's options, environment or arguments";
+
+	if (dependencies.length === 0) {
+		return `Input files are unchanged; ${options} changed`;
+	}
+
+	const noun = dependencies.length === 1 ? "dependency" : "dependencies";
+
+	return `Outputs of ${noun} ${dependencies.join(", ")} changed (or ${options} did)`;
 }

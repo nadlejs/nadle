@@ -161,8 +161,14 @@ fingerprints with the current ones:
 | `input-changed`     | A file exists in both old and new, but its fingerprint differs. |
 | `input-removed`     | A file existed in the old fingerprints but not in the new.      |
 | `input-added`       | A file exists in the new fingerprints but not in the old.       |
+| `key-changed`       | No input file differs, yet the cache key does (see below).      |
 
 Multiple reasons may be reported for a single cache miss.
+
+`key-changed` is reported only when no other reason applies: the key also covers the outputs
+of the task's direct dependencies, its options, environment and passthrough arguments. The
+explanation names the dependencies whose outputs are part of the key, so a task that reruns
+only because a dependency ran is never explained with an empty reason list.
 
 ## Storage Layout
 

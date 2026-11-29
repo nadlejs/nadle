@@ -20,6 +20,32 @@ describe.concurrent("CacheMissReason.toString", () => {
 	});
 });
 
+describe.concurrent("CacheMissReason key-changed", () => {
+	it("names a single dependency", () => {
+		const [reason] = CacheMissReason.ensureReason([], ["a"]);
+
+		expect(CacheMissReason.toString(reason)).toBe("Outputs of dependency a changed (or the task's options, environment or arguments did)");
+	});
+
+	it("names several dependencies", () => {
+		const [reason] = CacheMissReason.ensureReason([], ["a", "b"]);
+
+		expect(CacheMissReason.toString(reason)).toContain("dependencies a, b");
+	});
+
+	it("falls back to options, environment or arguments without dependencies", () => {
+		const [reason] = CacheMissReason.ensureReason([], []);
+
+		expect(CacheMissReason.toString(reason)).toBe("Input files are unchanged; the task's options, environment or arguments changed");
+	});
+
+	it("keeps existing reasons untouched", () => {
+		const reasons = CacheMissReason.compute({ "a.ts": "h1" }, { "a.ts": "h2" });
+
+		expect(CacheMissReason.ensureReason(reasons, ["dep"])).toBe(reasons);
+	});
+});
+
 describe.concurrent("CacheMissReason.compute", () => {
 	it("returns no-previous-cache when old fingerprint is undefined", () => {
 		const reasons = CacheMissReason.compute(undefined, { "a.ts": "hash1" });

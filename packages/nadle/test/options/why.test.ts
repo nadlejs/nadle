@@ -42,4 +42,18 @@ describe.skipIf(isWindows).concurrent("--why", () => {
 				expect(stdout).toContain("main-input.txt");
 			}
 		}));
+
+	it("states a reason when a task reruns only because a dependency ran", () =>
+		withFixture({
+			copyAll: true,
+			fixtureDir: "caching-dependency",
+			testFn: async ({ cwd, exec }) => {
+				await exec`compile-b`;
+				await createFileModifier(cwd).apply([{ type: "modify", newContent: "changed", path: "src-a/input.txt" }]);
+
+				const stdout = await getStdout(exec`compile-b --why`);
+
+				expect(stdout).toMatch(/why compile-b: cache miss — will run because:\n  - Outputs of dependency (root:)?compile-a changed/);
+			}
+		}));
 });
