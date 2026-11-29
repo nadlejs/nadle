@@ -1,0 +1,12 @@
+{
+	"name": "@nadle/internal-nadle-test-fixtures-caching",
+	"type": "module",
+	"private": true,
+	"dependencies": {
+		"glob": "^14.0.2",
+		"nadle": "workspace:*"
+	},
+	"nadle": {
+		"root": true
+	}
+}
