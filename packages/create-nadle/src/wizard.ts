@@ -14,12 +14,12 @@ function buildScriptOptions(context: ProjectContext): Array<{
 	hint?: string;
 	initialValue?: boolean;
 }> {
-	const nonLifecycle = context.scripts.filter((s) => s.category !== "lifecycle" && s.category !== "pre-post");
+	const nonLifecycle = context.scripts.filter((s) => s.category !== "lifecycle");
 
 	return nonLifecycle.map((script) => ({
 		value: script.name,
 		label: formatScriptLabel(script),
-		initialValue: script.category === "task",
+		initialValue: script.category === "task" || script.category === "pre-post",
 		hint: script.category === "long-running" ? "excluded by default" : undefined
 	}));
 }

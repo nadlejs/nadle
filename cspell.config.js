@@ -36,6 +36,7 @@ const config = {
 	words: [
 		"Cancelation",
 		"llms",
+		"postbuild",
 		"oxfmt",
 		"oxlint",
 		"voidzero",

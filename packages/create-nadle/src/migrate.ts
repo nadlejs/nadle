@@ -72,7 +72,7 @@ function transformTaskName(name: string): string {
 		.replaceAll(/^-+|-+$/g, "");
 }
 
-function detectTaskType(command: string, _pm: PackageManager): NadleTaskType {
+export function detectTaskType(command: string, _pm: PackageManager): NadleTaskType {
 	const { cmd: trimmed } = extractCrossEnv(command);
 
 	if (trimmed.startsWith("node ")) {
@@ -102,7 +102,7 @@ function detectTaskType(command: string, _pm: PackageManager): NadleTaskType {
 	return "ExecTask";
 }
 
-function extractCrossEnv(command: string): { cmd: string; envVars: Record<string, string> } {
+export function extractCrossEnv(command: string): { cmd: string; envVars: Record<string, string> } {
 	let result = command.trim();
 	const envVars: Record<string, string> = {};
 
@@ -124,31 +124,13 @@ function extractCrossEnv(command: string): { cmd: string; envVars: Record<string
 	return { envVars, cmd: result };
 }
 
-function parseCommand(command: string): { cmd: string; args: string[]; envVars: Record<string, string> } {
+export function parseCommand(command: string): { cmd: string; args: string[]; envVars: Record<string, string> } {
 	const { envVars, cmd: stripped } = extractCrossEnv(command);
 	const tokens = stripped.split(/\s+/).filter(Boolean);
 	const cmd = tokens[0] ?? "";
 	const args = tokens.slice(1);
 
 	return { cmd, args, envVars };
-}
-
-function resolvePrePostDeps(entries: ScriptEntry[]): void {
-	const byName = new Map(entries.map((e) => [e.name, e]));
-
-	for (const entry of entries) {
-		if (entry.category !== "pre-post") {
-			continue;
-		}
-
-		if (entry.name.startsWith("pre")) {
-			const base = byName.get(entry.name.slice(3));
-
-			if (base) {
-				base.dependsOn.push(entry.nadleTaskName);
-			}
-		}
-	}
 }
 
 function resolveNameCollisions(entries: ScriptEntry[]): void {
@@ -165,6 +147,7 @@ function resolveNameCollisions(entries: ScriptEntry[]): void {
 	}
 }
 
+/** Parse package.json scripts into entries. Dependencies are decided later, in planScripts. */
 export function parseScripts(scripts: Record<string, string>, pm: PackageManager): ScriptEntry[] {
 	const allNames = new Set(Object.keys(scripts));
 	const entries: ScriptEntry[] = [];
@@ -185,7 +168,6 @@ export function parseScripts(scripts: Record<string, string>, pm: PackageManager
 		});
 	}
 
-	resolvePrePostDeps(entries);
 	resolveNameCollisions(entries);
 
 	return entries;
