@@ -24,7 +24,15 @@ export async function linkLocalNadle(dir: string) {
 	}
 
 	await Fs.mkdir(Path.join(dir, "node_modules"), { recursive: true });
-	await Fs.symlink(Path.resolve(import.meta.dirname, "..", ".."), symlinkPath, "junction");
+
+	try {
+		await Fs.symlink(Path.resolve(import.meta.dirname, "..", ".."), symlinkPath, "junction");
+	} catch (error) {
+		// Test files start in parallel and each links the same fixtures; losing the race is fine.
+		if ((error as NodeJS.ErrnoException).code !== "EEXIST") {
+			throw error;
+		}
+	}
 }
 
 /**
