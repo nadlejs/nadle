@@ -75,7 +75,7 @@ export interface NadleCLIOptions extends NadleBaseOptions {
 	/** Path to configuration file. */
 	readonly configFile?: string;
 
-	/** Emit machine-readable JSON from read commands instead of human text. */
+	/** Emit machine-readable JSON from read commands and as the result of a task run. */
 	readonly json: boolean;
 	/** Run health diagnostics instead of executing tasks. */
 	readonly doctor: boolean;

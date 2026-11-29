@@ -15,7 +15,7 @@ import { ListWorkspacesHandler } from "./list-workspace-handler.js";
 export const READ_ONLY_HANDLERS: ReadonlySet<string> = new Set(["list", "listWorkspaces", "graph", "explain", "dry-run", "doctor"]);
 
 /** Handlers that honor or already emit JSON; `--json` is ignored by every other one. */
-export const JSON_HANDLERS: ReadonlySet<string> = new Set([...READ_ONLY_HANDLERS, "show-config", "capabilities"]);
+export const JSON_HANDLERS: ReadonlySet<string> = new Set([...READ_ONLY_HANDLERS, "show-config", "capabilities", "execute"]);
 
 export const Handlers: HandlerConstructor[] = [
 	ListHandler,

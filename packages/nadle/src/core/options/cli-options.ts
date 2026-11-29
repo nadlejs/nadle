@@ -136,7 +136,8 @@ export const CLIOptions = {
 		options: {
 			default: false,
 			type: "boolean",
-			description: "Emit machine-readable JSON from read commands (--list, --list-workspaces, --dry-run, --graph, --explain) instead of human text"
+			description:
+				"Emit machine-readable JSON instead of human text: from read commands (--list, --list-workspaces, --dry-run, --graph, --explain) and as the result of a task run"
 		}
 	},
 	footer: {

@@ -13,6 +13,7 @@ import { explainCacheOutcome } from "./explain-cache.js";
 import { type RunnerContext } from "../interfaces/task.js";
 import { CacheValidator } from "../caching/cache-validator.js";
 import { type NadleResolvedOptions } from "../options/types.js";
+import { toCacheVerdict, type CacheVerdict } from "./cache-verdict.js";
 import { CacheMissReason } from "../models/cache/cache-miss-reason.js";
 import { reportChildrenTo, type ChildMessage } from "./child-processes.js";
 import { type TaskEnv, type TaskConfiguration } from "../interfaces/task-configuration.js";
@@ -26,6 +27,7 @@ export type WorkerMessage =
 	| ChildMessage
 	| { readonly type: "start"; readonly threadId: number }
 	| { readonly type: "skipped"; readonly threadId: number }
+	| { readonly type: "cache"; readonly threadId: number; readonly cache: CacheVerdict }
 	| { readonly threadId: number; readonly type: "up-to-date"; readonly outputsFingerprint?: string }
 	| { readonly threadId: number; readonly type: "from-cache"; readonly outputsFingerprint?: string };
 
@@ -101,6 +103,10 @@ export async function runTask(
 
 	if (nadle.options.why) {
 		nadle.logger.log(explainCacheOutcome(task.label, validationResult, taskConfig));
+	}
+
+	if (nadle.options.json) {
+		await notify({ threadId, type: "cache", cache: toCacheVerdict(validationResult) } satisfies WorkerMessage);
 	}
 
 	const ctx: DispatchContext = { task, notify, context, taskConfig, taskOptions, environmentInjector };

@@ -15,6 +15,8 @@ export interface State {
 	readonly readOnly?: boolean;
 	/** The run had no task to execute; the reporter must not call it a success. */
 	readonly nothingToRun?: boolean;
+	/** `--json` on an execution: stdout is reserved for the run result document. */
+	readonly structuredRun?: boolean;
 	/** Indicates whether Nadle is currently in the task selection mode */
 	readonly selectingTasks: boolean;
 }
