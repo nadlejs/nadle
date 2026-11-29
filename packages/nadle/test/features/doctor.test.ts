@@ -52,4 +52,41 @@ describe.concurrent("doctor", () => {
 				.dir("src")
 				.build()
 		}));
+
+	it("warns when cacheVerdict has an empty inputs list", () =>
+		withGeneratedFixture({
+			testFn: async ({ exec }) => {
+				const { stdout, exitCode } = await settle(exec`--doctor`);
+
+				expect(exitCode).toBe(0);
+				expect(stdout).toContain("empty inputs list");
+			},
+			files: fixture()
+				.packageJson("doctor-empty-inputs")
+				.configRaw(['import { tasks } from "nadle";', "", 'tasks.register("check", { run: () => {}, inputs: [], cacheVerdict: true });'].join("\n"))
+				.build()
+		}));
+
+	it("names the resolved path of a missing input file under workingDir", () =>
+		withGeneratedFixture({
+			testFn: async ({ exec }) => {
+				const { stdout, exitCode } = await settle(exec`--doctor`);
+
+				expect(exitCode).toBe(0);
+				expect(stdout).toContain('input file "src/a.txt" which does not exist');
+				expect(stdout).toContain("sub/src/a.txt");
+				expect(stdout).toContain("sub");
+			},
+			files: fixture()
+				.packageJson("doctor-missing-input")
+				.configRaw(
+					[
+						'import { tasks, Inputs } from "nadle";',
+						"",
+						'tasks.register("check", { run: () => {}, workingDir: "sub", cacheVerdict: true, inputs: [Inputs.files("src/a.txt")] });'
+					].join("\n")
+				)
+				.dir("sub")
+				.build()
+		}));
 });
