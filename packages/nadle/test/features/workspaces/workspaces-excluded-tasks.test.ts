@@ -1,7 +1,7 @@
 import Path from "node:path";
 
 import { it, expect, describe } from "vite-plus/test";
-import { createExec, getStdout, expectPass, withFixture, workspaceFixture } from "setup";
+import { getStdout, createExec, expectPass, withFixture, workspaceFixture } from "setup";
 
 // The context banner echoes the command line, which names the excluded task.
 const afterContext = (stdout: string) => stdout.split("---------- Stdout ------------").at(-1) ?? "";
@@ -30,8 +30,8 @@ describe("workspaces > excluded tasks", () => {
 
 	describe("root run expanding to workspace tasks", () => {
 		const workspaces = {
-			"packages/lib": { tasks: [{ name: "build" }] },
 			"packages/b": { tasks: [{ name: "build" }] },
+			"packages/lib": { tasks: [{ name: "build" }] },
 			"packages/a": { tasks: [{ name: "build" }], pkg: { dependencies: { lib: "workspace:*" } } }
 		};
 		const withRootTask = workspaceFixture({ workspaces, root: { tasks: [{ name: "build" }] } });
@@ -39,8 +39,8 @@ describe("workspaces > excluded tasks", () => {
 
 		it("should skip an excluded workspace task when the root registers the task", async () => {
 			await withFixture({
-				fixtureDir: "monorepo",
 				files: withRootTask,
+				fixtureDir: "monorepo",
 				testFn: async ({ exec }) => {
 					const stdout = await getStdout(exec`build --exclude packages:lib:build`);
 
@@ -60,8 +60,8 @@ describe("workspaces > excluded tasks", () => {
 
 		it("should leave an excluded workspace task out of --dry-run and --graph", async () => {
 			await withFixture({
-				fixtureDir: "monorepo",
 				files: withRootTask,
+				fixtureDir: "monorepo",
 				testFn: async ({ exec }) => {
 					const dryRun = await getStdout(exec`build -x packages:lib:build --dry-run`);
 					const graph = await getStdout(exec`build -x packages:lib:build --graph`);
