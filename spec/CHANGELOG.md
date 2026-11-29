@@ -8,6 +8,16 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.5.0 — 2026-11-29
+
+### Added
+
+- 09-cli: New "Usage Errors" section. A malformed command line (unknown flag, invalid value,
+  missing value) prints one diagnostic line with a "Did you mean" suggestion when a known flag is
+  close and a pointer to the help option, instead of the full help text with the error last. The
+  exit code is unchanged (`1`).
+- 12-error-handling: Known Error Types lists the unknown/invalid flag diagnostic.
+
 ## 4.4.1 — 2026-11-29
 
 ### Changed

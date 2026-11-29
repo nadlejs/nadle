@@ -101,6 +101,29 @@ not, and the run still fails with a non-zero exit code. See
 | `--help`    | `-h`  | Show help.           |
 | `--version` | `-v`  | Show version number. |
 
+## Usage Errors
+
+A command line the parser cannot accept is a **usage error**: an unknown flag, a flag given an
+invalid value (including a value outside a flag's allowed choices), or a flag missing its value.
+
+Rules:
+
+- Nothing is executed; no task, handler or reporter runs.
+- The diagnostic is a single line on the error stream. The full help text is **not** printed.
+- An unknown flag names the flag as the user spelled it. When a known flag is close to it,
+  the line adds a "Did you mean" suggestion (for a negated boolean such as `--no-cache`, the
+  suggestion is the negated form).
+- An invalid value names the flag, the offending value and, for an enumerated flag, the allowed
+  values.
+- The line ends with a pointer to the help option.
+- The exit code is `1`, the generic failure code. This is the code Nadle has always used for a
+  rejected command line; it is distinct from the configuration-error code (`2`) used for
+  invalid configuration found after parsing.
+
+Example: `nadle build --no-chache` prints
+`Unknown option --no-chache. Did you mean --no-cache? Run nadle --help for all options.`
+and exits with `1`.
+
 ## Shell Completion
 
 The `completion` command prints a shell completion script to standard output for the
