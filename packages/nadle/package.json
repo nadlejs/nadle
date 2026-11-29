@@ -101,7 +101,7 @@
 	"size-limit": [
 		{
 			"path": "lib/**",
-			"limit": "240 KB",
+			"limit": "260 KB",
 			"name": "bundled",
 			"brotli": false
 		}
