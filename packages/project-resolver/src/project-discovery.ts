@@ -1,8 +1,6 @@
 import Path from "node:path";
 
-import { findUp } from "find-up";
-import { findRoot } from "@manypkg/find-root";
-import { BunTool, NpmTool, PnpmTool, YarnTool, type Tool, type Packages } from "@manypkg/tools";
+import { type Tool, type Packages } from "@manypkg/tools";
 
 import { type Project } from "./types.js";
 import { readJson, isPathExists } from "./fs.js";
@@ -11,7 +9,12 @@ import { resolveWorkspaceDependencies } from "./dependency-resolver.js";
 import { PACKAGE_JSON, DEFAULT_CONFIG_FILE_NAMES } from "./constants.js";
 import { createWorkspace, createRootWorkspace } from "./workspace-factory.js";
 
-const MonorepoDetectors: Tool[] = [PnpmTool, NpmTool, YarnTool, BunTool];
+// Loaded on demand: workers never discover a project and should not pay for these packages.
+async function loadMonorepoDetectors(): Promise<Tool[]> {
+	const { BunTool, NpmTool, PnpmTool, YarnTool } = await import("@manypkg/tools");
+
+	return [PnpmTool, NpmTool, YarnTool, BunTool];
+}
 
 const LockfileToPackageManager: ReadonlyArray<readonly [string, string]> = [
 	["pnpm-lock.yaml", "pnpm"],
@@ -55,6 +58,7 @@ async function createProject(packages: Packages, packageManager = packages.tool.
 }
 
 export async function discoverProject(startDir: string): Promise<Project> {
+	const { findUp } = await import("find-up");
 	const projectDir = await findUp(
 		async (directory) => {
 			const packageJsonPath = Path.join(directory, PACKAGE_JSON);
@@ -73,7 +77,7 @@ export async function discoverProject(startDir: string): Promise<Project> {
 	);
 
 	if (projectDir !== undefined) {
-		for (const detector of MonorepoDetectors) {
+		for (const detector of await loadMonorepoDetectors()) {
 			if (await detector.isMonorepoRoot(projectDir)) {
 				const packages = await detector.getPackages(projectDir);
 
@@ -128,6 +132,7 @@ async function createSinglePackageProject(projectDir: string): Promise<Project> 
 }
 
 async function findWorkspacesFieldRoot(startDir: string): Promise<{ packages: Packages } | undefined> {
+	const { findUp } = await import("find-up");
 	const rootDir = await findUp(async (directory) => ((await readWorkspacesField(directory)) === undefined ? undefined : directory), {
 		cwd: startDir,
 		type: "directory"
@@ -143,6 +148,7 @@ async function findWorkspacesFieldRoot(startDir: string): Promise<{ packages: Pa
 }
 
 async function findMonorepo(startDir: string): Promise<{ detector: Tool; rootDir: string } | undefined> {
+	const { findRoot } = await import("@manypkg/find-root");
 	let monorepoRoot;
 
 	try {
@@ -158,10 +164,11 @@ async function findMonorepo(startDir: string): Promise<{ detector: Tool; rootDir
 		return undefined;
 	}
 
-	const detector = MonorepoDetectors.find(({ type }) => type === monorepoRoot.tool);
+	const detectors = await loadMonorepoDetectors();
+	const detector = detectors.find(({ type }) => type === monorepoRoot.tool);
 
 	if (detector === undefined) {
-		throw new Error(`Unsupported monorepo tool: ${monorepoRoot.tool}. Supported tools are: ${MonorepoDetectors.map(({ type }) => type).join(", ")}.`);
+		throw new Error(`Unsupported monorepo tool: ${monorepoRoot.tool}. Supported tools are: ${detectors.map(({ type }) => type).join(", ")}.`);
 	}
 
 	return { detector, rootDir: monorepoRoot.rootDir };

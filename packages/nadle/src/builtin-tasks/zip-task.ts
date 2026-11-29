@@ -1,8 +1,6 @@
 import Path from "node:path";
 import Fs from "node:fs/promises";
 
-import { zipSync } from "fflate";
-
 import { type MaybeArray } from "../core/index.js";
 import { defineTask } from "../core/registration/define-task.js";
 import { TaskExecutionError } from "../core/utilities/nadle-error.js";
@@ -57,6 +55,7 @@ export const ZipTask = defineTask<ZipTaskOptions>({
 		const archivePath = Path.resolve(context.workingDir, options.archive);
 
 		await Fs.mkdir(Path.dirname(archivePath), { recursive: true });
+		const { zipSync } = await import("fflate");
 		await Fs.writeFile(archivePath, zipSync(entries));
 		context.logger.info(`Zipped ${files.length} file(s) into ${options.archive}`);
 	}

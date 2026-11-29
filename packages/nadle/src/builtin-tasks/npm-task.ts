@@ -19,7 +19,7 @@ export const NpmTask = defineTask<NpmTaskOptions>({
 	run: async ({ options, context }) => {
 		await runCommand(context, {
 			command: "npm",
-			args: normalizeArgs(options.args),
+			args: await normalizeArgs(options.args),
 			doneMessage: `npm command completed successfully.`,
 			startMessage: (finalArgs) => `Running npm command: npm ${finalArgs.join(" ")}`
 		});

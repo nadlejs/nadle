@@ -22,7 +22,7 @@ export const PnpxTask = defineTask<PnpxTaskOptions>({
 		await runCommand(context, {
 			command: "pnpm",
 			doneMessage: `pnpm exec command completed successfully.`,
-			args: ["exec", options.command, ...normalizeArgs(options.args)],
+			args: ["exec", options.command, ...(await normalizeArgs(options.args))],
 			startMessage: (finalArgs) => `Running pnpm exec command: pnpm ${finalArgs.join(" ")}`
 		});
 	}

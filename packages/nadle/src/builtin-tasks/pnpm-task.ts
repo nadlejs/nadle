@@ -26,7 +26,7 @@ export const PnpmTask = defineTask<PnpmTaskOptions>({
 		await runCommand(context, {
 			command: "pnpm",
 			doneMessage: `pnpm command completed successfully.`,
-			args: [...filterArgs, ...normalizeArgs(options.args)],
+			args: [...filterArgs, ...(await normalizeArgs(options.args))],
 			startMessage: (finalArgs) => `Running pnpm command: pnpm ${finalArgs.join(" ")}`
 		});
 	}

@@ -22,7 +22,7 @@ export const NpxTask = defineTask<NpxTaskOptions>({
 		await runCommand(context, {
 			command: "npx",
 			doneMessage: `npx command completed successfully.`,
-			args: [options.command, ...normalizeArgs(options.args)],
+			args: [options.command, ...(await normalizeArgs(options.args))],
 			startMessage: (finalArgs) => `Running npx command: npx ${finalArgs.join(" ")}`
 		});
 	}
