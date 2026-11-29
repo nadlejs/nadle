@@ -62,7 +62,7 @@ The root workspace always exists in a Nadle project. Its ID is `root` by default
 
 When you run a task at the root level (e.g., `nadle build`), Nadle will:
 
-- Expand the task to include all sub-workspace tasks with the same name. The root workspace must register the task itself, even as an empty placeholder (`tasks.register("build")`); otherwise the run fails with `Task build not found in root workspace`.
+- Expand the task to include all sub-workspace tasks with the same name, when the root workspace registers the task (an empty `tasks.register("build")` is enough).
 - When `implicitDependencies` is enabled (the default), the root task automatically depends
   on all expanded child workspace tasks, so the root task runs **last** — after all child
   workspace instances complete.
@@ -74,9 +74,10 @@ This ensures that root-level tasks orchestrate the same-named tasks across your 
 running children in the correct dependency order before the root task finalizes.
 
 If the root workspace does not register the task but other workspaces do, `nadle test` at the
-root runs `test` in each of those workspaces, like a recursive package-manager run. There is no
-root task in that case, so nothing is aggregated last; register an empty root task
-(`tasks.register("test", {})`) if you want one. A mistyped name still reports the usual error.
+root runs `test` in each of those workspaces, like a recursive package-manager run, so the root task is
+optional. There is no root task in that case, so nothing is aggregated last; register an empty root task
+(`tasks.register("test", {})`) for an aggregate that runs after all workspace tasks and a place for a shared
+`dependsOn`. A mistyped name still reports the usual error.
 
 ::: info Note
 The reverse is not true—running a task in a sub-workspace does not automatically trigger the root workspace's version of the task. Only the explicitly referenced workspace's task will run.
