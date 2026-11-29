@@ -52,6 +52,16 @@ nadle [tasks...] [options]
 | `--min-workers`     | string                                | `Os.availableParallelism() - 1`          | Minimum number of workers (integer or percentage)                                                                              |
 | `--max-workers`     | string                                | `Os.availableParallelism() - 1`          | Maximum number of workers (integer or percentage)                                                                              |
 
+## Exit Codes
+
+| Code | Meaning                                                                                  |
+| ---- | ---------------------------------------------------------------------------------------- |
+| `0`  | Every requested task succeeded.                                                          |
+| `1`  | A task failed, or an unexpected error occurred.                                          |
+| `2`  | Invalid configuration: config file missing or unloadable, invalid task names or options. |
+| `3`  | A requested task or workspace was not found.                                             |
+| `4`  | The task graph contains a dependency cycle.                                              |
+
 ## Shell Completion
 
 The `completion` command prints a shell completion script (bash, zsh, or fish) to
