@@ -226,6 +226,10 @@ When both are specified, CLI flags take precedence, allowing quick overrides wit
 
 Set the logging verbosity level. Higher levels include all lower level logs.
 
+`--log-level error` is the quiet mode: a run in which every task succeeds prints nothing, task output
+included. No option hides the output of successful tasks only. `--reporter agent` shortens the status
+lines but still relays what a task prints.
+
 ### `implicitDependencies`
 
 - **Type:** `boolean`
@@ -251,6 +255,7 @@ set [`implicitDependencies: false`](guides/configuring-task.md#implicitdependenc
 
 Executes the specified tasks in parallel regardless of their order,
 while still respecting their configured dependencies—unless a later task is a dependency of an earlier one.
+Without it, the tasks named on the command line run one after another, in the order given.
 
 ### `footer`
 

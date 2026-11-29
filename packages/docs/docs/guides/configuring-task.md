@@ -107,11 +107,32 @@ tasks.register("build", {
 });
 ```
 
+The `env` map is part of the [cache key](#cache-key). The environment of the shell that started
+Nadle is not: changing an ambient variable does not invalidate a cached task, although the task
+still sees it. To make an ambient variable count, copy it into `env`:
+
+```ts
+tasks.register("build", {
+	run: () => {
+		/* … */
+	},
+	env: { API_URL: process.env.API_URL ?? "" }
+});
+```
+
+Config files run on every invocation, so the current value is read each time. There is no
+project-wide list of variables to hash, so repeat the line on each task that depends on one.
+
 ## workingDir
 
 - **Type:** `string`
 
 Overrides the working directory for this task. All relative paths are resolved based on this directory.
+
+The default is the directory of the task's workspace. `inputs` and `outputs` patterns resolve against
+it, and so does the current directory of an `ExecTask` command, not the directory where you ran
+`nadle`. A task in `packages/app` that declares `Inputs.files("src/*.txt")` hashes
+`packages/app/src/*.txt`.
 
 ```ts
 tasks.register("publish", {
@@ -168,6 +189,23 @@ tasks.register("build", {
 });
 ```
 
+## Cache key
+
+A task is cached when it declares `inputs` and `outputs`, or `inputs` and
+[`cacheVerdict`](#cacheverdict). The key is a hash of:
+
+- the task identifier;
+- the content hash of every declared input file, plus the root config file and the workspace's own
+  config file;
+- the task's [`env`](#env) map;
+- the resolved options of a reusable task, and any passthrough arguments;
+- the output hashes of the tasks it directly depends on.
+
+Nothing else is in the key. In particular the ambient environment and files that no `inputs`
+entry names do not invalidate a task. Run `nadle <task> --why` to see what changed on a miss.
+A failed task is never cached. The cache is local; see
+[Remote cache](./ci.md#remote-cache).
+
 ## implicitDependencies
 
 - **Type:** `boolean` (default `true`)
@@ -185,6 +223,10 @@ tasks.register("test", {
 	}
 });
 ```
+
+The edge is a real dependency. When `lib:test` fails, `app:test` does not run and is reported as
+blocked, with or without [`--continue`](../config-reference.md#--continue). Setting
+`implicitDependencies: false` on `test` is how a failing library stops blocking its dependents' tests.
 
 Only the edges into this task are removed. Other tasks of the workspace keep theirs, an explicit
 `dependsOn` still applies, and a root task of the same name still runs after this one. The
