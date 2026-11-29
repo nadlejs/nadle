@@ -28,6 +28,8 @@ names of the resolved workspace:
 - An unqualified pattern (e.g. `build*`) matches task names in the target workspace; if none match
   there, the root workspace is tried as a fallback.
 - A workspace-qualified pattern (e.g. `backend:build*`) matches only within that workspace.
+- A workspace qualifier may itself contain `*` (e.g. `*:build*`); see
+  [Workspace Wildcard](07-workspace.md#workspace-wildcard).
 - A pattern that matches no task is an error (exit code 3) — patterns never silently expand to
   nothing.
 
@@ -39,15 +41,17 @@ characters, an input is treated as a glob if and only if it contains one.
 Each task name and each workspace qualifier given on the command line (as a task or to
 `--exclude`) is resolved against the registered names. There are two modes:
 
-- **Default (autocorrect).** An exact name matches as is. Otherwise a single close match, such
+- **Default (autocorrect).** An exact name matches as is. A workspace qualifier is first
+  looked up by package name and by unique path suffix (see
+  [Addressing a Workspace](07-workspace.md#addressing-a-workspace)). Otherwise a single close match, such
   as a typo or an abbreviation of the initials of a hyphenated name, is accepted and the run
   reports what it was resolved to. Several close matches, or none, is an error that lists the
   suggestions (exit code 3).
 - **Strict (`--strict-names`).** Only an exact name matches. A name that autocorrect would
   have corrected is an error (exit code 3) whose message carries the same "Did you mean"
   suggestion and says that names must match exactly. Nothing runs. The fallback to the root
-  workspace for an unqualified name is a documented lookup rule, not a correction, so it still
-  applies. Glob patterns are unaffected.
+  workspace for an unqualified name and the package-name and path-suffix lookup of a workspace
+  qualifier are documented lookup rules, not corrections, so they still apply. Glob patterns are unaffected.
 
 Strict mode is opt-in and off by default, so existing invocations behave as before. It exists
 for pipelines and automated callers, where a mistyped name that silently runs a different task

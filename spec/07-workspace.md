@@ -80,6 +80,38 @@ Aliases provide human-readable labels for workspaces. They are configured via th
 - The root workspace label defaults to empty string (so its tasks display without
   a prefix).
 
+## Addressing a Workspace
+
+A workspace qualifier in a task reference (`<workspace>:<task>`, also given to `--exclude`)
+is resolved against the workspaces in this order; the first step that finds a workspace
+decides:
+
+1. **Id or label.** An exact workspace ID or alias.
+2. **Package name.** The `name` in the workspace's `package.json` (for example `b`
+   or `@scope/b`). The root workspace is not addressable by package name.
+3. **Path suffix.** A trailing run of colon-separated segments of the ID, on a segment
+   boundary: `b` and `ui:b` both match `packages:ui:b`, but `i:b` does not. The root
+   workspace is not addressable by suffix.
+4. **Autocorrect or suggestion.** See [09-cli.md](09-cli.md#task-name-resolution).
+
+Steps 2 and 3 are lookups, not corrections: they apply in strict mode and the run still
+reports what the input resolved to. If a step matches more than one workspace, the
+reference is an error that lists the candidate IDs and asks for the full ID. It uses the
+same exit code as a workspace that is not found (3), and it does not fall through to the
+next step.
+
+### Workspace Wildcard
+
+A workspace qualifier containing `*` selects every non-root workspace whose ID, label or
+package name matches the pattern (`*` matches any run of characters, colons included), for
+example `*:build` or `packages:*:build`. The task name after it is an exact name or a glob,
+as in [09-cli.md](09-cli.md#glob-task-selection). A matched workspace that has no matching
+task is skipped; the reference is an error (exit code 3) only if no workspace matches or
+no matched workspace has a matching task. Other glob characters are not interpreted in the
+workspace qualifier. The root workspace is never matched, so a wildcard does not interact
+with root task aggregation: a root task still fans out to child workspaces only through
+its own name (see [03-scheduling.md](03-scheduling.md)).
+
 ## Task Scoping
 
 - Tasks are scoped to the workspace whose config file registered them.
