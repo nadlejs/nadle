@@ -103,7 +103,7 @@ describe("project detection with --yes", () => {
 					devDependencies: { nadle: "*" },
 					scripts: {
 						build: "tsc",
-						test: "vitest",
+						test: "vitest run",
 						start: "node server.js"
 					}
 				})

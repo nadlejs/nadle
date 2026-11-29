@@ -3,7 +3,7 @@ import * as p from "@clack/prompts";
 import type { ScriptEntry, WizardAnswers, MigrationMode, ProjectContext } from "./types.js";
 
 function formatScriptLabel(script: ScriptEntry): string {
-	const tag = script.category === "long-running" ? " [long-running]" : "";
+	const tag = script.category === "long-running" || script.category === "release" ? ` [${script.category}]` : "";
 
 	return `${script.name} (${script.command})${tag}`;
 }
@@ -20,7 +20,7 @@ function buildScriptOptions(context: ProjectContext): Array<{
 		value: script.name,
 		label: formatScriptLabel(script),
 		initialValue: script.category === "task" || script.category === "pre-post",
-		hint: script.category === "long-running" ? "excluded by default" : undefined
+		hint: script.category === "long-running" || script.category === "release" ? "excluded by default" : undefined
 	}));
 }
 
@@ -56,8 +56,16 @@ async function selectMode(): Promise<MigrationMode | null> {
 	const result = await p.select<MigrationMode>({
 		message: "How should your scripts become nadle tasks?",
 		options: [
-			{ value: "convert", label: "Convert", hint: "turn scripts into native tasks where possible" },
-			{ value: "wrap", label: "Wrap all", hint: "every script becomes a task that runs it, nothing converted" }
+			{
+				value: "convert",
+				label: "Convert",
+				hint: "turn scripts into native tasks where possible"
+			},
+			{
+				value: "wrap",
+				label: "Wrap all",
+				hint: "every script becomes a task that runs it, nothing converted"
+			}
 		]
 	});
 
@@ -66,7 +74,10 @@ async function selectMode(): Promise<MigrationMode | null> {
 
 /** Ask whether to apply the package.json rewrite shown just before. Defaults to no. */
 export async function confirmRewrite(): Promise<boolean> {
-	const result = await p.confirm({ initialValue: false, message: "Rewrite these package.json scripts to call nadle?" });
+	const result = await p.confirm({
+		initialValue: false,
+		message: "Rewrite these package.json scripts to call nadle?"
+	});
 
 	return !p.isCancel(result) && result;
 }
@@ -92,7 +103,10 @@ async function selectScripts(context: ProjectContext): Promise<string[] | null> 
 
 /** Ask whether to add the nadle section to AGENTS.md. Defaults to yes. */
 async function confirmAgents(): Promise<boolean | null> {
-	const result = await p.confirm({ initialValue: true, message: "Add a nadle section to AGENTS.md for coding agents?" });
+	const result = await p.confirm({
+		initialValue: true,
+		message: "Add a nadle section to AGENTS.md for coding agents?"
+	});
 
 	return p.isCancel(result) ? null : result;
 }

@@ -104,7 +104,7 @@ describe("--rewrite-scripts", () => {
 			},
 			files: {
 				"package-lock.json": "{}",
-				[PACKAGE_JSON]: JSON.stringify({ name: "indent", devDependencies: { nadle: "*" }, scripts: { b: "tsc", a: "vitest" } }, null, "  ")
+				[PACKAGE_JSON]: JSON.stringify({ name: "indent", devDependencies: { nadle: "*" }, scripts: { b: "tsc", a: "vitest run" } }, null, "  ")
 			}
 		});
 

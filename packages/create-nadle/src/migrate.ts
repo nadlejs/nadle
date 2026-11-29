@@ -26,10 +26,22 @@ const LIFECYCLE_SCRIPTS = new Set([
 
 const LONG_RUNNING_SUFFIXES = [":watch", ":dev", ":serve"];
 
+const RELEASE_NAME_PATTERN = /(^|[:_-])(publish|release|deploy)($|[:_-])/;
+const RELEASE_COMMAND_PATTERN = /\b(publish|semantic-release|release-it)\b|\bdeploy\b/;
+
+const WATCH_BY_DEFAULT = new Set(["vitest", "vite", "nodemon", "tsc-watch", "webpack-dev-server"]);
+const ONE_SHOT_ARGS = new Set(["run", "--run", "build", "bench", "optimize"]);
+const WATCHER_COMMAND_PATTERNS = [
+	/\s--watch(All)?(\s|$)/,
+	/^tsc\b.*\s-w(\s|$)/,
+	/^(next|nuxt|astro|storybook|remix)\s+dev\b/,
+	/^(ng|webpack|parcel)\s+serve\b/
+];
+
 const CROSS_ENV_PATTERN = /^cross-env\s+/;
 const ENV_VAR_PATTERN = /^[A-Z_][A-Z0-9_]*=/;
 
-function classifyScript(name: string, allScriptNames: Set<string>): ScriptCategory {
+function classifyScript(name: string, command: string, allScriptNames: Set<string>): ScriptCategory {
 	if (LIFECYCLE_SCRIPTS.has(name)) {
 		return "lifecycle";
 	}
@@ -50,11 +62,37 @@ function classifyScript(name: string, allScriptNames: Set<string>): ScriptCatego
 		}
 	}
 
-	if (isLongRunning(name)) {
+	if (isLongRunning(name) || isWatcherCommand(command)) {
 		return "long-running";
 	}
 
+	if (RELEASE_NAME_PATTERN.test(name) || isReleaseCommand(command)) {
+		return "release";
+	}
+
 	return "task";
+}
+
+function commandParts(command: string): string[] {
+	return command.split("&&").map((part) => extractCrossEnv(part).cmd.trim());
+}
+
+function startsWatcher(part: string): boolean {
+	const [cmd = "", ...args] = part.split(/\s+/);
+
+	if (WATCH_BY_DEFAULT.has(cmd)) {
+		return !args.some((arg) => ONE_SHOT_ARGS.has(arg));
+	}
+
+	return WATCHER_COMMAND_PATTERNS.some((pattern) => pattern.test(part));
+}
+
+function isWatcherCommand(command: string): boolean {
+	return commandParts(command).some(startsWatcher);
+}
+
+function isReleaseCommand(command: string): boolean {
+	return commandParts(command).some((part) => RELEASE_COMMAND_PATTERN.test(part));
 }
 
 function isLongRunning(name: string): boolean {
@@ -102,7 +140,10 @@ export function detectTaskType(command: string, _pm: PackageManager): NadleTaskT
 	return "ExecTask";
 }
 
-export function extractCrossEnv(command: string): { cmd: string; envVars: Record<string, string> } {
+export function extractCrossEnv(command: string): {
+	cmd: string;
+	envVars: Record<string, string>;
+} {
 	let result = command.trim();
 	const envVars: Record<string, string> = {};
 
@@ -124,7 +165,11 @@ export function extractCrossEnv(command: string): { cmd: string; envVars: Record
 	return { envVars, cmd: result };
 }
 
-export function parseCommand(command: string): { cmd: string; args: string[]; envVars: Record<string, string> } {
+export function parseCommand(command: string): {
+	cmd: string;
+	args: string[];
+	envVars: Record<string, string>;
+} {
 	const { envVars, cmd: stripped } = extractCrossEnv(command);
 	const tokens = stripped.split(/\s+/).filter(Boolean);
 	const cmd = tokens[0] ?? "";
@@ -164,7 +209,7 @@ export function parseScripts(scripts: Record<string, string>, pm: PackageManager
 			parsedCommand: cmd,
 			taskType: detectTaskType(command, pm),
 			nadleTaskName: transformTaskName(name),
-			category: classifyScript(name, allNames)
+			category: classifyScript(name, command, allNames)
 		});
 	}
 

@@ -14,12 +14,39 @@ const SHELL_SYNTAX: Array<[RegExp, string]> = [
 ];
 
 const RUN_SCRIPT_PATTERN = /^(?:npm|pnpm|yarn)\s+run(?:-script)?\s+(\S+)$/;
+const RUN_ALL_PATTERN = /^(?:run-s|run-p|npm-run-all)(?:\s+(.*))?$/;
+const RUN_ALL_MODES = new Set(["-s", "-p", "--serial", "--sequential", "--parallel"]);
 const INLINE_ENV_PATTERN = /^[A-Za-z_]\w*=/;
 
 type Analysis = { kind: "wrap"; reason: string } | { tail?: string; kind: "native"; deps: string[] };
 
 function findShellSyntax(part: string): string | undefined {
 	return SHELL_SYNTAX.find(([pattern]) => pattern.test(part))?.[1];
+}
+
+/** Script names a part runs: `npm run a`, `run-s a b`, `npm-run-all -s a b`; a string is a reason to wrap. */
+function scriptRefs(part: string): string[] | string | undefined {
+	const single = RUN_SCRIPT_PATTERN.exec(part)?.[1];
+
+	if (single !== undefined) {
+		return [single];
+	}
+
+	const runAll = RUN_ALL_PATTERN.exec(part);
+
+	if (!runAll) {
+		return undefined;
+	}
+
+	const tokens = (runAll[1] ?? "").split(/\s+/).filter(Boolean);
+	const flags = tokens.filter((token) => token.startsWith("-"));
+	const names = tokens.filter((token) => !token.startsWith("-"));
+
+	if (names.length === 0 || flags.some((flag) => !RUN_ALL_MODES.has(flag)) || new Set(flags).size > 1) {
+		return "uses run-all options or patterns that nadle cannot express";
+	}
+
+	return names;
 }
 
 function analyzeCommand(name: string, command: string, scriptNames: Set<string>): Analysis {
@@ -38,18 +65,27 @@ function analyzeCommand(name: string, command: string, scriptNames: Set<string>)
 			return { kind: "wrap", reason: "sets environment variables inline" };
 		}
 
-		const dep = RUN_SCRIPT_PATTERN.exec(part)?.[1];
+		const refs = scriptRefs(part);
 
-		if (dep && tail !== undefined) {
+		if (typeof refs === "string") {
+			return { kind: "wrap", reason: refs };
+		}
+
+		if (refs && tail !== undefined) {
 			return { kind: "wrap", reason: "runs a command before another script" };
 		}
 
-		if (dep) {
-			if (dep === name || !scriptNames.has(dep)) {
-				return { kind: "wrap", reason: `calls script "${dep}", which does not exist here` };
+		if (refs) {
+			const unknown = refs.find((dep) => dep === name || !scriptNames.has(dep));
+
+			if (unknown !== undefined) {
+				return {
+					kind: "wrap",
+					reason: `calls script "${unknown}", which does not exist here`
+				};
 			}
 
-			deps.push(dep);
+			deps.push(...refs);
 		} else if (tail === undefined) {
 			tail = part;
 		} else {
@@ -110,6 +146,10 @@ function skipReason(entry: ScriptEntry, names: Set<string>): string {
 
 	if (entry.category === "long-running") {
 		return "long-running script, stays in package.json";
+	}
+
+	if (entry.category === "release") {
+		return "publish, release or deploy script, stays in package.json";
 	}
 
 	if (isPostHook(entry, names)) {
@@ -192,7 +232,11 @@ export function planScripts(all: ScriptEntry[], selected: ScriptEntry[], pm: Pac
 		const planned = byName.get(entry.name);
 
 		if (!planned) {
-			return { status: "skipped", script: entry.name, detail: skipReason(entry, names) };
+			return {
+				status: "skipped",
+				script: entry.name,
+				detail: skipReason(entry, names)
+			};
 		}
 
 		const note = notes.get(entry.name);
