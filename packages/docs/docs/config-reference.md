@@ -133,11 +133,32 @@ Run only the requested tasks affected by changes since a git ref. A task is affe
 when a file inside its workspace directory changed (computed via
 `git diff --name-only <ref>`); the dependencies that affected task needs are pulled in too.
 `nadle build --since main` builds exactly the packages that changed. If nothing is affected, Nadle
-prints a notice and exits 0. Cross-workspace dependent propagation (rebuilding B
-because its dependency A changed) is not yet included.
+prints a notice and exits 0. Dependents of a changed workspace are not included unless you pass
+[`--since-dependents`](#--since-dependents).
+
+Files at the project root belong to the root workspace. A root change (a lockfile, the root
+`package.json`) selects the root task, and a root task fans out to the same-named task of every
+workspace, so it plans all of them. A requested root task whose workspace is unchanged does not
+widen the selection. With `--dry-run`, the output states the base ref and why each workspace is in
+the plan (changed file count, `root change`, `dependent of <workspace>`, or a dependency of a
+selected task); `--dry-run --json` adds the same as a `since` object.
 
 ```bash
 nadle build test --since main
+nadle build --since main --dry-run
+```
+
+### `--since-dependents`
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+With `--since`, also run the workspaces that depend, directly or transitively, on a changed
+workspace, so a change in a core package rebuilds the packages built on it. Has no effect without
+`--since`.
+
+```bash
+nadle build --since main --since-dependents
 ```
 
 ### `--explain`
