@@ -44,7 +44,7 @@ describe("task-not-found messages", () => {
 			fixtureDir: "monorepo",
 			files: workspaceFixture({
 				root: { tasks: [{ name: "build" }] },
-				workspaces: { "packages/one": { tasks: [{ name: "build" }] }, "packages/two": { tasks: [{ name: "test" }] } }
+				workspaces: { "packages/two": { tasks: [{ name: "test" }] }, "packages/one": { tasks: [{ name: "build" }] } }
 			}),
 			testFn: async ({ exec }) => {
 				const output = combined(await settle(exec`packages:one:test`));
