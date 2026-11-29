@@ -24,6 +24,15 @@ const project: fixturify.DirJSON = workspaceFixture({
 	}
 });
 
+const chain: fixturify.DirJSON = workspaceFixture({
+	root: { tasks: [{ name: "build" }] },
+	workspaces: {
+		"packages/core": { tasks: [{ name: "build" }] },
+		"packages/app": { tasks: [{ name: "build" }], pkg: { dependencies: { lib: "workspace:*" } } },
+		"packages/lib": { tasks: [{ name: "build" }], pkg: { dependencies: { core: "workspace:*" } } }
+	}
+});
+
 async function gitInit(cwd: string) {
 	await execa("git", ["init", "-q"], { cwd });
 	await execa("git", ["config", "user.email", "test@nadle.dev"], { cwd });
@@ -120,6 +129,81 @@ describe("--since", () => {
 
 				expect(graph).toContain("packages:one:build");
 				expect(graph).not.toContain("packages:two:build");
+			}
+		})
+	);
+
+	itPosix("a requested root task does not widen the selection beyond the changed workspace", () =>
+		withGeneratedFixture({
+			files: chain,
+			testFn: async ({ cwd, exec }) => {
+				await gitInit(cwd);
+				await Fs.appendFile(Path.join(cwd, "packages/core/package.json"), "\n");
+
+				const dryRun = out(await settle(exec`build --since HEAD --dry-run`));
+
+				expect(dryRun).toContain("Task packages:core:build");
+				expect(dryRun).not.toContain("Task packages:lib:build");
+				expect(dryRun).not.toContain("Task build");
+			}
+		})
+	);
+
+	itPosix("--since-dependents adds the transitive dependents and says why", () =>
+		withGeneratedFixture({
+			files: chain,
+			testFn: async ({ cwd, exec }) => {
+				await gitInit(cwd);
+				await Fs.appendFile(Path.join(cwd, "packages/core/package.json"), "\n");
+
+				const dryRun = out(await settle(exec`build --since HEAD --since-dependents --dry-run`));
+
+				expect(dryRun).toContain("Changes since HEAD (including dependents)");
+				expect(dryRun).toContain("packages:core: 1 changed file");
+				expect(dryRun).toContain("packages:lib: dependent of packages:core");
+				expect(dryRun).toContain("packages:app: dependent of packages:core");
+				expect(dryRun).toContain("Task packages:app:build");
+				expect(dryRun).not.toContain("Task build");
+			}
+		})
+	);
+
+	itPosix("a root file change selects the root task, which fans out to every workspace", () =>
+		withGeneratedFixture({
+			files: chain,
+			testFn: async ({ cwd, exec }) => {
+				await gitInit(cwd);
+				await Fs.writeFile(Path.join(cwd, "pnpm-lock.yaml"), "lock\n");
+				// `git diff <ref>` only sees tracked files, so stage the new one.
+				await execa("git", ["add", "pnpm-lock.yaml"], { cwd });
+
+				const dryRun = out(await settle(exec`build --since HEAD --dry-run`));
+
+				expect(dryRun).toContain("root: root change (1 changed file; root files affect every workspace)");
+				expect(dryRun).toContain("packages:core: dependency of a selected task");
+				expect(dryRun).toContain("Task packages:app:build");
+			}
+		})
+	);
+
+	itPosix("--dry-run --json reports the base ref and the reason per workspace", () =>
+		withGeneratedFixture({
+			files: chain,
+			testFn: async ({ cwd, exec }) => {
+				await gitInit(cwd);
+				await Fs.appendFile(Path.join(cwd, "packages/lib/package.json"), "\n");
+
+				const { since } = JSON.parse((await settle(exec`build --since HEAD --since-dependents --dry-run --json`)).stdout);
+
+				expect(since).toEqual({
+					ref: "HEAD",
+					includeDependents: true,
+					workspaces: [
+						{ reason: "dependency", workspace: "packages:core" },
+						{ changedFiles: 1, reason: "changed", workspace: "packages:lib" },
+						{ reason: "dependent", workspace: "packages:app", dependentOf: ["packages:lib"] }
+					]
+				});
 			}
 		})
 	);

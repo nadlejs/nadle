@@ -4,6 +4,7 @@ import { BaseHandler } from "./base-handler.js";
 import { Messages } from "../utilities/messages.js";
 import { stringify } from "../utilities/stringify.js";
 import { ResolvedTask } from "../interfaces/resolved-task.js";
+import { formatSinceReason, describeSinceWorkspaces } from "../reporting/since-report.js";
 
 export class DryRunHandler extends BaseHandler {
 	public readonly name = "dry-run";
@@ -37,6 +38,7 @@ export class DryRunHandler extends BaseHandler {
 		const scheduler = this.context.taskScheduler.init(roots);
 		const taskIds = scheduler.getExecutionPlan();
 
+		this.logSinceReport(taskIds);
 		this.context.logger.log(c.bold("Execution plan:"));
 
 		const { passthroughArgs } = this.context.options;
@@ -58,7 +60,7 @@ export class DryRunHandler extends BaseHandler {
 		const roots = this.context.options.tasks.length === 0 ? [] : await this.requestedRoots();
 
 		if (roots.length === 0) {
-			return { plan: [] };
+			return { plan: [], ...this.sinceJson([]) };
 		}
 
 		const scheduler = this.context.taskScheduler.init(roots);
@@ -72,6 +74,38 @@ export class DryRunHandler extends BaseHandler {
 			label: this.context.taskRegistry.getTaskById(taskId).label
 		}));
 
-		return { plan };
+		return { plan, ...this.sinceJson(plan.map(({ id }) => id)) };
+	}
+
+	private sinceEntries(taskIds: readonly string[]) {
+		const workspaceIds = taskIds.map((taskId) => this.context.taskRegistry.getTaskById(taskId).workspaceId);
+
+		return describeSinceWorkspaces(workspaceIds, this.sinceReasons);
+	}
+
+	private sinceJson(taskIds: readonly string[]) {
+		if (this.since === undefined) {
+			return {};
+		}
+
+		const { sinceDependents } = this.context.options;
+
+		return { since: { ref: this.since, includeDependents: sinceDependents, workspaces: this.sinceEntries(taskIds) } };
+	}
+
+	private logSinceReport(taskIds: readonly string[]): void {
+		if (this.since === undefined) {
+			return;
+		}
+
+		const { sinceDependents } = this.context.options;
+
+		this.context.logger.log(c.bold(`Changes since ${this.since}`) + (sinceDependents ? c.dim(" (including dependents)") : ""));
+
+		for (const entry of this.sinceEntries(taskIds)) {
+			this.context.logger.log(`  ${c.bold(entry.workspace)}: ${formatSinceReason(entry)}`);
+		}
+
+		this.context.logger.log("");
 	}
 }
