@@ -19,6 +19,8 @@ tasks.register("buildSpec", {
 tasks.register("buildCliReference", {
 	run: PnpxTask,
 	group: "Building",
+	// The script imports nadle's sources, which resolve the workspace packages through their compiled output.
+	dependsOn: ["root:compile"],
 	outputs: [Outputs.files("docs/cli-reference.md")],
 	description: "Build CLI reference markdown from source",
 	options: { command: "tsx", args: "scripts/build-cli-reference.ts" },
