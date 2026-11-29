@@ -64,8 +64,8 @@ function wrapScript(entry: ScriptEntry, pm: PackageManager): void {
 	entry.dependsOn = [];
 	entry.envVars = {};
 	entry.parsedArgs = ["run", entry.name];
-	entry.taskType = pm === "yarn" ? "ExecTask" : pm === "pnpm" ? "PnpmTask" : "NpmTask";
-	entry.parsedCommand = pm === "yarn" ? "yarn" : pm;
+	entry.taskType = pm === "yarn" || pm === "bun" ? "ExecTask" : pm === "pnpm" ? "PnpmTask" : "NpmTask";
+	entry.parsedCommand = pm;
 }
 
 function applyTail(entry: ScriptEntry, tail: string, pm: PackageManager): string | undefined {

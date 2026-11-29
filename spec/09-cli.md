@@ -239,12 +239,13 @@ exits non-zero if any check is an error (zero if only warnings or all ok).
 
 The checks are:
 
-| Check                | Warning / error condition                                                                  |
-| -------------------- | ------------------------------------------------------------------------------------------ |
-| Project              | Reports the detected package manager and workspace count (informational, always ok).       |
-| Cache directory      | Warns if the cache directory exists but is not writable.                                   |
-| Partial cacheability | Warns for each task that declares `inputs` without `outputs` or vice versa (never cached). |
-| Stale outputs        | Warns for each cacheable task whose declared outputs are entirely missing on disk.         |
+| Check                | Warning / error condition                                                                                  |
+| -------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Project              | Reports the detected package manager and workspace count (informational, always ok).                       |
+| Declared workspaces  | Warns when the root `package.json` declares a number of `workspaces` that differs from the resolved count. |
+| Cache directory      | Warns if the cache directory exists but is not writable.                                                   |
+| Partial cacheability | Warns for each task that declares `inputs` without `outputs` or vice versa (never cached).                 |
+| Stale outputs        | Warns for each cacheable task whose declared outputs are entirely missing on disk.                         |
 
 The set of checks may grow over time; the contract is that Doctor is read-only and
 that an error-level finding makes the exit code non-zero.

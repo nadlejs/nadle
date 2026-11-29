@@ -7,12 +7,16 @@ to a final set of options.
 
 Config files may use any of these extensions:
 
-| Extension | Module Format                                               |
-| --------- | ----------------------------------------------------------- |
-| `.js`     | CommonJS or ESM (detected from `package.json` `type` field) |
-| `.mjs`    | ESM                                                         |
-| `.ts`     | TypeScript (transpiled at runtime)                          |
-| `.mts`    | TypeScript ESM (transpiled at runtime)                      |
+| Extension | Module Format                             |
+| --------- | ----------------------------------------- |
+| `.js`     | ESM syntax, in a package of either `type` |
+| `.mjs`    | ESM                                       |
+| `.ts`     | TypeScript (transpiled at runtime)        |
+| `.mts`    | TypeScript ESM (transpiled at runtime)    |
+
+A config file loads the library through ESM `import`. Loading it through CommonJS `require`
+(`.cjs`/`.cts` files, or `require("nadle")` in any config file) is not supported and fails
+with a load error whose message names ESM and `nadle.config.ts` or `nadle.config.mjs` as the fix.
 
 ## Default Config File
 

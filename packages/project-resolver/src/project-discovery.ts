@@ -2,20 +2,23 @@ import Path from "node:path";
 
 import { findUp } from "find-up";
 import { findRoot } from "@manypkg/find-root";
-import { NpmTool, PnpmTool, YarnTool, type Tool, type Packages } from "@manypkg/tools";
+import { BunTool, NpmTool, PnpmTool, YarnTool, type Tool, type Packages } from "@manypkg/tools";
 
 import { type Project } from "./types.js";
 import { readJson, isPathExists } from "./fs.js";
+import { readWorkspacesField } from "./workspaces-field.js";
 import { resolveWorkspaceDependencies } from "./dependency-resolver.js";
 import { PACKAGE_JSON, DEFAULT_CONFIG_FILE_NAMES } from "./constants.js";
 import { createWorkspace, createRootWorkspace } from "./workspace-factory.js";
 
-const MonorepoDetectors: Tool[] = [PnpmTool, NpmTool, YarnTool];
+const MonorepoDetectors: Tool[] = [PnpmTool, NpmTool, YarnTool, BunTool];
 
 const LockfileToPackageManager: ReadonlyArray<readonly [string, string]> = [
 	["pnpm-lock.yaml", "pnpm"],
 	["yarn.lock", "yarn"],
-	["package-lock.json", "npm"]
+	["package-lock.json", "npm"],
+	["bun.lock", "bun"],
+	["bun.lockb", "bun"]
 ];
 
 async function detectPackageManager(projectDir: string): Promise<string> {
@@ -32,12 +35,12 @@ interface NadlePackageJson {
 	readonly nadle?: { root?: true };
 }
 
-async function createProject(packages: Packages): Promise<Project> {
+async function createProject(packages: Packages, packageManager = packages.tool.type): Promise<Project> {
 	const rootWorkspace = await createRootWorkspace(packages.rootDir);
 
 	const project: Project = {
 		rootWorkspace,
-		packageManager: packages.tool.type,
+		packageManager,
 		currentWorkspaceId: rootWorkspace.id,
 		// A workspace pattern can match the project root itself (e.g. "."). The root is
 		// already represented by rootWorkspace, so drop that match instead of creating a
@@ -78,6 +81,12 @@ export async function discoverProject(startDir: string): Promise<Project> {
 			}
 		}
 
+		const declared = await readWorkspacesField(projectDir);
+
+		if (declared !== undefined) {
+			return createProject(declared, await detectPackageManager(projectDir));
+		}
+
 		return createSinglePackageProject(projectDir);
 	}
 
@@ -85,6 +94,13 @@ export async function discoverProject(startDir: string): Promise<Project> {
 
 	if (monorepo !== undefined) {
 		return createProject(await monorepo.detector.getPackages(monorepo.rootDir));
+	}
+
+	// The npm/yarn detectors need a lockfile; before the first install only the field exists.
+	const declaredRoot = await findWorkspacesFieldRoot(startDir);
+
+	if (declaredRoot !== undefined) {
+		return createProject(declaredRoot.packages, await detectPackageManager(declaredRoot.packages.rootDir));
 	}
 
 	// No `nadle.root` marker and no recognizable monorepo: fall back to the closest
@@ -109,6 +125,21 @@ async function createSinglePackageProject(projectDir: string): Promise<Project> 
 		currentWorkspaceId: rootWorkspace.id,
 		packageManager: await detectPackageManager(projectDir)
 	};
+}
+
+async function findWorkspacesFieldRoot(startDir: string): Promise<{ packages: Packages } | undefined> {
+	const rootDir = await findUp(async (directory) => ((await readWorkspacesField(directory)) === undefined ? undefined : directory), {
+		cwd: startDir,
+		type: "directory"
+	});
+
+	if (rootDir === undefined) {
+		return undefined;
+	}
+
+	const packages = await readWorkspacesField(rootDir);
+
+	return packages === undefined ? undefined : { packages };
 }
 
 async function findMonorepo(startDir: string): Promise<{ detector: Tool; rootDir: string } | undefined> {

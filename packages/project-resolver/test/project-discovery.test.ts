@@ -78,6 +78,25 @@ describe("discoverProject", () => {
 			expect(project.rootWorkspace.absolutePath).toBe(realDir);
 		}));
 
+	it("reads the workspaces field without a lockfile, from the root and from a workspace", async () =>
+		withIsolatedDir(async (dir) => {
+			const realDir = await Fs.realpath(dir);
+			await Fs.writeFile(Path.join(realDir, "package.json"), JSON.stringify({ name: "root", workspaces: ["packages/*"] }));
+
+			for (const name of ["app", "lib"]) {
+				await Fs.mkdir(Path.join(realDir, "packages", name), { recursive: true });
+				await Fs.writeFile(Path.join(realDir, "packages", name, "package.json"), JSON.stringify({ name, version: "1.0.0" }));
+			}
+
+			for (const start of [realDir, Path.join(realDir, "packages", "app")]) {
+				const project = await discoverProject(start);
+
+				expect(project.rootWorkspace.absolutePath).toBe(realDir);
+				expect(project.workspaces.map(({ id }) => id)).toEqual(["packages:app", "packages:lib"]);
+				expect(project.packageManager).toBe("npm");
+			}
+		}));
+
 	it("throws when no package.json exists in any ancestor directory", async () =>
 		withIsolatedDir(async (dir) => {
 			const realDir = await Fs.realpath(dir);

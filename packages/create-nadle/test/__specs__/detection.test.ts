@@ -30,6 +30,24 @@ describe("project detection with --yes", () => {
 		});
 	});
 
+	it("detects bun from its lockfile", async () => {
+		await withFixture({
+			fixtureDir: "detection",
+			files: {
+				"bun.lock": "{}",
+				[PACKAGE_JSON]: createPackageJson("bun-project", {
+					devDependencies: { nadle: "*" }
+				})
+			},
+			testFn: async ({ cwd }) => {
+				const { stdout } = await execa("node", [cliPath, "--yes"], { cwd });
+
+				expect(stdout).toContain("Detected package manager: bun");
+				expect(stdout).toContain("bunx nadle build");
+			}
+		});
+	});
+
 	it("generates config with configure() for pnpm monorepo", async () => {
 		await withFixture({
 			fixtureDir: "detection",

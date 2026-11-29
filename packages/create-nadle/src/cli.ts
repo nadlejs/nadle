@@ -40,6 +40,10 @@ function isInteractive(): boolean {
 
 function getStartCommand(pm: PackageManager): string {
 	// A local install does not put nadle on PATH, so each manager needs its own runner.
+	if (pm === "bun") {
+		return "bunx nadle build";
+	}
+
 	return pm === "npm" ? "npx nadle build" : `${pm} nadle build`;
 }
 
@@ -54,6 +58,10 @@ function getInstallArgs(pm: PackageManager): string[] {
 
 	if (pm === "yarn") {
 		return ["add", "nadle", "-D", "-W"];
+	}
+
+	if (pm === "bun") {
+		return ["add", "-d", "nadle"];
 	}
 
 	return ["install", "nadle", "--save-dev"];

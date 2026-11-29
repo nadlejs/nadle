@@ -7,12 +7,28 @@ export function resolveWorkspaceDependencies(project: Project): Project {
 	switch (project.packageManager) {
 		case "npm":
 			return resolveNpmDependencies(project);
+		case "bun":
+			return resolveBunDependencies(project);
 		case "pnpm":
 		case "yarn":
 			return resolvePnpmYarnDependencies(project);
 		default:
 			throw new Error(`Unsupported package manager: ${project.packageManager}`);
 	}
+}
+
+// Bun links a dependency by the `workspace:` protocol as pnpm does and by a matching version as npm does.
+function resolveBunDependencies(project: Project): Project {
+	const byVersion = resolveNpmDependencies(project);
+	const byProtocol = resolvePnpmYarnDependencies(project);
+
+	return {
+		...project,
+		workspaces: byVersion.workspaces.map((workspace, index) => ({
+			...workspace,
+			dependencies: uniqueStrings([...workspace.dependencies, ...byProtocol.workspaces[index]!.dependencies])
+		}))
+	};
 }
 
 function resolveNpmDependencies(project: Project): Project {

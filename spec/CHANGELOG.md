@@ -8,6 +8,23 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.8.0 — 2026-11-29
+
+### Added
+
+- 04-execution: New "Local Executables" section. The built-in tasks that start a process put the
+  local executable directories of the working directory and of its ancestors on the search path,
+  so a locally installed tool is found however the run was started.
+- 06-project-discovery: The workspace list declared in the root manifest is read when no lock file
+  exists yet. One more package manager is detected by its lock files.
+- 09-cli: The doctor report warns when the declared and the resolved workspace counts differ.
+
+### Changed
+
+- 08-configuration-loading: States that a configuration file must use module syntax.
+- 12-error-handling: A failure raised before options are resolved prints its message instead of
+  ending the run silently.
+
 ## 4.7.0 — 2026-11-29
 
 ### Added

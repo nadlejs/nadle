@@ -167,6 +167,9 @@ export class Nadle implements ExecutionContext {
 			// surface their message here; task-execution failures are reported by the reporter.
 			if (error instanceof NadleError && !(error instanceof TaskExecutionError)) {
 				this.logger.error(error.message);
+			} else if (!(error instanceof NadleError) && this.#options === undefined) {
+				// Failed before options resolved, so no reporter will say why; never exit silently.
+				this.logger.error(this.describeUnreportedError(error));
 			}
 
 			if (this.isStructuredErrorMode()) {
@@ -177,6 +180,14 @@ export class Nadle implements ExecutionContext {
 
 			Process.exit(error instanceof NadleError ? error.errorCode : 1);
 		}
+	}
+
+	private describeUnreportedError(error: unknown): string {
+		if (!(error instanceof Error)) {
+			return String(error);
+		}
+
+		return this.cliOptions.stacktrace ? (error.stack ?? error.message) : error.message;
 	}
 
 	/**

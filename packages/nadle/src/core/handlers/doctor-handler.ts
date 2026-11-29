@@ -2,7 +2,7 @@ import Path from "node:path";
 import Fs from "node:fs/promises";
 
 import c from "tinyrainbow";
-import { getWorkspaceById } from "@nadle/project-resolver";
+import { getWorkspaceById, countDeclaredWorkspaces } from "@nadle/project-resolver";
 
 import { BaseHandler } from "./base-handler.js";
 import { NadleError } from "../utilities/nadle-error.js";
@@ -28,6 +28,7 @@ export class DoctorHandler extends BaseHandler {
 	public async handle(): Promise<void> {
 		const findings: Finding[] = [
 			this.checkProject(),
+			...(await this.checkDeclaredWorkspaces()),
 			await this.checkCacheDir(),
 			...this.checkPartialCacheability(),
 			...(await this.checkStaleOutputs())
@@ -66,6 +67,22 @@ export class DoctorHandler extends BaseHandler {
 			status: "ok",
 			message: `Project resolved: ${project.packageManager} package manager, ${project.workspaces.length} workspace(s).`
 		};
+	}
+
+	private async checkDeclaredWorkspaces(): Promise<Finding[]> {
+		const { project } = this.context.options;
+		const declared = await countDeclaredWorkspaces(project.rootWorkspace.absolutePath);
+
+		if (declared === undefined || declared === project.workspaces.length) {
+			return [];
+		}
+
+		return [
+			{
+				status: "warning",
+				message: `package.json declares ${declared} workspace(s) but ${project.workspaces.length} were resolved; tasks of the missing workspaces do not exist. Check the workspace configuration of the ${project.packageManager} package manager.`
+			}
+		];
 	}
 
 	private async checkCacheDir(): Promise<Finding> {
