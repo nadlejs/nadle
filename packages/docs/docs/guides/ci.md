@@ -61,6 +61,38 @@ Cache this directory between runs, as in the workflow above. Pass `--cache-dir <
 On a restored cache a task whose inputs did not change is reported as `UP-TO-DATE` and skipped. Use
 `--no-cache` for a run that must execute every task and store nothing.
 
+## Remote cache
+
+Nadle has no remote cache: nothing uploads task results to a shared server. A CI run reuses
+results only through the cache directory, restored as in the workflow above.
+
+A restored cache hits only when the checkout path is the same as in the run that saved it. The
+cache key includes the absolute path of every input file, so a job that checks out to a different
+directory reports a miss with every file listed as added and removed. Keep the workspace path
+fixed across jobs.
+
+## Affected-only runs
+
+`--since <ref>` is the counterpart of `turbo run --affected` and `nx affected`. It keeps the tasks
+you name whose workspace directory contains a file changed since the ref (`git diff --name-only <ref>`,
+so uncommitted changes count) and the dependencies those tasks need. A dependent workspace is not
+added because its dependency changed, so name every task you want considered.
+
+The ref must exist in the checkout. A missing ref exits `2` with the `git diff` error, and a
+directory that is not a git repository exits `2` as well. On a pull request, fetch history and
+compare against the merge base, so commits that landed on the base branch later do not count:
+
+```yaml
+- uses: actions/checkout@v7
+  with:
+    fetch-depth: 0
+
+- run: npx nadle build test --since "$(git merge-base origin/${{ github.base_ref }} HEAD)"
+```
+
+A change outside every workspace directory, such as a root lockfile, selects no workspace task.
+Run the full set when those files change. See [`--since`](../config-reference.md#--since).
+
 ## Flags for CI
 
 | Flag                | What it does in CI                                                                                                                                |

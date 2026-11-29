@@ -173,6 +173,29 @@ the family without editing a list. Quote the pattern so the shell does not expan
 Nothing resolves the colon form (`nadle lint:format` reads `lint` as a workspace), so update
 CI configs and docs that use the old names.
 
+## Commands run without a shell
+
+`ExecTask` starts the program directly, so a glob in `args` is not expanded. This task prints the
+literal text, not a file list:
+
+```ts
+tasks.register("show", { run: ExecTask, options: { command: "echo", args: ["*.json"] } });
+// prints: *.json
+```
+
+Two ways to get the expansion back:
+
+- Give the pattern to a tool that expands it itself. `node --test "*.test.js"` works as
+  `{ command: "node", args: ["--test", "*.test.js"] }`.
+- Wrap the package script with `NpmTask`, which runs it through the shell. With
+  `"globs": "echo *.json"` in `package.json`, `{ run: NpmTask, options: { args: ["run", "globs"] } }` prints
+  the expanded file names.
+
+Inline variables (`NODE_ENV=production tsc`) are shell syntax as well. Use the task's
+[`env`](../configuring-task.md#env) field. Tasks named on one command line run in order unless you add
+[`--parallel`](../executing-task.md#running-multiple-tasks), and the cache key sees only `env`, not the
+ambient environment (see the [cache key](../configuring-task.md#cache-key)).
+
 ## Filtering workspaces
 
 `pnpm -F` selects workspaces by package name or path. Nadle takes the same selectors in the
