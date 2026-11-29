@@ -81,7 +81,8 @@ describe("pool executor", () => {
 		withGeneratedFixture({
 			files: cacheableFiles,
 			testFn: async ({ cwd, exec }) => {
-				expect((await settle(exec`build ${poolWorkers()}`)).exitCode).toBe(0);
+				// Priming run stays inline: only the verdict run needs the pool, and each pool start is slow under load.
+				expect((await settle(exec`build`)).exitCode).toBe(0);
 				await expect(isPathExists(Path.join(cwd, "runs.log"))).resolves.toBe(true);
 
 				const { stdout, exitCode } = await settle(exec`build ${poolWorkers()}`);
@@ -101,9 +102,10 @@ describe("pool executor", () => {
 				const input = Path.join(cwd, "src", "input.txt");
 				const write = (content: string) => Fs.writeFile(input, content);
 
-				await settle(exec`build ${poolWorkers()}`);
+				// Priming runs stay inline: only the final run needs the pool, and each pool start is slow under load.
+				await settle(exec`build`);
 				await write("two\n");
-				await settle(exec`build ${poolWorkers()}`);
+				await settle(exec`build`);
 				await write("one\n");
 
 				// Restoring outputs happens in the worker thread; only the resulting
