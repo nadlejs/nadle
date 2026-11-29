@@ -8,6 +8,16 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.9.0 — 2026-11-29
+
+### Added
+
+- 05-caching: An input or output declaration accepts a leading `!` pattern as an exclusion. It
+  applies to the other patterns of the same declaration, for files and directories. Excluded
+  files are not part of the fingerprint and never appear in a cache-miss explanation.
+- 05-caching: New "Hashing Concurrency" section. Fingerprint hashing reads a bounded number of
+  files at a time, so a very large declaration cannot exhaust file descriptors.
+
 ## 4.8.1 — 2026-11-29
 
 ### Changed

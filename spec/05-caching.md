@@ -98,6 +98,19 @@ This ensures cache invalidation when configuration changes.
 File declarations are resolved via glob against the working directory. Directory
 declarations are expanded to include all nested files recursively.
 
+A pattern with a leading `!` is an exclusion: it removes the paths it matches from the
+result of every other pattern in the same declaration, including the nested files of a
+directory declaration. A declaration made only of exclusions matches nothing. Exclusions
+apply identically to input and output declarations, so excluded files appear in no
+fingerprint and never appear in a cache miss explanation. Nothing is excluded by default;
+in particular a directory declaration includes any `node_modules` below it unless a
+pattern excludes it.
+
+### Hashing Concurrency
+
+Files are hashed with a bounded number of concurrent reads, so fingerprinting a very large
+set of files never exhausts the operating system's open-file limit.
+
 ## Cache Key Computation
 
 The cache key is computed by hashing an object containing:

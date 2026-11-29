@@ -171,6 +171,14 @@ tasks.register("compile", {
 - `Outputs.files(...patterns)` — declare file output patterns
 - `Outputs.dirs(...patterns)` — declare directory output patterns
 
+A pattern starting with `!` excludes matching paths from the other patterns of the same
+declaration. Nothing is excluded by default, so a directory input also hashes any
+`node_modules` below it; exclude it explicitly:
+
+```typescript
+inputs: [Inputs.dirs("packages", "!packages/*/node_modules/**")];
+```
+
 ## Environment Variables
 
 Tasks can set environment variables via the `env` config field:
