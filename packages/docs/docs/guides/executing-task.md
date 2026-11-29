@@ -158,6 +158,16 @@ tasks.register("greet", ({ context }) => {
 Passthrough arguments are part of the cache key: a run with arguments is never served from a
 cache entry produced without them (dependencies stay cached as usual).
 
+## Locally Installed Tools
+
+Exec-based built-in tasks put the `node_modules/.bin` of the task's working directory and of every
+parent directory (the workspace and the project root) in front of `PATH`. A task such as
+`{ run: ExecTask, options: { command: "tsc" } }` therefore finds the locally installed `tsc` however
+Nadle was started: by a package manager, as `./node_modules/.bin/nadle`, or from another tool or CI step.
+
+Use `ExecTask` for a locally installed tool. Use `PnpxTask` or `NpxTask` only for a package that is not
+installed in the project, because they start an extra package manager process for every run.
+
 ## Task and Workspace Name Autocorrect
 
 Nadle automatically suggests and corrects task and workspace names if you mistype or use a partial name.

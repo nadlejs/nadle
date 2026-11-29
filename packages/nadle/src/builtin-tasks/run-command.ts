@@ -58,7 +58,7 @@ function createLineBuffer(log: (line: string) => void) {
 /**
  * Shared runner for exec-based builtin tasks: appends passthrough args, spawns the
  * command in the task's working directory (forcing color unless FORCE_COLOR or NO_COLOR is
- * set), streams combined output to the task logger line by line, and wraps failures in a
+ * set), puts the `node_modules/.bin` of the working directory and each ancestor on PATH, streams combined output to the task logger line by line, and wraps failures in a
  * TaskExecutionError.
  */
 export async function runCommand(context: RunnerContext, { args, command, doneMessage, startMessage }: RunCommandParams): Promise<void> {
@@ -66,7 +66,13 @@ export async function runCommand(context: RunnerContext, { args, command, doneMe
 
 	context.logger.info(startMessage(finalArgs));
 
-	const subprocess = execa(command, finalArgs, { all: true, env: colorEnv(), cwd: context.workingDir });
+	const subprocess = execa(command, finalArgs, {
+		all: true,
+		env: colorEnv(),
+		// Same lookup a package manager does, so tasks behave the same however nadle was started.
+		preferLocal: true,
+		cwd: context.workingDir
+	});
 	const output = createLineBuffer((text) => context.logger.log(text));
 
 	subprocess.all?.on("data", (chunk) => {

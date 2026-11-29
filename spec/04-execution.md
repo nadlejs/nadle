@@ -99,6 +99,15 @@ Before executing the task function:
 
 Non-string env values are converted to strings before application.
 
+## Local Executables
+
+Builtin tasks that start an external process put the `node_modules/.bin` directory of the
+task's working directory, and of each of its ancestor directories, in front of the process's
+`PATH`. This covers the workspace and the project root. A locally installed tool therefore
+resolves the same way whether Nadle was started by a package manager, by its own executable
+or by another tool. On platforms where the variable name is case-insensitive, the existing
+spelling of the variable is reused.
+
 ## Cancellation
 
 If a task fails while other tasks are still running, those tasks are **not** interrupted.
