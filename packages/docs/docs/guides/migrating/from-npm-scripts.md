@@ -21,6 +21,8 @@ hand to a coding agent to do the conversion for you.
 | `npm run a & npm run b` (parallel)         | two independent tasks, run with `nadle a b --parallel`                        |
 | workspace scripts (`npm run build -w pkg`) | a per-[workspace](../../concepts/workspace.md) task, run as `nadle pkg:build` |
 
+To migrate gradually instead, see [Move one script at a time](#move-one-script-at-a-time).
+
 The big shift: chains and `pre`/`post` hooks become **declared dependencies** instead of
 shell `&&`. Nadle then schedules them, runs each at most once, and caches results.
 
@@ -69,6 +71,64 @@ Scripts that just call the package manager (`npm install`, `npm publish`) can us
 [`NpmTask`](../../api/index/variables/NpmTask.md) helper instead of `ExecTask` —
 `{ run: NpmTask, options: { args: ["publish"] } }`.
 :::
+
+## Move one script at a time
+
+You do not have to convert every script at once. A task can run an existing package script
+through the package manager, so you can wrap scripts first and replace their bodies later.
+
+`package.json` stays as it is:
+
+```json
+{
+	"scripts": {
+		"lint": "eslint . && prettier --check .",
+		"build": "tsc"
+	}
+}
+```
+
+`nadle.config.ts` wraps `lint` and converts `build`:
+
+```ts
+import { tasks, NpmTask, ExecTask } from "nadle";
+
+// Runs `npm run lint`, shell operators and all, and prints its output.
+tasks.register("lint", { run: NpmTask, options: { args: ["run", "lint"] } });
+
+tasks.register("build", { run: ExecTask, options: { command: "tsc" }, dependsOn: ["lint"] });
+```
+
+Use `PnpmTask` with `pnpm`, or `ExecTask` with `command: "yarn"` and `args: ["run", "lint"]` for yarn.
+A wrapped task takes part in the graph like any other: it can be a `dependsOn` target, and other
+tasks can depend on it. When you are ready, replace its `run` and `options` with a native task
+and leave the name alone, so `dependsOn` entries and CI commands keep working.
+
+`ExecTask` does not use a shell. `&&`, `||`, `;`, pipes, redirects, quotes and globs written in
+`args` reach the program as plain text and do not behave as they did in the script. Keep such
+scripts wrapped, or split them into tasks joined by `dependsOn`.
+
+### What `npm create nadle` does
+
+The scaffolder applies the same rules and prints one line per script with its fate:
+
+| Script shape                                     | Result                                                    |
+| ------------------------------------------------ | --------------------------------------------------------- |
+| a single plain command (`tsc`, `vitest run`)     | a native task (`ExecTask`, `NodeTask`, `DeleteTask`, ...) |
+| `npm run a && npm run b`                         | a task with `dependsOn: ["a", "b"]`                       |
+| `npm run a && node b.js`                         | a task that depends on `a` and runs `b.js`                |
+| `pre<name>` that is convertible                  | a task, added to the `dependsOn` of `<name>`              |
+| shell syntax, several commands, inline env vars  | a wrapper that runs `<pm> run <script>`                   |
+| lifecycle, long-running and `post<name>` scripts | skipped and listed, left in `package.json`                |
+
+Task names cannot contain a colon, because it separates workspaces, so `build:docs` becomes
+`build-docs`. Every rename is listed, and the original script keeps its name in `package.json`.
+A wrapped script whose `pre`/`post` hooks the package manager runs is not linked to them,
+so they are not run twice.
+
+The scaffolder never edits `package.json`. To point a script at nadle later, change it by hand,
+for example `"build": "nadle build"`, once the task no longer wraps that same script (a wrapper
+that calls `npm run build` would call itself).
 
 ## Flags typed after `pnpm <script>`
 
