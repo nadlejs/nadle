@@ -33,7 +33,8 @@ asked for:
 
 - A requested task name that exists in no searched workspace lists the closest registered
   names. When the exact name is registered in other workspaces, those fully qualified tasks
-  are suggested instead of fuzzy matches among unrelated names.
+  are suggested instead of fuzzy matches among unrelated names. A request from the root
+  workspace is the exception: it runs those tasks (see [07-workspace.md](07-workspace.md)).
 - A dependency declaration that names an unregistered task states which task declared it,
   the dependency, the workspace searched (never blank), and the closest registered name.
 - Each error is printed once: the resolution step raises it and the top-level handler

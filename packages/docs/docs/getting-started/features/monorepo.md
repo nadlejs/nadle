@@ -29,6 +29,7 @@ Nadle provides flexible ways to run and resolve tasks:
 - Reference tasks by workspace [ID](../../concepts/workspace.md#identifier), relative path, or [alias](../../concepts/workspace.md#labels-and-aliases).
 - Use the format `<workspace>:<task>` to run a task in a specific workspace (see [Task Identifier](../../concepts/task.md#identifier)).
 - If a task is not found in the current workspace, Nadle falls back to the root workspace (see [Task Resolution](../../concepts/task.md#rules)).
+- Running a task at the root that only sub-workspaces register (for example `nadle test`) runs it in each of them (see [Root Workspace](../../concepts/workspace.md#root-workspace)).
 
 See [Executing Task](../../guides/executing-task.md) for CLI usage and orchestration details.
 
@@ -39,7 +40,7 @@ Define aliases in your Nadle config to simplify workspace references. See [Label
 ## Example Usage
 
 ```sh
-# Run a task in all workspaces (the root nadle.config.ts must register `build` too)
+# Run a task in all workspaces (the root nadle.config.ts may register `build` too, to add a task that runs last)
 nadle build
 
 # Run a task in a specific workspace

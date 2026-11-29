@@ -37,6 +37,12 @@ export class TaskInputResolver {
 				return this.resolveGlob({ project, taskInput, taskNameInput, targetWorkspaceId, fallbackWorkspaceId });
 			}
 
+			const fanOut = this.fanOutFromRoot(taskNameInput, workspaceInput, project);
+
+			if (fanOut.length > 0) {
+				return fanOut;
+			}
+
 			let resolvedTask: string;
 
 			if (workspaceInput !== undefined) {
@@ -65,6 +71,22 @@ export class TaskInputResolver {
 
 			return [{ corrected, rawInput: taskInput, taskId: resolvedTask }];
 		});
+	}
+
+	/**
+	 * A root run of a name only workspaces register runs it in each of them, like a recursive
+	 * package-manager run. An exact name only: a typo still reaches the suggestion path.
+	 */
+	private fanOutFromRoot(taskNameInput: string, workspaceInput: string | undefined, project: Project): ResolvedTask[] {
+		const rootId = project.rootWorkspace.id;
+
+		if (workspaceInput !== undefined || project.currentWorkspaceId !== rootId || this.taskNamesGetter(rootId).includes(taskNameInput)) {
+			return [];
+		}
+
+		return getAllWorkspaces(project)
+			.filter(({ id }) => id !== rootId && this.taskNamesGetter(id).includes(taskNameInput))
+			.map(({ id }) => ({ corrected: false, rawInput: taskNameInput, taskId: TaskIdentifier.create(id, taskNameInput) }));
 	}
 
 	private resolveGlob(options: {

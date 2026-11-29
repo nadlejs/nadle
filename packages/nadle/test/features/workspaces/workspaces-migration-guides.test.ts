@@ -1,5 +1,5 @@
 import { it, expect, describe } from "vite-plus/test";
-import { getStdout, getStderr, withFixture, workspaceFixture } from "setup";
+import { getStdout, withFixture, workspaceFixture } from "setup";
 
 const pkg = { dependencies: { lib: "workspace:*" } };
 
@@ -33,12 +33,15 @@ describe("workspaces > migration guides", () => {
 			}
 		}));
 
-	it("fails with not found when the root does not register the task", () =>
+	it("fans out to every workspace when the root does not register the task", () =>
 		withFixture({
 			fixtureDir: "monorepo",
 			files: guideFixture([{ name: "lint" }]),
 			testFn: async ({ exec }) => {
-				await expect(getStderr(exec`build`)).resolves.toContain("Task build not found in root workspace");
+				const stdout = await getStdout(exec`build`);
+
+				expect(stdout).toRunInOrder("packages:lib:build", "packages:app:build");
+				expect(stdout).not.toMatch(/Task build (STARTED|DONE)/);
 			}
 		}));
 

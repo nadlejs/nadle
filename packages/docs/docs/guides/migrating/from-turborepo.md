@@ -19,7 +19,7 @@ and each package's scripts.
 | `"dependsOn": ["build"]` (same package)       | `dependsOn: ["build"]` on the task                                                                  |
 | `"outputs": ["dist/**"]`                      | [`outputs`](../configuring-task.md) on the task                                                     |
 | `"inputs": ["src/**"]`                        | [`inputs`](../configuring-task.md) on the task                                                      |
-| `turbo run build`                             | `nadle build`, with a [root placeholder task](#run-a-task-across-all-workspaces)                    |
+| `turbo run build`                             | `nadle build`, see [Run a task across all workspaces](#run-a-task-across-all-workspaces)            |
 | per-package `scripts`                         | per-[workspace](../../concepts/workspace.md) `tasks.register`                                       |
 | remote cache                                  | none: the cache is local only, in `--cache-dir` (see the [caching concept](../../concepts/task.md)) |
 
@@ -64,28 +64,33 @@ tasks.register("lint", { run: ExecTask, options: { command: "eslint", args: ["."
 ```
 
 Declared `inputs`/`outputs` make the result cacheable. To run `build` across the monorepo the way
-`turbo run build` did, add the root placeholder described next. See
+`turbo run build` did, see the next section. See
 [Monorepo](../../getting-started/features/monorepo.md) for workspace setup.
 
 ## Run a task across all workspaces
 
-`turbo run build` runs a target in every project. In Nadle, `nadle build` at the repository root does the same only
-when the **root** `nadle.config.ts` registers a task with that name. An empty registration is enough; it
-makes the root task a placeholder that fans out to every workspace task with the same name:
+`turbo run build` runs a target in every project. In Nadle, `nadle build` at the repository root does the same: it runs `build` in every workspace that registers it, in workspace dependency order. The root
+`nadle.config.ts` does not need to register the task:
+
+```sh
+nadle build
+```
+
+Register an empty task of the same name in the root config only when you want something more: an aggregate that runs
+**after** all workspace tasks, or a shared `dependsOn` for the whole run.
 
 ```ts
-// nadle.config.ts at the repository root
+// nadle.config.ts at the repository root (optional)
 import { tasks } from "nadle";
 
 tasks.register("build");
 tasks.register("test");
 ```
 
-Without it, a root run fails with exit code `3` (`Task build not found in root workspace.`). The root
-`nadle.config.ts` itself must exist, otherwise Nadle exits with code `2`.
+The root `nadle.config.ts` file itself must exist, otherwise Nadle exits with code `2`.
 
 In a two-package workspace (`packages/app` depends on `packages/lib` through `"lib": "workspace:*"`),
-`nadle build --dry-run` prints the plan:
+`nadle build --dry-run` prints the plan below (with the optional root `build` registered):
 
 ```text
 Execution plan:
@@ -110,7 +115,7 @@ The upstream order comes from the workspace dependency, not from any `dependsOn`
 Two behaviours differ from what the table suggests:
 
 - `--exclude` removes tasks you name on the command line. When `nadle build` fans out from the root,
-  the workspace tasks are dependencies of the root task and still run, so list the workspace tasks
+  a registered root task makes the workspace tasks its dependencies, and they still run, so list the workspace tasks
   explicitly when you need to leave one out.
 - `--since <ref>` filters the tasks you request; a dependent workspace is not added because its
   dependency changed. Request every task you want considered, as above.
@@ -131,8 +136,9 @@ For each entry in turbo.json's `tasks` (or `pipeline`):
   dependencies in package.json automatically (e.g. "lib": "workspace:*" under pnpm). Check that
   each package lists its workspace dependencies there, and tell me if one is missing.
 - Put each package's tasks in that package's nadle.config.ts.
-- Add a root nadle.config.ts that registers an empty placeholder per task name
-  (tasks.register("build")) so "nadle build" at the root runs the task in every workspace.
+- A root nadle.config.ts is required, but it need not register the tasks: "nadle build" at the root runs the
+  task in every workspace that registers it. Register an empty root task (tasks.register("build")) only if I want an
+  aggregate that runs last or a shared dependsOn.
 - Map --filter to a workspace-qualified task (packages:app:build), --filter=!x to --exclude,
   --affected to --since <ref>, and --dry to --dry-run.
 
