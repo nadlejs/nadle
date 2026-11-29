@@ -166,13 +166,21 @@ Once installed, pressing TAB completes:
 
 - **task names** — the labels of all tasks registered by the live configuration
   (discovered by loading the config, exactly as `--list` does), and
-- **option flags** — the known CLI flags.
+- **option flags** — the known CLI flags, offered when the word being completed starts with
+  `-` (hidden flags excluded), and
+- **option values** — the allowed values of an enumerated flag, offered when the word follows
+  that flag; task names are not offered there. A flag whose value is optional (a bare
+  `--graph`) offers both its values and task names.
 
 When the active shell can render a description alongside each candidate (such shells
 accept a `value:description` pairing), task completions carry the task's description so
 the menu shows the same context as `--list`. Tasks without a description, and shells
 that cannot display descriptions, complete to the bare task name. The description is the
-only annotation; no other metadata is attached.
+only annotation; no other metadata is attached. For a shell that uses the pairing, every
+candidate has the pairing separator escaped inside its name, whether or not it carries a
+description (task labels of workspace tasks contain it).
+
+`nadle completion --help` prints usage for the completion command, not the script.
 
 Completion discovers task names dynamically from the current project, so it always
 reflects the tasks actually defined. The completion command and the completion
