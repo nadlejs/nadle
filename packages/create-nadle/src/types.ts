@@ -1,6 +1,6 @@
 export type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
 
-export type ScriptCategory = "task" | "long-running" | "lifecycle" | "pre-post";
+export type ScriptCategory = "task" | "long-running" | "release" | "lifecycle" | "pre-post";
 
 export type NadleTaskType =
 	| "ExecTask"
@@ -38,6 +38,7 @@ export interface ScriptFate {
 export interface ProjectContext {
 	rootDir: string;
 	hasNadle: boolean;
+	hasTurbo: boolean;
 	hasConfig: boolean;
 	isMonorepo: boolean;
 	hasTypeScript: boolean;

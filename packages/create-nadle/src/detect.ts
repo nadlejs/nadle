@@ -93,11 +93,12 @@ export async function detectProject(cwd: string): Promise<ProjectContext> {
 
 	const hasNadle = detectExistingNadle(packageJson);
 
-	const [packageManager, hasTypeScript, isMonorepo, hasConfig] = await Promise.all([
+	const [packageManager, hasTypeScript, isMonorepo, hasConfig, hasTurbo] = await Promise.all([
 		detectPackageManager(rootDir),
 		detectTypeScript(rootDir),
 		detectMonorepo(rootDir),
-		detectExistingConfig(rootDir)
+		detectExistingConfig(rootDir),
+		fileExists(Path.join(rootDir, "turbo.json"))
 	]);
 
 	const rawScripts = (packageJson["scripts"] ?? {}) as Record<string, string>;
@@ -107,6 +108,7 @@ export async function detectProject(cwd: string): Promise<ProjectContext> {
 		rootDir,
 		scripts,
 		hasNadle,
+		hasTurbo,
 		hasConfig,
 		isMonorepo,
 		packageJson,

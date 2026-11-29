@@ -117,11 +117,16 @@ The scaffolder applies the same rules and prints one line per script with its fa
 | Script shape                                     | Result                                                    |
 | ------------------------------------------------ | --------------------------------------------------------- |
 | a single plain command (`tsc`, `vitest run`)     | a native task (`ExecTask`, `NodeTask`, `DeleteTask`, ...) |
-| `npm run a && npm run b`                         | a task with `dependsOn: ["a", "b"]`                       |
+| `a && b`, `run-s a b`, `run-p a b`               | a task with `dependsOn: ["a", "b"]`                       |
 | `npm run a && node b.js`                         | a task that depends on `a` and runs `b.js`                |
 | `pre<name>` that is convertible                  | a task, added to the `dependsOn` of `<name>`              |
 | shell syntax, several commands, inline env vars  | a wrapper that runs `<pm> run <script>`                   |
-| lifecycle, long-running and `post<name>` scripts | skipped and listed, left in `package.json`                |
+| lifecycle, watcher, release, `post<name>` script | skipped and listed, left in `package.json`                |
+
+Watchers (`dev`, `vitest`, `tsc -w`, `--watch`) and publish, release or deploy scripts are never
+converted. Converted tasks have no `inputs` or `outputs`, so nothing is cached yet, and a
+`turbo.json` is not read. The last lines the scaffolder prints, under "Still needs hand work",
+list the tasks to cache, the wrapped scripts and the scripts left in `package.json`.
 
 Task names cannot contain a colon, because it separates workspaces, so `build:docs` becomes
 `build-docs`. Every rename is listed, and the original script keeps its name in `package.json`.

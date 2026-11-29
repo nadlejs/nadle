@@ -13,7 +13,7 @@ describe("script migration", () => {
 				"package-lock.json": "{}",
 				[PACKAGE_JSON]: createPackageJson("simple", {
 					devDependencies: { nadle: "*" },
-					scripts: { build: "tsc", test: "vitest" }
+					scripts: { build: "tsc", test: "vitest run" }
 				})
 			},
 			testFn: async ({ cwd }) => {
@@ -142,7 +142,10 @@ describe("script migration", () => {
 				fixtureDir: "migration",
 				files: {
 					"package-lock.json": "{}",
-					[PACKAGE_JSON]: createPackageJson(name, { scripts, devDependencies: { nadle: "*" } })
+					[PACKAGE_JSON]: createPackageJson(name, {
+						scripts,
+						devDependencies: { nadle: "*" }
+					})
 				},
 				testFn: async ({ cwd }) => {
 					const { stdout } = await execa("node", [cliPath, "--yes"], { cwd });
@@ -158,7 +161,7 @@ describe("script migration", () => {
 		it("turns a chain of package scripts into dependsOn", async () => {
 			const { config } = await run("chain", {
 				build: "tsc",
-				test: "vitest",
+				test: "vitest run",
 				check: "npm run build && npm run test"
 			});
 
@@ -169,7 +172,7 @@ describe("script migration", () => {
 		it("keeps a trailing command as the task body after its script dependencies", async () => {
 			const { config } = await run("tail", {
 				build: "tsc",
-				release: "npm run build && node release.js"
+				bundle: "npm run build && node release.js"
 			});
 
 			expect(config).toContain('{ script: "release.js" }');
@@ -244,7 +247,11 @@ describe("script migration", () => {
 				"package-lock.json": "{}",
 				[PACKAGE_JSON]: createPackageJson("pre-run", {
 					devDependencies: { nadle: "*" },
-					scripts: { build: "tsc", clean: "rimraf dist", prebuild: "npm run clean" }
+					scripts: {
+						build: "tsc",
+						clean: "rimraf dist",
+						prebuild: "npm run clean"
+					}
 				})
 			},
 			testFn: async ({ cwd }) => {
