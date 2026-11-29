@@ -131,6 +131,46 @@ The scaffolder never edits `package.json`. To point a script at nadle later, cha
 for example `"build": "nadle build"`, once the task no longer wraps that same script (a wrapper
 that calls `npm run build` would call itself).
 
+## Scripts with colons
+
+Script families such as `lint:format`, `lint:types` and `test:unit` are common, and a
+regular-expression script (`pnpm "/lint:/"`) runs a whole family. A nadle task name cannot
+contain a colon, because the colon separates the workspace from the task name
+(`packages:app:build`). Register each member with a dash instead of the colon:
+`lint:format` becomes `lint-format`. Registering the colon form fails and the error suggests
+the dash form.
+
+`package.json`:
+
+```json
+{
+	"scripts": {
+		"lint": "pnpm \"/lint:/\"",
+		"lint:format": "prettier --check .",
+		"lint:types": "tsc --noEmit"
+	}
+}
+```
+
+`nadle.config.ts`, with the family as one aggregate task:
+
+```ts
+import { tasks, ExecTask } from "nadle";
+
+tasks.register("lint-format", { run: ExecTask, options: { command: "prettier", args: ["--check", "."] } });
+tasks.register("lint-types", { run: ExecTask, options: { command: "tsc", args: ["--noEmit"] } });
+
+tasks.register("lint", { dependsOn: ["lint-format", "lint-types"] }); // was `pnpm "/lint:/"`
+```
+
+`nadle lint` runs both members, then the aggregate.
+To run the family without an aggregate task, use a [glob](../executing-task.md) on the task
+name: `nadle "lint-*"` runs every task whose name starts with `lint-`, so a new member joins
+the family without editing a list. Quote the pattern so the shell does not expand it.
+
+Nothing resolves the colon form (`nadle lint:format` reads `lint` as a workspace), so update
+CI configs and docs that use the old names.
+
 ## Flags typed after `pnpm <script>`
 
 Once a script is a nadle invocation, anything you type after the script name is appended to
