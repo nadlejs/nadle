@@ -91,6 +91,14 @@ export const CLIOptions = {
 			description: "Run only the requested tasks affected by changes since the given git ref"
 		}
 	},
+	sinceDependents: {
+		key: "since-dependents",
+		options: {
+			default: false,
+			type: "boolean",
+			description: "With --since, also run the workspaces that depend on a changed workspace"
+		}
+	},
 	strictNames: {
 		key: "strict-names",
 		options: {

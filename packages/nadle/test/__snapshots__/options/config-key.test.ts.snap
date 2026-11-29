@@ -22,6 +22,7 @@ Command: /ROOT/lib/cli.js --max-workers 1 --no-footer --show-config --config-key
   "maxCacheEntries": 5,
   "capabilities": false,
   "reporter": "default",
+  "sinceDependents": false,
   "implicitDependencies": true,
   "excludedTasks": [],
   "passthroughArgs": [],

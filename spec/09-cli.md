@@ -84,26 +84,27 @@ Rules:
 
 ### Execution Options
 
-| Flag                | Alias | Type     | Default | Description                                                           |
-| ------------------- | ----- | -------- | ------- | --------------------------------------------------------------------- |
-| `--parallel`        |       | boolean  | `false` | Run all specified tasks in parallel while respecting dependencies.    |
-| `--exclude`         | `-x`  | string[] |         | Tasks to exclude from execution. Supports comma-separated values.     |
-| `--continue`        |       | boolean  | `false` | Keep running tasks whose dependencies succeeded after a failure.      |
-| `--no-cache`        |       | boolean  | `false` | Disable task caching. All tasks execute and results are not stored.   |
-| `--clean-cache`     |       | boolean  | `false` | Delete all files in the cache directory.                              |
-| `--list`            | `-l`  | boolean  | `false` | List all available tasks.                                             |
-| `--list-workspaces` |       | boolean  | `false` | List all available workspaces.                                        |
-| `--dry-run`         | `-m`  | boolean  | `false` | Show execution plan without running tasks.                            |
-| `--watch`           | `-w`  | boolean  | `false` | Re-run the requested tasks when their declared inputs change.         |
-| `--graph`           |       | string   | `tree`  | Print the dependency graph instead of executing. `tree`/`mermaid`.    |
-| `--explain`         |       | string   |         | Explain a single task (why it runs, dependents, inputs); no run.      |
-| `--since`           |       | string   |         | Run only the requested tasks affected by changes since a git ref.     |
-| `--show-config`     |       | boolean  | `false` | Print the resolved configuration.                                     |
-| `--config-key`      |       | string   |         | Path to a specific config value (dot/bracket notation).               |
-| `--json`            |       | boolean  | `false` | Emit machine-readable JSON from read commands and run results.        |
-| `--doctor`          |       | boolean  | `false` | Diagnose project, config, and cache health; no execution.             |
-| `--capabilities`    |       | boolean  | `false` | Emit a machine-readable JSON description of flags, tasks, and config. |
-| `--stacktrace`      |       | boolean  | `false` | Print full stacktrace on error.                                       |
+| Flag                 | Alias | Type     | Default | Description                                                           |
+| -------------------- | ----- | -------- | ------- | --------------------------------------------------------------------- |
+| `--parallel`         |       | boolean  | `false` | Run all specified tasks in parallel while respecting dependencies.    |
+| `--exclude`          | `-x`  | string[] |         | Tasks to exclude from execution. Supports comma-separated values.     |
+| `--continue`         |       | boolean  | `false` | Keep running tasks whose dependencies succeeded after a failure.      |
+| `--no-cache`         |       | boolean  | `false` | Disable task caching. All tasks execute and results are not stored.   |
+| `--clean-cache`      |       | boolean  | `false` | Delete all files in the cache directory.                              |
+| `--list`             | `-l`  | boolean  | `false` | List all available tasks.                                             |
+| `--list-workspaces`  |       | boolean  | `false` | List all available workspaces.                                        |
+| `--dry-run`          | `-m`  | boolean  | `false` | Show execution plan without running tasks.                            |
+| `--watch`            | `-w`  | boolean  | `false` | Re-run the requested tasks when their declared inputs change.         |
+| `--graph`            |       | string   | `tree`  | Print the dependency graph instead of executing. `tree`/`mermaid`.    |
+| `--explain`          |       | string   |         | Explain a single task (why it runs, dependents, inputs); no run.      |
+| `--since`            |       | string   |         | Run only the requested tasks affected by changes since a git ref.     |
+| `--since-dependents` |       | boolean  | `false` | With `--since`, also run workspaces that depend on a changed one.     |
+| `--show-config`      |       | boolean  | `false` | Print the resolved configuration.                                     |
+| `--config-key`       |       | string   |         | Path to a specific config value (dot/bracket notation).               |
+| `--json`             |       | boolean  | `false` | Emit machine-readable JSON from read commands and run results.        |
+| `--doctor`           |       | boolean  | `false` | Diagnose project, config, and cache health; no execution.             |
+| `--capabilities`     |       | boolean  | `false` | Emit a machine-readable JSON description of flags, tasks, and config. |
+| `--stacktrace`       |       | boolean  | `false` | Print full stacktrace on error.                                       |
 
 `--continue` changes only which tasks are admitted after a failure: a task whose
 dependencies all succeeded still runs, a task blocked by a failed dependency still does
@@ -212,13 +213,13 @@ codes are unchanged.
 on the error stream naming the commands that support it (standard output, the output of the
 ignoring command and its exit code are unchanged):
 
-| Command             | JSON document                                                                                                                                                                                                           |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--list`            | An array of task objects, each with `name`, `label`, `group`, `description`, `dependsOn`, `inputs`, `outputs`, and `workspace`.                                                                                         |
-| `--list-workspaces` | An array of workspace objects, each with `id`, `label`, and `parent` (the id of the nearest enclosing workspace, or null for the root).                                                                                 |
-| `--dry-run`         | An object with the ordered execution `plan`; each entry has the task `id`, `label`, its implicit-dependency ids, and the passthrough arguments it would receive.                                                        |
-| `--graph`           | An object describing the dependency graph: the requested `roots` and a `nodes` array, each node with `id`, `label`, explicit `dependencies`, and `implicitDependencies`. The `tree`/`mermaid` format choice is ignored. |
-| `--explain`         | An object describing one task: its `label`, whether it was `requestedDirectly`, the `pullPaths` that transitively request it, its `dependents`, declared `inputs`, and whether caching is enabled.                      |
+| Command             | JSON document                                                                                                                                                                                                               |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--list`            | An array of task objects, each with `name`, `label`, `group`, `description`, `dependsOn`, `inputs`, `outputs`, and `workspace`.                                                                                             |
+| `--list-workspaces` | An array of workspace objects, each with `id`, `label`, and `parent` (the id of the nearest enclosing workspace, or null for the root).                                                                                     |
+| `--dry-run`         | An object with the ordered execution `plan`; each entry has the task `id`, `label`, its implicit-dependency ids, and the passthrough arguments it would receive. With `--since`, also a `since` object (see Handler Chain). |
+| `--graph`           | An object describing the dependency graph: the requested `roots` and a `nodes` array, each node with `id`, `label`, explicit `dependencies`, and `implicitDependencies`. The `tree`/`mermaid` format choice is ignored.     |
+| `--explain`         | An object describing one task: its `label`, whether it was `requestedDirectly`, the `pullPaths` that transitively request it, its `dependents`, declared `inputs`, and whether caching is enabled.                          |
 
 `--show-config` and `--config-key` already emit JSON and are unaffected by `--json`.
 
@@ -252,10 +253,23 @@ before planning, each filters the requested (expanded) task set to those affecte
 files changed since the git ref, so a dry run and a graph show exactly the tasks a real
 run would execute. A task is affected when a changed file lies within its workspace
 directory; the dependencies of an affected task are included so its inputs are produced.
+With `--since-dependents`, the workspaces that depend (directly or transitively, through
+the workspace dependency graph) on a workspace with changed files are affected as well;
+without it they are not. The flag has no effect without `--since`.
+Files at the project root belong to the root workspace: a root change affects the root
+workspace's tasks, and a root task fans out to the same-named task of every workspace
+(see [03-scheduling.md](03-scheduling.md)), so it plans all of them by design. A root task
+that is requested but whose workspace is unchanged does not widen the selection: only the
+changed workspaces' tasks, and the dependencies they need, are planned.
+When `--since` is given, **DryRun** states the base ref and, for each workspace in the
+plan, why it is there: its count of changed files (a root change is labelled as such),
+`dependent of` the changed workspaces it depends on, or a dependency of a selected task.
+In machine-readable output this is a `since` object with the `ref`, `includeDependents`,
+and a `workspaces` array (`workspace`, `reason` of `changed`, `root-change`, `dependent` or
+`dependency`, plus `changedFiles` or `dependentOf` where they apply).
 If no task is affected, the handler reports it and plans or runs nothing (in
 machine-readable output the plan or graph is empty and no message is printed).
 **Explain** does not apply `--since`: it describes relations in the full task graph.
-Cross-workspace dependent propagation is out of scope for this version.
 
 ### Doctor
 

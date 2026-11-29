@@ -140,7 +140,8 @@ const parser = yargs(hideBin(Process.argv))
 		[CLIOptions.stacktrace.key]: CLIOptions.stacktrace.options,
 		[CLIOptions.strictNames.key]: CLIOptions.strictNames.options,
 		[CLIOptions.capabilities.key]: CLIOptions.capabilities.options,
-		[CLIOptions.listWorkspaces.key]: CLIOptions.listWorkspaces.options
+		[CLIOptions.listWorkspaces.key]: CLIOptions.listWorkspaces.options,
+		[CLIOptions.sinceDependents.key]: CLIOptions.sinceDependents.options
 	})
 	.version("version", "Show version number", Nadle.version)
 	.alias("v", "version")
@@ -160,6 +161,7 @@ const parser = yargs(hideBin(Process.argv))
 			CLIOptions.watch.key,
 			CLIOptions.explain.key,
 			CLIOptions.since.key,
+			CLIOptions.sinceDependents.key,
 			CLIOptions.showConfig.key,
 			CLIOptions.configKey.key,
 			CLIOptions.json.key,
