@@ -20,6 +20,8 @@ nadle [tasks...] [options]
 - `--` — Everything after a bare `--` is passed through verbatim to the underlying task
   (for example `nadle test -- --watch` forwards `--watch` to the test runner).
 
+For flags and exit codes in continuous integration, see [Using Nadle in CI](./guides/ci.md).
+
 ## Flags
 
 | Flag                | Type                                  | Default                                  | Description                                                                                                                    |

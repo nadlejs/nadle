@@ -98,6 +98,10 @@
 				"text": "ESLint Plugin"
 			},
 			{
+				"link": "/docs/guides/ci",
+				"text": "Using Nadle in CI"
+			},
+			{
 				"collapsed": true,
 				"text": "Migrating",
 				"items": [
