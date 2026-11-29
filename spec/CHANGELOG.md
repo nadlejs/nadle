@@ -8,6 +8,17 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.10.0 — 2026-11-29
+
+### Added
+
+- 07-workspace: New "Addressing a Workspace" section. The workspace part of a task reference also
+  resolves by package name and by a unique path suffix, after id and alias and before
+  autocorrection. An ambiguous suffix is an error that lists the candidates, with the not-found
+  exit code. A `*` in the workspace part selects the non-root workspaces that have the task.
+- 09-cli, 12-error-handling: Package-name and suffix lookups are exact, so they also apply under
+  strict names; the ambiguity error is listed.
+
 ## 4.9.0 — 2026-11-29
 
 ### Added
