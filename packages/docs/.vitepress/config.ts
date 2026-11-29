@@ -5,6 +5,7 @@ import Fs from "node:fs/promises";
 import { defineConfig, type DefaultTheme } from "vitepress";
 
 import sidebar from "./sidebar.json" with { type: "json" };
+import { emitMarkdownPages } from "../scripts/markdown-pages.js";
 
 /** Written by the prepareAPIMarkdown task; absent until the API pages have been generated. */
 async function readApiSidebar(): Promise<DefaultTheme.SidebarItem[]> {
@@ -79,6 +80,10 @@ export default defineConfig({
 			{ text: "Blog", link: "/blog/" },
 			{ text: "Spec", link: "/spec/", target: "_self" }
 		]
+	},
+	// Serves every page also as <page>.md, the compact form for agents and scripts.
+	async buildEnd({ srcDir, outDir, pages }) {
+		await emitMarkdownPages(srcDir, outDir, pages);
 	},
 	transformHead({ pageData }) {
 		const { frontmatter, relativePath } = pageData;

@@ -42,6 +42,14 @@ output, such as `build`. Tasks that do not, such as `test`, `lint` and `clean`, 
 [`implicitDependencies: false`](../../guides/configuring-task.md#implicitdependencies) so they run in parallel.
 The root task of the same name still runs last.
 
+## Outputs of Other Workspaces
+
+A workspace's build output is not an input of another workspace's task on its own. The cache key of
+`app:build` covers its own declared inputs and the declared outputs of the tasks it directly depends on,
+which includes the implicit `lib:build` edge above. Without that edge, or for files that no task declares
+as outputs, list them in `inputs` (see [`inputs`](../../guides/configuring-task.md#inputs)), and add a
+`dependsOn` so the producing task runs first.
+
 ## Aliasing Workspaces
 
 Define aliases in your Nadle config to simplify workspace references. See [Labels and Aliases](../../concepts/workspace.md#labels-and-aliases) for configuration examples and usage.
