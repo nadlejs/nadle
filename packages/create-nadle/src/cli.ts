@@ -36,6 +36,15 @@ function isInteractive(): boolean {
 	return !cli.flags.yes && Boolean(Process.stdin.isTTY);
 }
 
+function getStartCommand(pm: PackageManager): string {
+	// A local install does not put nadle on PATH, so each manager needs its own runner.
+	return pm === "npm" ? "npx nadle build" : `${pm} nadle build`;
+}
+
+function printReady(pm: PackageManager): void {
+	console.log(`\u2713 Project ready! Run \`${getStartCommand(pm)}\` to get started.`);
+}
+
 function getInstallArgs(pm: PackageManager): string[] {
 	if (pm === "pnpm") {
 		return ["install", "nadle", "-D"];
@@ -104,7 +113,7 @@ async function runNonInteractive(cwd: string): Promise<void> {
 	}
 
 	await writeConfig(context.rootDir, config);
-	console.log(`\u2713 Project ready! Run \`nadle build\` to get started.`);
+	printReady(context.packageManager);
 }
 
 async function runInteractive(cwd: string): Promise<void> {
@@ -123,7 +132,7 @@ async function runInteractive(cwd: string): Promise<void> {
 	}
 
 	await writeConfig(context.rootDir, config);
-	console.log(`\u2713 Project ready! Run \`nadle build\` to get started.`);
+	printReady(context.packageManager);
 }
 
 async function main(): Promise<void> {
