@@ -1,4 +1,4 @@
-import { VALID_TASK_NAME_PATTERN } from "@nadle/kernel";
+import { COLON, VALID_TASK_NAME_PATTERN } from "@nadle/kernel";
 
 import { Messages } from "../utilities/messages.js";
 import { suggest } from "../utilities/suggestion.js";
@@ -216,7 +216,9 @@ function computeTaskInfo(run: TaskFn | Task | undefined, options?: Resolver): Pi
 
 function validateTaskName(name: string): void {
 	if (!VALID_TASK_NAME_PATTERN.test(name)) {
-		throw new ConfigurationError(Messages.InvalidTaskName(`[${name}]`));
+		const dashForm = name.replaceAll(COLON, "-");
+
+		throw new ConfigurationError(Messages.InvalidTaskName(`[${name}]`, VALID_TASK_NAME_PATTERN.test(dashForm) ? dashForm : undefined));
 	}
 }
 

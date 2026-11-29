@@ -1,6 +1,17 @@
+import { COLON } from "@nadle/kernel";
 import { CONFIG_FILE_PATTERN } from "@nadle/project-resolver";
 
 import { highlight } from "./utils.js";
+
+function colonHint(taskName: string, dashForm: string | undefined): string {
+	if (!taskName.includes(COLON)) {
+		return "";
+	}
+
+	const tryDash = dashForm ? ` Try ${highlight(dashForm)}.` : "";
+
+	return ` A colon separates the workspace from the task name (workspace:task), so it cannot be part of a name.${tryDash}`;
+}
 
 export const Messages = {
 	InvalidConfigureUsage: () => `configure function can only be called from the root workspace.`,
@@ -19,8 +30,8 @@ export const Messages = {
 		`No tasks were specified. Please specify one or more tasks to execute, or use the ${highlight("--list")} option to view available tasks.`,
 	PassthroughArgsNotice: (args: string[], taskLabels: string[]) =>
 		`Passing extra arguments [${args.join(" ")}] to ${taskLabels.length} tasks: ${taskLabels.join(", ")}`,
-	InvalidTaskName: (taskName: string) =>
-		`Invalid task name: ${highlight(taskName)}. Task names must contain only letters, numbers, and dashes; start with a letter, and not end with a dash.`,
+	InvalidTaskName: (taskName: string, dashForm?: string) =>
+		`Invalid task name: ${highlight(taskName)}. Task names must contain only letters, numbers, and dashes; start with a letter, and not end with a dash.${colonHint(taskName, dashForm)}`,
 	UnknownTaskConfigKey: (taskName: string, key: string, suggestion: string | undefined) =>
 		`Task ${highlight(taskName)} has an unknown configuration key ${highlight(key)}, which is ignored.` +
 		`${suggestion ? ` Did you mean ${highlight(suggestion)}?` : ""}`,
