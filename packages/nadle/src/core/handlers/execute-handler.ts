@@ -1,11 +1,8 @@
-import { getAllWorkspaces } from "@nadle/project-resolver";
-
 import { BaseHandler } from "./base-handler.js";
 import { TaskPool } from "../engine/task-pool.js";
 import { Messages } from "../utilities/messages.js";
 import { ResolvedTask } from "../interfaces/resolved-task.js";
 import { renderTaskSelection } from "../views/tasks-selection.js";
-import { getChangedFiles, computeAffectedTasks } from "../engine/affected.js";
 
 export class ExecuteHandler extends BaseHandler {
 	public readonly name = "execute";
@@ -38,11 +35,11 @@ export class ExecuteHandler extends BaseHandler {
 			}
 		}
 
-		if (this.context.options.since !== undefined && this.context.options.since !== "") {
-			chosenTasks = await this.filterAffected(chosenTasks, this.context.options.since);
+		if (this.since !== undefined) {
+			chosenTasks = await this.filterAffected(chosenTasks, this.since);
 
 			if (chosenTasks.length === 0) {
-				this.context.logger.log(Messages.NoTasksAffected(this.context.options.since));
+				this.context.logger.log(Messages.NoTasksAffected(this.since));
 
 				return;
 			}
@@ -69,22 +66,5 @@ export class ExecuteHandler extends BaseHandler {
 
 		this.context.logger.log(excluded.length === 0 ? Messages.NoTasksFound() : Messages.NothingLeftAfterExclude(excluded));
 		this.context.updateState((state) => ({ ...state, nothingToRun: true }));
-	}
-
-	private async filterAffected(roots: string[], since: string): Promise<string[]> {
-		const { project } = this.context.options;
-		const scheduler = this.context.taskScheduler.init(roots);
-
-		const changedFiles = await getChangedFiles(since, project.rootWorkspace.absolutePath);
-
-		const workspaceDirs = new Map(getAllWorkspaces(project).map((workspace) => [workspace.id, workspace.absolutePath]));
-
-		return computeAffectedTasks({
-			changedFiles,
-			workspaceDirs,
-			scheduledTasks: scheduler.scheduledTask,
-			getTransitiveDependencies: (taskId) => scheduler.getTransitiveDependencies(taskId),
-			getWorkspaceId: (taskId) => this.context.taskRegistry.getTaskById(taskId).workspaceId
-		});
 	}
 }

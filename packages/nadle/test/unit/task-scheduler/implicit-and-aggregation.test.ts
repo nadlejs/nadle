@@ -87,7 +87,7 @@ describe.concurrent("TaskScheduler — root aggregation", () => {
 		expect(new Set(waves[0])).toEqual(new Set(["build", "packages:lib:build", "packages:app:build"]));
 	});
 
-	it("drops an excluded child from the root's aggregation deps", () => {
+	it("drops an excluded child from the root's aggregation deps and the run", () => {
 		const deps = createMockDeps([{ name: "build" }, { name: "build", workspaceId: "packages:lib" }, { name: "build", workspaceId: "packages:app" }], {
 			parallel: true,
 			mainTaskIds: ["build"],
@@ -99,7 +99,8 @@ describe.concurrent("TaskScheduler — root aggregation", () => {
 
 		// the non-excluded child still gates the root
 		expect(ranBefore(order, "packages:app:build", "build")).toBe(true);
-		// the excluded child no longer gates the root: it is runnable from the first wave
-		expect(waves[0]).toContain("packages:lib:build");
+		// the excluded child is not part of the run at all
+		expect(order).not.toContain("packages:lib:build");
+		expect(waves.flat()).not.toContain("packages:lib:build");
 	});
 });

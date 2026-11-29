@@ -38,8 +38,8 @@ export class TaskScheduler {
 
 	public init(taskIds: string[] = this.deps.options.tasks.map(({ taskId }) => taskId)): this {
 		this.reset();
-		this.taskIds = this.expandWorkspaceTasks(taskIds);
 		this.excludedTaskIds = new Set(this.deps.options.excludedTasks.map(ResolvedTask.getId));
+		this.taskIds = this.expandWorkspaceTasks(taskIds);
 		this.taskIds.forEach((taskId) => this.analyze(taskId));
 		this.taskIds.forEach((taskId) => this.detectCycle(taskId, [taskId]));
 		this.deps.logger.debug({ tag: "Scheduler" }, `transitiveDependencyGraph`, this.transitiveDependencyGraph);
@@ -82,7 +82,7 @@ export class TaskScheduler {
 			const childTaskIds = new Set<TaskIdentifier>();
 
 			for (const sameNameTask of this.deps.getTasksByName(name)) {
-				if (!taskIds.includes(sameNameTask.id)) {
+				if (!taskIds.includes(sameNameTask.id) && !this.excludedTaskIds.has(sameNameTask.id)) {
 					expandedTaskIds.push(sameNameTask.id);
 					childTaskIds.add(sameNameTask.id);
 				}

@@ -13,9 +13,9 @@ export class DryRunHandler extends BaseHandler {
 		return this.context.options.dryRun;
 	}
 
-	public handle() {
+	public async handle() {
 		if (this.context.options.json) {
-			this.context.logger.log(stringify(this.toJson()));
+			this.context.logger.log(stringify(await this.toJson()));
 
 			return;
 		}
@@ -26,7 +26,15 @@ export class DryRunHandler extends BaseHandler {
 			return;
 		}
 
-		const scheduler = this.context.taskScheduler.init();
+		const roots = await this.requestedRoots();
+
+		if (this.since !== undefined && roots.length === 0) {
+			this.context.logger.log(Messages.NoTasksAffected(this.since));
+
+			return;
+		}
+
+		const scheduler = this.context.taskScheduler.init(roots);
 		const taskIds = scheduler.getExecutionPlan();
 
 		this.context.logger.log(c.bold("Execution plan:"));
@@ -46,12 +54,14 @@ export class DryRunHandler extends BaseHandler {
 		}
 	}
 
-	private toJson() {
-		if (this.context.options.tasks.length === 0) {
+	private async toJson() {
+		const roots = this.context.options.tasks.length === 0 ? [] : await this.requestedRoots();
+
+		if (roots.length === 0) {
 			return { plan: [] };
 		}
 
-		const scheduler = this.context.taskScheduler.init();
+		const scheduler = this.context.taskScheduler.init(roots);
 		const { passthroughArgs } = this.context.options;
 		const requestedTaskIds = new Set(this.context.options.tasks.map(ResolvedTask.getId));
 

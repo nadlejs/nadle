@@ -1,7 +1,6 @@
 import { BaseHandler } from "./base-handler.js";
 import { Messages } from "../utilities/messages.js";
 import { stringify } from "../utilities/stringify.js";
-import { ResolvedTask } from "../interfaces/resolved-task.js";
 import { type TaskGraph, renderTaskGraph } from "../reporting/task-graph.js";
 
 export class GraphHandler extends BaseHandler {
@@ -12,7 +11,7 @@ export class GraphHandler extends BaseHandler {
 		return this.context.options.graph !== undefined;
 	}
 
-	public handle(): void {
+	public async handle(): Promise<void> {
 		if (this.context.options.tasks.length === 0) {
 			if (this.context.options.json) {
 				this.context.logger.log(stringify({ roots: [], nodes: [] }));
@@ -23,7 +22,15 @@ export class GraphHandler extends BaseHandler {
 			return;
 		}
 
-		const scheduler = this.context.taskScheduler.init();
+		const roots = await this.requestedRoots();
+
+		if (this.since !== undefined && roots.length === 0) {
+			this.context.logger.log(this.context.options.json ? stringify({ roots: [], nodes: [] }) : Messages.NoTasksAffected(this.since));
+
+			return;
+		}
+
+		const scheduler = this.context.taskScheduler.init(roots);
 
 		const nodes: TaskGraph.Node[] = scheduler.scheduledTask.map((taskId) => ({
 			id: taskId,
@@ -31,8 +38,6 @@ export class GraphHandler extends BaseHandler {
 			label: this.context.taskRegistry.getTaskById(taskId).label,
 			dependencies: [...scheduler.getDirectDependencies(taskId)]
 		}));
-
-		const roots = this.context.options.tasks.map(ResolvedTask.getId);
 
 		if (this.context.options.json) {
 			this.context.logger.log(stringify({ roots, nodes }));

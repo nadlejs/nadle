@@ -8,6 +8,16 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.11.0 — 2026-11-29
+
+### Changed
+
+- 03-scheduling: An excluded task is no longer added to the run when a root task expands to the
+  same-named tasks of the workspaces.
+- 09-cli: The dry run and the graph output apply the changed-since filter, so they show the task
+  set a real run would execute. The explanation output describes relations in the whole graph and
+  stays unfiltered.
+
 ## 4.10.0 — 2026-11-29
 
 ### Added
