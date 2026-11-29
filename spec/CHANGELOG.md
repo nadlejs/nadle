@@ -8,6 +8,22 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.13.0 — 2026-11-29
+
+### Added
+
+- 09-cli, 13-reporting: New output mode option with the values raw (default) and prefixed. With
+  prefixed, every line a task writes through its logger starts with the task label.
+- 09-cli: Completion is specified for flags, for the values of options with a fixed set, and for
+  the help of the completion command; every candidate for the shell that splits on colons has
+  its colons escaped.
+
+### Changed
+
+- 09-cli, 13-reporting: Inspection commands (list, graph, explain, dry run, doctor) print no run
+  summary. Asking for structured output on a command that does not support it prints a warning on
+  the error stream. Defaults that depend on the environment are described in words.
+
 ## 4.12.0 — 2026-11-29
 
 ### Added
