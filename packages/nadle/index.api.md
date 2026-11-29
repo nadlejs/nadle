@@ -134,7 +134,7 @@ export interface Listener {
     readonly onExecutionStart?: () => Awaitable<void>;
     readonly onInitialize?: () => Awaitable<this>;
     readonly onTaskCanceled?: (task: RegisteredTask) => Awaitable<void>;
-    readonly onTaskFailed?: (task: RegisteredTask) => Awaitable<void>;
+    readonly onTaskFailed?: (task: RegisteredTask, error: Error) => Awaitable<void>;
     readonly onTaskFinish?: (task: RegisteredTask) => Awaitable<void>;
     readonly onTaskRestoreFromCache?: (task: RegisteredTask) => Awaitable<void>;
     readonly onTaskSkipped?: (task: RegisteredTask) => Awaitable<void>;

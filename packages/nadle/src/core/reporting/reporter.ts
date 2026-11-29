@@ -109,10 +109,11 @@ export class DefaultReporter implements Listener {
 		this.renderer.schedule();
 	}
 
-	public async onTaskFailed(task: RegisteredTask) {
+	public async onTaskFailed(task: RegisteredTask, error: Error) {
 		this.context.logger.log(
 			`\n${c.red(CROSS)} Task ${c.bold(task.label)} ${c.red("FAILED")} ${formatTime(this.tracker.getTaskState(task.id).duration ?? 0)}`
 		);
+		this.context.logger.log(`  ${error.message.split("\n")[0]}`);
 		this.context.logger.log(c.dim(`  ${CURVE_ARROW} to re-run just this task: ${this.reproCommand(task)}`));
 		this.renderer.schedule();
 	}

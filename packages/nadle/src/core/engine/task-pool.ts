@@ -128,9 +128,9 @@ export class TaskPool {
 			return false;
 		}
 
-		await this.context.eventEmitter.onTaskFailed(task);
-
 		const failure = toTaskExecutionError(error, task.label);
+
+		await this.context.eventEmitter.onTaskFailed(task, failure);
 		this.failures.push(failure);
 		this.outcomes.markFailed(taskId);
 

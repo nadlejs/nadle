@@ -116,6 +116,11 @@ During execution, each task event produces a status message:
 | Task failed     | `✗ Task {label} FAILED {duration}` |
 | Task canceled   | `✗ Task {label} CANCELED`          |
 
+A failed task's status line is followed by the first line of its failure message,
+whether or not `--stacktrace` is set. The stack and the rest of the message stay behind
+`--stacktrace`. The message is the one the run's error carries, so a plain error thrown by a
+task reads `Task {label} failed: {message}`.
+
 ### Empty (Lifecycle-Only) Tasks
 
 Tasks registered with no function body (lifecycle-only tasks) only produce the DONE

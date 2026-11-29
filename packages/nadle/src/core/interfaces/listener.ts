@@ -30,8 +30,9 @@ export interface Listener {
 	/**
 	 * Called when a task fails.
 	 * @param task The failed task.
+	 * @param error The error the task failed with.
 	 */
-	readonly onTaskFailed?: (task: RegisteredTask) => Awaitable<void>;
+	readonly onTaskFailed?: (task: RegisteredTask, error: Error) => Awaitable<void>;
 
 	/**
 	 * Called when a task is canceled.

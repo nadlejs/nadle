@@ -37,8 +37,8 @@ export class EventEmitter implements Required<Listener> {
 		await this.emit("onTaskCanceled", task);
 	}
 
-	public async onTaskFailed(task: RegisteredTask): Promise<void> {
-		await this.emit("onTaskFailed", task);
+	public async onTaskFailed(task: RegisteredTask, error: Error): Promise<void> {
+		await this.emit("onTaskFailed", task, error);
 	}
 
 	public async onTaskFinish(task: RegisteredTask): Promise<void> {
