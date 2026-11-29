@@ -152,6 +152,29 @@ tasks.register("build", {
 });
 ```
 
+## implicitDependencies
+
+- **Type:** `boolean` (default `true`)
+
+In a monorepo, a task waits for the same-named task of every workspace it depends on. That is
+right for `build`, where an app needs its library built first, and wrong for `test`, `lint` and
+`clean`, which do not need the other workspace's result. Set `implicitDependencies: false` on such
+a task to drop those edges, so the tasks run side by side under `--parallel`.
+
+```ts
+tasks.register("test", {
+	implicitDependencies: false,
+	run: () => {
+		/* … */
+	}
+});
+```
+
+Only the edges into this task are removed. Other tasks of the workspace keep theirs, an explicit
+`dependsOn` still applies, and a root task of the same name still runs after this one. The
+project-wide switch is the [`implicitDependencies`](../config-reference.md#implicitdependencies)
+option.
+
 ## cacheVerdict
 
 - **Type:** `boolean` (default `false`)

@@ -61,6 +61,11 @@ edge is added so the upstream task runs first.
 - Implicit dependencies are only resolved for tasks within child workspaces. Root workspace
   tasks are not subject to implicit dependency resolution (they have no upstream workspaces).
 - If the upstream workspace has no task with the matching name, the edge is silently skipped.
+- Edges are per task name: the edge into `app:test` exists because `lib` also has `test`, and is
+  independent of the edges for any other task name.
+- A task may set its `implicitDependencies` configuration field to `false` to receive no
+  workspace-derived edges (see [Opt-Out](#opt-out)). Tasks that do not depend on the upstream
+  workspace's same-name task (tests, linters, cleaners) use it to run concurrently.
 
 ### Root Task Aggregation
 
@@ -76,8 +81,14 @@ workspace instances of the same task have completed.
 
 ### Opt-Out
 
-Set `implicitDependencies: false` via `configure()` or CLI flag to disable all implicit
-dependency behavior, including both workspace dependency edges and root task aggregation.
+- **Global**: set `implicitDependencies: false` via `configure()` to disable all implicit
+  dependency behavior, including both workspace dependency edges and root task aggregation.
+  There is no command-line form.
+- **Per task**: set the task's `implicitDependencies` field to `false` to remove only the
+  workspace-derived edges into that task. Other tasks of the same workspace are unaffected, and
+  root task aggregation is kept: a root task of the same name still runs after the opted-out
+  child. Explicit `dependsOn` entries are never affected. A skipped edge is not shown as an
+  implicit dependency in the dry-run or graph output.
 
 ## Execution Modes
 

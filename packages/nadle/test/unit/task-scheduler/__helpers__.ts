@@ -7,6 +7,7 @@ export type TaskDef = {
 	name: string;
 	workspaceId?: string;
 	dependsOn?: string | string[];
+	implicitDependencies?: boolean;
 };
 
 export function toTaskId(name: string, workspaceId = "root") {
@@ -38,7 +39,7 @@ export function createMockDeps(tasks: TaskDef[], options?: MockOptions): Schedul
 			label: id,
 			workspaceId,
 			name: task.name,
-			configResolver: () => ({ dependsOn: task.dependsOn })
+			configResolver: () => ({ dependsOn: task.dependsOn, implicitDependencies: task.implicitDependencies })
 		});
 	}
 

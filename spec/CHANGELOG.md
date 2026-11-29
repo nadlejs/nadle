@@ -8,6 +8,20 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.7.0 — 2026-11-29
+
+### Added
+
+- 02-task-configuration, 03-scheduling, 07-workspace: A task can set `implicitDependencies: false`
+  to drop the workspace-derived edges into it, so independent same-named tasks such as tests or
+  linters no longer wait for the same task in the workspaces they depend on. The root-aggregation
+  edge and explicit dependencies are unaffected.
+
+### Changed
+
+- 09-cli: Removed the mention of a command-line flag for implicit dependencies; the option was
+  never accepted on the command line and is set in configuration only.
+
 ## 4.6.0 — 2026-11-29
 
 ### Added

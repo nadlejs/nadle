@@ -30,6 +30,13 @@ export interface TaskConfiguration<Options = unknown> {
 	dependsOn?: MaybeArray<string>;
 
 	/**
+	 * Set to `false` to drop the edges derived from workspace dependencies into this task, so it
+	 * does not wait for the same-named task of the workspaces it depends on. The root task of the
+	 * same name still runs after it. Default `true`.
+	 */
+	implicitDependencies?: boolean;
+
+	/**
 	 * Environment variables to set when running the task.
 	 */
 	env?: TaskEnv;
