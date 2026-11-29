@@ -42,13 +42,13 @@ nadle --doctor                 # check project, config and cache health
 
 ## Exit codes
 
-| Code | Meaning                                                |
-| ---- | ------------------------------------------------------ |
-| 0    | Success                                                |
-| 1    | A task failed, or an unknown CLI option                |
-| 2    | Configuration error (config missing or invalid)        |
-| 3    | A requested task or workspace was not found            |
-| 4    | The task graph has a cycle                             |
+| Code | Meaning                                         |
+| ---- | ----------------------------------------------- |
+| 0    | Success                                         |
+| 1    | A task failed, or an unknown CLI option         |
+| 2    | Configuration error (config missing or invalid) |
+| 3    | A requested task or workspace was not found     |
+| 4    | The task graph has a cycle                      |
 
 ## More
 

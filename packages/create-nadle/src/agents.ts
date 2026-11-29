@@ -1,8 +1,8 @@
 import Path from "node:path";
 import Fs from "node:fs/promises";
 
-export const BEGIN_MARKER = "<!-- nadle:begin -->";
-export const END_MARKER = "<!-- nadle:end -->";
+const BEGIN_MARKER = "<!-- nadle:begin -->";
+const END_MARKER = "<!-- nadle:end -->";
 
 export type AgentsOutcome = "created" | "updated" | "unchanged" | "skipped";
 
@@ -23,7 +23,7 @@ function renderSection(runner: string): string {
 }
 
 /** Replace the marked section in place, or append one. Null when the markers are unbalanced. */
-export function upsertSection(existing: string, runner: string): string | null {
+function upsertSection(existing: string, runner: string): string | null {
 	const eol = existing.includes("\r\n") ? "\r\n" : "\n";
 	const section = renderSection(runner).replaceAll("\n", eol);
 	const begin = existing.indexOf(BEGIN_MARKER);

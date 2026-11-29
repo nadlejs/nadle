@@ -7,11 +7,11 @@ import Process from "node:process";
 import meow from "meow";
 import { execa } from "execa";
 
-import { writeAgentsSection } from "./agents.js";
 import { formatReport } from "./report.js";
 import { detectProject } from "./detect.js";
 import { generateConfig } from "./generate.js";
 import type { MigrationPlan } from "./plan.js";
+import { writeAgentsSection } from "./agents.js";
 import { planScripts, planWrapAll } from "./plan.js";
 import { runWizard, confirmRewrite } from "./wizard.js";
 import { planRewrites, applyRewrites, formatRewriteDiff } from "./rewrite.js";
