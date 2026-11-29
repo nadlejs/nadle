@@ -39,11 +39,11 @@ You can then register this task in your config:
 
 ```ts
 import { tasks } from "nadle";
-import { MyTask } from "./tasks/my-task.js";
+import { GreetingTask } from "./tasks/greeting-task.js";
 
 tasks.register("printMessage", {
-	run: PnpmTask,
-	options: { args: ["--filter", "nadle", "build"] }
+	run: GreetingTask,
+	options: { name: "World" }
 });
 ```
 
