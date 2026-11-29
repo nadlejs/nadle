@@ -215,9 +215,8 @@ async function dispatchByValidationResult({ ctx, nadle, cacheValidator, validati
 		}
 
 		await executeTask(ctx);
-		const fp = await cacheValidator.update(validationResult);
 
-		return fp;
+		return cacheValidator.update(validationResult);
 	}
 
 	throw new Error(`Unexpected cache validation result: ${validationResult}`);
