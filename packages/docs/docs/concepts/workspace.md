@@ -62,7 +62,7 @@ The root workspace always exists in a Nadle project. Its ID is `root` by default
 
 When you run a task at the root level (e.g., `nadle build`), Nadle will:
 
-- Expand the task to include all sub-workspace tasks with the same name.
+- Expand the task to include all sub-workspace tasks with the same name. The root workspace must register the task itself, even as an empty placeholder (`tasks.register("build")`); otherwise the run fails with `Task build not found in root workspace`.
 - When `implicitDependencies` is enabled (the default), the root task automatically depends
   on all expanded child workspace tasks, so the root task runs **last** — after all child
   workspace instances complete.

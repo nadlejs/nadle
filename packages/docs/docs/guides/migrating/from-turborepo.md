@@ -12,21 +12,21 @@ and each package's scripts.
 
 ## How concepts map
 
-| Turborepo                                     | Nadle                                                                    |
-| --------------------------------------------- | ------------------------------------------------------------------------ |
-| `turbo.json` `tasks` (formerly `pipeline`)    | task definitions in `nadle.config.ts`                                    |
-| `"dependsOn": ["^build"]` (upstream packages) | [workspace dependencies](../../concepts/workspace.md) + task `dependsOn` |
-| `"dependsOn": ["build"]` (same package)       | `dependsOn: ["build"]` on the task                                       |
-| `"outputs": ["dist/**"]`                      | [`outputs`](../configuring-task.md) on the task                          |
-| `"inputs": ["src/**"]`                        | [`inputs`](../configuring-task.md) on the task                           |
-| `turbo run build`                             | `nadle build`                                                            |
-| per-package `scripts`                         | per-[workspace](../../concepts/workspace.md) `tasks.register`            |
-| remote cache                                  | local cache (see the [caching concept](../../concepts/task.md))          |
+| Turborepo                                     | Nadle                                                                                               |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `turbo.json` `tasks` (formerly `pipeline`)    | task definitions in `nadle.config.ts`                                                               |
+| `"dependsOn": ["^build"]` (upstream packages) | implicit: upstream [workspace](../../concepts/workspace.md) tasks of the same name run first        |
+| `"dependsOn": ["build"]` (same package)       | `dependsOn: ["build"]` on the task                                                                  |
+| `"outputs": ["dist/**"]`                      | [`outputs`](../configuring-task.md) on the task                                                     |
+| `"inputs": ["src/**"]`                        | [`inputs`](../configuring-task.md) on the task                                                      |
+| `turbo run build`                             | `nadle build`, with a [root placeholder task](#run-a-task-across-all-workspaces)                    |
+| per-package `scripts`                         | per-[workspace](../../concepts/workspace.md) `tasks.register`                                       |
+| remote cache                                  | none: the cache is local only, in `--cache-dir` (see the [caching concept](../../concepts/task.md)) |
 
-The `^` upstream-dependency operator has no single keyword in Nadle: a task depending on its
-workspace dependencies' `build` is expressed by declaring those workspace deps and depending
-on their tasks explicitly. Most pipelines only need same-package `dependsOn`, which is a
-direct rename.
+The `^` upstream-dependency operator needs no keyword: `implicitDependencies` is on by default, so a
+workspace task runs after the same-named tasks of the workspaces it depends on. The dependency must be
+visible in `package.json`: it was verified with pnpm's `"lib": "workspace:*"`. Only same-package
+`dependsOn` needs to be written out, and that is a direct rename.
 
 ## Before / after
 
@@ -63,9 +63,57 @@ tasks.register("test", {
 tasks.register("lint", { run: ExecTask, options: { command: "eslint", args: ["."] } });
 ```
 
-Run `nadle build` across the monorepo the same way `turbo run build` did; declared
-`inputs`/`outputs` make the result cacheable. See
+Declared `inputs`/`outputs` make the result cacheable. To run `build` across the monorepo the way
+`turbo run build` did, add the root placeholder described next. See
 [Monorepo](../../getting-started/features/monorepo.md) for workspace setup.
+
+## Run a task across all workspaces
+
+`turbo run build` runs a target in every project. In Nadle, `nadle build` at the repository root does the same only
+when the **root** `nadle.config.ts` registers a task with that name. An empty registration is enough; it
+makes the root task a placeholder that fans out to every workspace task with the same name:
+
+```ts
+// nadle.config.ts at the repository root
+import { tasks } from "nadle";
+
+tasks.register("build");
+tasks.register("test");
+```
+
+Without it, a root run fails with exit code `3` (`Task build not found in root workspace.`). The root
+`nadle.config.ts` itself must exist, otherwise Nadle exits with code `2`.
+
+In a two-package workspace (`packages/app` depends on `packages/lib` through `"lib": "workspace:*"`),
+`nadle build --dry-run` prints the plan:
+
+```text
+Execution plan:
+> Task packages:lib:build
+> Task packages:app:build (after packages:lib:build — implicit)
+> Task build (after packages:app:build, packages:lib:build — implicit)
+```
+
+The upstream order comes from the workspace dependency, not from any `dependsOn`. See
+[Root workspace](../../concepts/workspace.md#root-workspace).
+
+## Commands you will miss
+
+| Turborepo                       | Nadle                                                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `turbo run build --filter=app`  | `nadle packages:app:build`: a workspace ID plus the task name, here `packages/app`                                                    |
+| `turbo run build --filter=!lib` | `nadle packages:app:build packages:lib:build --exclude packages:lib:build`                                                            |
+| `turbo run build --affected`    | `nadle packages:app:build packages:lib:build --since main`: only tasks whose workspace changed since the ref, plus their dependencies |
+| `turbo run build --dry`         | `nadle build --dry-run`                                                                                                               |
+| `turbo run build --graph`       | `nadle build --graph`                                                                                                                 |
+
+Two behaviours differ from what the table suggests:
+
+- `--exclude` removes tasks you name on the command line. When `nadle build` fans out from the root,
+  the workspace tasks are dependencies of the root task and still run, so list the workspace tasks
+  explicitly when you need to leave one out.
+- `--since <ref>` filters the tasks you request; a dependent workspace is not added because its
+  dependency changed. Request every task you want considered, as above.
 
 ## Migrate with an agent
 
@@ -79,9 +127,14 @@ For each entry in turbo.json's `tasks` (or `pipeline`):
   command/args come from that package's matching package.json script.
 - Map "dependsOn": ["x"] (same-package) to dependsOn: ["x"].
 - Map "outputs" to outputs: [Outputs.dirs(...)] / Outputs.files(...) and "inputs" to inputs: [Inputs.dirs(...)].
-- For "^build" (upstream) deps, leave a TODO comment noting it must be wired via workspace
-  dependencies, and ask me which workspaces the package depends on.
+- Do not translate "^build" (upstream) deps: Nadle orders workspace tasks by the workspace
+  dependencies in package.json automatically (e.g. "lib": "workspace:*" under pnpm). Check that
+  each package lists its workspace dependencies there, and tell me if one is missing.
 - Put each package's tasks in that package's nadle.config.ts.
+- Add a root nadle.config.ts that registers an empty placeholder per task name
+  (tasks.register("build")) so "nadle build" at the root runs the task in every workspace.
+- Map --filter to a workspace-qualified task (packages:app:build), --filter=!x to --exclude,
+  --affected to --since <ref>, and --dry to --dry-run.
 
 Import only the tasks/helpers you use from "nadle". Show me the files you produced.
 ```
