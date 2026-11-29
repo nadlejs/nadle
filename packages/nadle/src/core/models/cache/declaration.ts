@@ -43,18 +43,15 @@ export namespace Declaration {
 	 * @internal
 	 */
 	export async function resolve(declaration: Declaration, workingDir: string): Promise<string[]> {
+		if (declaration.type !== "file" && declaration.type !== "dir") {
+			throw new Error(`Unknown input declaration: ${stringify(declaration)}`);
+		}
+
 		const excludes = declaration.patterns.filter(isNegated).map((pattern) => pattern.slice(1));
 		const includes = declaration.patterns.filter((pattern) => !isNegated(pattern));
+		const resolvePattern = declaration.type === "file" ? resolveFilePattern : resolveDirPattern;
 
-		if (declaration.type === "file") {
-			return (await Promise.all(includes.map((pattern) => resolveFilePattern(pattern, workingDir, excludes)))).flat();
-		}
-
-		if (declaration.type === "dir") {
-			return (await Promise.all(includes.map((pattern) => resolveDirPattern(pattern, workingDir, excludes)))).flat();
-		}
-
-		throw new Error(`Unknown input declaration: ${stringify(declaration)}`);
+		return (await Promise.all(includes.map((pattern) => resolvePattern(pattern, workingDir, excludes)))).flat();
 	}
 
 	function isNegated(pattern: string): boolean {

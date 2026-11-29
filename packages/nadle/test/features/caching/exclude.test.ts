@@ -4,7 +4,7 @@ import Fs from "node:fs/promises";
 import { execa } from "execa";
 import { isWindows } from "std-env";
 import { it, expect, describe } from "vite-plus/test";
-import { cliPath, getStdout, withFixture } from "setup";
+import { settle, cliPath, getStdout, withFixture } from "setup";
 
 async function write(cwd: string, path: string, content: string) {
 	await Fs.mkdir(Path.dirname(Path.join(cwd, path)), { recursive: true });
@@ -52,6 +52,18 @@ describe.skipIf(isWindows).concurrent("input exclusion", () => {
 				await write(cwd, "src/node_modules/pkg/c.txt", "added");
 
 				await expect(getStdout(exec`dirs`)).resolves.toSettle("dirs", "up-to-date");
+			}
+		}));
+
+	it("still rejects an entry that is neither a file nor a dir declaration", () =>
+		withFixture({
+			copyAll: true,
+			fixtureDir: "caching-exclude",
+			testFn: async ({ exec }) => {
+				const result = await settle(exec`invalid`);
+
+				expect(result.exitCode).toBe(1);
+				expect(result.stdout).toContain("Unknown input declaration");
 			}
 		}));
 
