@@ -221,6 +221,8 @@ behavior, a failure in main task 1 ends the run and main task 2 is reported as n
 
 Tasks specified via `--exclude` are removed from consideration during analysis. They are
 filtered out of dependency sets, so they and their exclusive subtrees are not scheduled.
+An excluded task is also not added when a root-workspace task fans out to the same-named
+tasks of other workspaces: it never enters the run, in the plan, the graph or execution.
 
 ## Execution Plan
 
