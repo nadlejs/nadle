@@ -8,6 +8,12 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.16.1 — 2026-11-29
+
+- 05-caching: After restore-from-cache a task contributes the fingerprint of the restored entry to
+  dependents. Documented that only direct, output-declaring tasks joined by an edge contribute to
+  dependency fingerprints. `--why` explanations name the contributing dependencies.
+
 ## 4.16.0 — 2026-11-29
 
 - 05-caching: a declared input file that does not exist is tolerated and fingerprinted as absent,
