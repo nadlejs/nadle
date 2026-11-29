@@ -11,6 +11,12 @@ import { CapabilitiesHandler } from "./capabilities-handler.js";
 import { type HandlerConstructor } from "../interfaces/handler.js";
 import { ListWorkspacesHandler } from "./list-workspace-handler.js";
 
+/** Handlers that only inspect the project; their run prints no success summary. */
+export const READ_ONLY_HANDLERS: ReadonlySet<string> = new Set(["list", "listWorkspaces", "graph", "explain", "dry-run", "doctor"]);
+
+/** Handlers that honor or already emit JSON; `--json` is ignored by every other one. */
+export const JSON_HANDLERS: ReadonlySet<string> = new Set([...READ_ONLY_HANDLERS, "show-config", "capabilities"]);
+
 export const Handlers: HandlerConstructor[] = [
 	ListHandler,
 	ListWorkspacesHandler,

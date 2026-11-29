@@ -16,9 +16,6 @@ Command: /ROOT/lib/cli.js --max-workers 1 --no-footer --list
 [log] <Green>packages:one:build</Green>
 [log] <Green>packages:three:build</Green>
 [log] <Green>packages:two:build</Green>
-[log]
-<Bold><Green>RUN SUCCESSFUL</Green></BoldDim> in <Bold>{duration}</BoldDim>
-[log] <Bold>0</BoldDim> task executed
 `;
 
 exports[`workspaces basic tasks > when running a task from a workspace > with specifying workspace explicitly > when the task is defined in the workspace > should run the that task 1`] = `

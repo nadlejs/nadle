@@ -22,9 +22,6 @@ Command: /ROOT/lib/cli.js --max-workers 1 --no-footer --list
 [log] <Bold>-------------------</BoldDim>
 [log] <Green>prepare</Green>
 [log] <Green>throwable</Green>
-[log]
-<Bold><Green>RUN SUCCESSFUL</Green></BoldDim> in <Bold>{duration}</BoldDim>
-[log] <Bold>0</BoldDim> task executed
 `;
 
 exports[`--list > prints all tasks in workspace order 1`] = `
@@ -44,7 +41,4 @@ Command: /ROOT/lib/cli.js --max-workers 1 --no-footer --list
 [log] <Bold><Green>packages:one:compile</Green></BoldDim><Yellow> - One combine task</Yellow>
 [log] <Bold><Green>packages:zero:assemble</Green></BoldDim><Yellow> - One assemble task</Yellow>
 [log] <Bold><Green>packages:zero:build</Green></BoldDim><Yellow> - Zero build task</Yellow>
-[log]
-<Bold><Green>RUN SUCCESSFUL</Green></BoldDim> in <Bold>{duration}</BoldDim>
-[log] <Bold>0</BoldDim> task executed
 `;

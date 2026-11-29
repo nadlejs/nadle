@@ -99,6 +99,7 @@ const parser = yargs(hideBin(Process.argv))
 			CLIOptions.cleanCache.key,
 			CLIOptions.list.key,
 			CLIOptions.listWorkspaces.key,
+			CLIOptions.graph.key,
 			CLIOptions.dryRun.key,
 			CLIOptions.watch.key,
 			CLIOptions.explain.key,
@@ -121,6 +122,7 @@ const parser = yargs(hideBin(Process.argv))
 			CLIOptions.minWorkers.key,
 			CLIOptions.maxWorkers.key,
 			CLIOptions.footer.key,
+			CLIOptions.reporter.key,
 			CLIOptions.summary.key,
 			CLIOptions.why.key,
 			CLIOptions.strictNames.key

@@ -121,7 +121,7 @@ not, and the run still fails with a non-zero exit code. See
 | `--reporter`     |       | string  | `"default"`                              | Output reporter: a built-in (`default`/`agent`) or a plugin-registered reporter name.     |
 | `--min-workers`  |       | string  | `availableParallelism - 1`               | Minimum workers (integer or percentage).                                                  |
 | `--max-workers`  |       | string  | `availableParallelism - 1`               | Maximum workers (integer or percentage).                                                  |
-| `--footer`       |       | boolean | `!isCI && isTTY`                         | Enable the live progress footer during execution.                                         |
+| `--footer`       |       | boolean | on when a TTY and not CI                 | Enable the live progress footer during execution.                                         |
 | `--summary`      |       | boolean | `false`                                  | Print profiling insights at the end: slow-task table, critical path, cache-miss hotspots. |
 | `--strict-names` |       | boolean | `false`                                  | Require exact task and workspace names; fail with a suggestion instead of autocorrecting. |
 | `--why`          |       | boolean | `false`                                  | Explain each task's cache outcome (hit/miss and changes).                                 |
@@ -190,7 +190,9 @@ When `--json` is set:
   no progress footer, no colors, and no trailing run summary.
 - The live progress footer is forced off regardless of its own default.
 
-`--json` applies to these commands; any other command ignores it:
+`--json` applies to these commands; any other command ignores it, with a one-line warning
+on the error stream naming the commands that support it (standard output, the output of the
+ignoring command and its exit code are unchanged):
 
 | Command             | JSON document                                                                                                                                                                                                           |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

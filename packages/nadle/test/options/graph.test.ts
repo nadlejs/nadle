@@ -22,7 +22,7 @@ describe("--graph", () => {
 
 				// Tree connectors are present.
 				expect(stdout).toMatch(/[├└]─ /);
-				expect(stdout).toContain("RUN SUCCESSFUL");
+				expect(stdout).toContain("Task graph:");
 			}
 		}));
 

@@ -142,6 +142,9 @@ RUN SUCCESSFUL in {duration}
 
 Up-to-date, from-cache, and skipped counts are only shown if greater than zero.
 
+Inspection commands that execute nothing (list, list-workspaces, graph, explain, dry run,
+doctor) print their result only: no "RUN SUCCESSFUL" line and no task counts follow it.
+
 ### Failed Run
 
 On failure:

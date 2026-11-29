@@ -42,7 +42,7 @@ For flags and exit codes in continuous integration, see [Using Nadle in CI](./gu
 | `--show-config`     | boolean                               | `false`                                  | Print the resolved configuration                                                                                               |
 | `--config-key`      | string                                | `undefined`                              | Path to a specific resolved configuration value, using dot/bracket notation                                                    |
 | `--json`            | boolean                               | `false`                                  | Emit machine-readable JSON from read commands (--list, --list-workspaces, --dry-run, --graph, --explain) instead of human text |
-| `--footer`          | boolean                               | `!isCI && isTTY`                         | Enables the in-progress summary footer during task execution                                                                   |
+| `--footer`          | boolean                               | `on when a TTY and not CI`               | Enables the in-progress summary footer during task execution                                                                   |
 | `--reporter`        | string                                | `default`                                | Output reporter: a built-in ('default'/'agent') or a plugin-registered reporter name                                           |
 | `--no-cache`        | boolean                               | `false`                                  | Disable task caching. All tasks will be executed and their results will not be stored                                          |
 | `--cache-dir`       | string                                | `<projectDir>/node_modules/.cache/nadle` | Directory to store task cache results                                                                                          |
@@ -52,8 +52,8 @@ For flags and exit codes in continuous integration, see [Using Nadle in CI](./gu
 | `--capabilities`    | boolean                               | `false`                                  | Emit a machine-readable JSON description of CLI flags, tasks, and task configuration schema                                    |
 | `--exclude`, `-x`   | string[]                              | —                                        | Tasks to exclude from execution                                                                                                |
 | `--log-level`       | `error` \| `log` \| `info` \| `debug` | `log`                                    | Set the logging level                                                                                                          |
-| `--min-workers`     | string                                | `Os.availableParallelism() - 1`          | Minimum number of workers (integer or percentage)                                                                              |
-| `--max-workers`     | string                                | `Os.availableParallelism() - 1`          | Maximum number of workers (integer or percentage)                                                                              |
+| `--min-workers`     | string                                | `number of CPUs minus 1`                 | Minimum number of workers (integer or percentage)                                                                              |
+| `--max-workers`     | string                                | `number of CPUs minus 1`                 | Maximum number of workers (integer or percentage)                                                                              |
 
 ## Exit Codes
 

@@ -28,7 +28,7 @@ describe("--list", () => {
 				const stdout = await getStdout(exec`--list`);
 
 				expect(stdout).toContain("No tasks found");
-				expect(stdout).toContain("RUN SUCCESSFUL");
+				expect(stdout).not.toContain("RUN SUCCESSFUL");
 			}
 		}));
 

@@ -143,7 +143,7 @@ export const CLIOptions = {
 		key: "footer",
 		options: {
 			type: "boolean",
-			defaultDescription: "!isCI && isTTY",
+			defaultDescription: "on when a TTY and not CI",
 			description: "Enables the in-progress summary footer during task execution"
 		}
 	},
@@ -237,7 +237,7 @@ export const CLIOptions = {
 		options: {
 			type: "string",
 			describe: "Minimum number of workers (integer or percentage)",
-			defaultDescription: "Os.availableParallelism() - 1",
+			defaultDescription: "number of CPUs minus 1",
 			coerce: createWorkerCoercer("min")
 		}
 	},
@@ -246,7 +246,7 @@ export const CLIOptions = {
 		options: {
 			type: "string",
 			describe: "Maximum number of workers (integer or percentage)",
-			defaultDescription: "Os.availableParallelism() - 1",
+			defaultDescription: "number of CPUs minus 1",
 			coerce: createWorkerCoercer("max")
 		}
 	}
