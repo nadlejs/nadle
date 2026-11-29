@@ -96,4 +96,28 @@ describe("non-interactive mode", () => {
 			}
 		});
 	});
+
+	it.each([
+		["package-lock.json", "npx nadle build"],
+		["pnpm-lock.yaml", "pnpm nadle build"],
+		["yarn.lock", "yarn nadle build"]
+	])("%s prints a start command that works without nadle on PATH", async (lockFile, command) => {
+		await withFixture({
+			fixtureDir: "non-interactive",
+			files: {
+				[lockFile]: "",
+				[PACKAGE_JSON]: createPackageJson("start-command", {
+					devDependencies: { nadle: "*" }
+				})
+			},
+			testFn: async ({ cwd }) => {
+				const { stdout, exitCode } = await execa("node", [cliPath, "--yes"], {
+					cwd
+				});
+
+				expect(exitCode).toBe(0);
+				expect(stdout).toContain(`Run \`${command}\` to get started.`);
+			}
+		});
+	});
 });

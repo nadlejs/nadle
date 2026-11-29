@@ -11,7 +11,9 @@ const cliOptionsPath = Path.join(import.meta.dirname, "..", "..", "nadle", "src"
 
 async function loadCliOptions(): Promise<Record<string, Entry>> {
 	const moduleUrl = Url.pathToFileURL(cliOptionsPath).href;
-	const loaded = (await import(moduleUrl)) as { CLIOptions: Record<string, Entry> };
+	const loaded = (await import(moduleUrl)) as {
+		CLIOptions: Record<string, Entry>;
+	};
 
 	return loaded.CLIOptions;
 }
@@ -42,6 +44,14 @@ nadle [tasks...] [options]
 
 ## Flags
 `;
+
+const EXIT_CODES = [
+	["`0`", "Every requested task succeeded."],
+	["`1`", "A task failed, or an unexpected error occurred."],
+	["`2`", "Invalid configuration: config file missing or unloadable, invalid task names or options."],
+	["`3`", "A requested task or workspace was not found."],
+	["`4`", "The task graph contains a dependency cycle."]
+];
 
 const FOOTER = `
 ## Shell Completion
@@ -142,7 +152,10 @@ async function main() {
 
 	const table = renderTable(["Flag", "Type", "Default", "Description"], rows);
 
-	const content = `${FRONTMATTER}\n\n${HEADER}\n${table}\n${FOOTER}`;
+	const exitCodes = renderTable(["Code", "Meaning"], EXIT_CODES);
+	const EXIT_CODES_SECTION = `## Exit Codes\n\n${exitCodes}`;
+
+	const content = `${FRONTMATTER}\n\n${HEADER}\n${table}\n\n${EXIT_CODES_SECTION}\n${FOOTER}`;
 
 	await Fs.writeFile(outputFile, content, "utf-8");
 

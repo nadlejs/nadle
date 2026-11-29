@@ -56,7 +56,7 @@ tasks.register("goodbye", async () => {
 	console.log("Goodbye!");
 });
 
-tasks.register("greet").config({
+tasks.register("greet", {
 	group: "Greeting",
 	description: "Run all greeting tasks",
 	dependsOn: ["hello", "goodbye"]

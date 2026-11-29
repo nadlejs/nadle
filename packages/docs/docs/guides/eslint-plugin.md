@@ -34,12 +34,12 @@ This activates all recommended rules scoped to `nadle.config.*` files.
 
 ### Correctness (errors in recommended)
 
-| Rule                            | Description                                                  |
-| ------------------------------- | ------------------------------------------------------------ |
-| `nadle/no-anonymous-tasks`      | Require string literal names in task registration            |
-| `nadle/no-duplicate-task-names` | Prevent duplicate task names in same file                    |
-| `nadle/valid-task-name`         | Enforce valid task naming pattern (`lowercase-with-hyphens`) |
-| `nadle/valid-depends-on`        | Ensure `dependsOn` values are strings or string arrays       |
+| Rule                            | Description                                            |
+| ------------------------------- | ------------------------------------------------------ |
+| `nadle/no-anonymous-tasks`      | Require string literal names in task registration      |
+| `nadle/no-duplicate-task-names` | Prevent duplicate task names in same file              |
+| `nadle/valid-task-name`         | Enforce valid task names (letters, numbers, hyphens)   |
+| `nadle/valid-depends-on`        | Ensure `dependsOn` values are strings or string arrays |
 
 ### Best Practice (warnings in recommended)
 
