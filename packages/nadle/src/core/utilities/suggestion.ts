@@ -18,6 +18,8 @@ const InitialsMatcher: Matcher = {
 
 const FUZZY_MATCH_THRESHOLD = 2;
 const MAX_SUGGESTION_DISTANCE = 3;
+const MAX_LISTED_NAMES = 10;
+const MIN_SHARED_PREFIX = 3;
 
 const fuzzyMatcher: Matcher = {
 	name: "FuzzyMatcher",
@@ -57,7 +59,7 @@ export function suggest(input: string, availableNames: string[], logger?: Pick<L
 		.flatMap((name) => {
 			const score = distance(input, name);
 
-			if (score <= MAX_SUGGESTION_DISTANCE) {
+			if (score <= FUZZY_MATCH_THRESHOLD || (score <= MAX_SUGGESTION_DISTANCE && isRelated(input, name))) {
 				return { name, score };
 			}
 
@@ -68,6 +70,18 @@ export function suggest(input: string, availableNames: string[], logger?: Pick<L
 	logger?.debug(`Using LevenshteinMatcher: [${suggestedTasks.join(", ")}]`);
 
 	return { result: undefined, suggestions: suggestedTasks };
+}
+
+// Three edits only read as a typo when the names share a start or one contains the other.
+function isRelated(input: string, name: string): boolean {
+	const [a, b] = [input.toLowerCase(), name.toLowerCase()];
+	let shared = 0;
+
+	while (shared < Math.min(a.length, b.length) && a[shared] === b[shared]) {
+		shared++;
+	}
+
+	return shared >= MIN_SHARED_PREFIX || a.includes(b) || b.includes(a);
 }
 
 function getInitials(name: string): string {
@@ -95,4 +109,20 @@ export function formatSuggestions(suggestions: string[]): string {
 	}
 
 	return `Did you mean ${displayNames}?`;
+}
+
+/** The names to offer for an unresolved one: the close matches, else what exists. */
+export function hintNames(close: string[], available: string[]): { text: string; names: string[] } {
+	if (close.length > 0) {
+		return { names: close, text: formatSuggestions(close) };
+	}
+
+	if (available.length === 0) {
+		return { text: "", names: [] };
+	}
+
+	const listed = available.slice(0, MAX_LISTED_NAMES);
+	const more = available.length - listed.length;
+
+	return { names: listed, text: `Available tasks: ${listed.map(highlight).join(", ")}${more > 0 ? `, and ${more} more` : ""}.` };
 }

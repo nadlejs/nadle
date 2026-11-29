@@ -28,10 +28,10 @@ export const Messages = {
 		`Task ${highlight(taskName)} already registered in workspace ${highlight(workspaceId)}`,
 	NoTasksFound: () =>
 		`No tasks were specified. Please specify one or more tasks to execute, or use the ${highlight("--list")} option to view available tasks.`,
-	JsonIgnored: () =>
-		`${highlight("--json")} only applies to --list, --list-workspaces, --dry-run, --graph, --explain and task runs; it is ignored for this run.`,
 	PassthroughArgsNotice: (args: string[], taskLabels: string[]) =>
 		`Passing extra arguments [${args.join(" ")}] to ${taskLabels.length} tasks: ${taskLabels.join(", ")}`,
+	JsonIgnored: () =>
+		`${highlight("--json")} only applies to --list, --list-workspaces, --dry-run, --graph, --explain, --doctor and task runs; it is ignored for this run.`,
 	InvalidTaskName: (taskName: string, dashForm?: string) =>
 		`Invalid task name: ${highlight(taskName)}. Task names must contain only letters, numbers, and dashes; start with a letter, and not end with a dash.${colonHint(taskName, dashForm)}`,
 	UnknownTaskConfigKey: (taskName: string, key: string, suggestion: string | undefined) =>

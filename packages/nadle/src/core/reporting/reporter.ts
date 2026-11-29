@@ -226,6 +226,11 @@ export class DefaultReporter implements Listener {
 		this.renderer.finish();
 		this.context.logger.info("Execution failed");
 
+		// A read command under `--json` owns stdout for its one document; an execution already routes this to stderr.
+		if (this.context.options.json && !this.context.state.structuredRun) {
+			return;
+		}
+
 		const nonExecuted = countNonExecuted(this.context);
 
 		// Nothing was scheduled: the run failed before it started, so counts would only read "0 task failed".

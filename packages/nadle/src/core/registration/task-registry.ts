@@ -3,8 +3,8 @@ import { type Project, getWorkspaceById, getWorkspaceByLabelOrId } from "@nadle/
 import { Messages } from "../utilities/messages.js";
 import { TaskIdentifier } from "../models/task-identifier.js";
 import { TaskNotFoundError } from "../utilities/nadle-error.js";
+import { suggest, hintNames } from "../utilities/suggestion.js";
 import { type RegisteredTask } from "../interfaces/registered-task.js";
-import { suggest, formatSuggestions } from "../utilities/suggestion.js";
 
 interface BufferedTask extends Omit<RegisteredTask, "label"> {}
 
@@ -85,20 +85,26 @@ export class TaskRegistry {
 			const suggestions = suggest(taskNameInput, this.getTaskNameByWorkspace(targetWorkspace.id));
 
 			const workspaceId = targetWorkspace.label || targetWorkspace.id;
-			const hints = formatSuggestions(suggestions.result === undefined ? suggestions.suggestions : [suggestions.result]);
+			const close = suggestions.result === undefined ? suggestions.suggestions : [suggestions.result];
+			const hints = hintNames(close, this.getTaskNameByWorkspace(targetWorkspace.id));
+			const details = { suggestions: hints.names };
 
 			if (requester === undefined) {
 				throw new TaskNotFoundError(
 					Messages.UnresolvedTaskWithSuggestions({
 						taskNameInput,
-						suggestions: hints,
+						suggestions: hints.text,
 						targetWorkspaceId: workspaceId,
 						fallbackWorkspaceId: undefined
-					})
+					}),
+					details
 				);
 			}
 
-			throw new TaskNotFoundError(Messages.UnresolvedDependency({ requester, workspaceId, suggestions: hints, dependency: taskInput }));
+			throw new TaskNotFoundError(Messages.UnresolvedDependency({ requester, workspaceId, dependency: taskInput, suggestions: hints.text }), {
+				...details,
+				task: requester
+			});
 		}
 
 		return taskId;

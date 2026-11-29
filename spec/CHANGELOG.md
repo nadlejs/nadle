@@ -8,6 +8,15 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.18.0 — 2026-11-29
+
+- 09-cli, 12-error-handling: Structured error record: also emitted under `--json`; message is free
+  of terminal styling; adds optional `file`, `line`, `suggestions`; `task` also names the task
+  declaring a missing dependency. Unknown tasks and dependencies list available tasks when no name
+  is close. `--explain` validates only the explained task's subgraph and its JSON adds
+  `dependencies` and `transitiveDependencies`. `--doctor` validates the task graph (missing
+  dependencies, cycles) and supports `--json`.
+
 ## 4.17.0 — 2026-11-29
 
 - 09-cli: `--since-dependents` also selects workspaces that depend, transitively, on a workspace

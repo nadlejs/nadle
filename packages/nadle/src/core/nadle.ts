@@ -1,3 +1,4 @@
+import Util from "node:util";
 import Process from "node:process";
 
 import { getWorkspaceById, ROOT_WORKSPACE_ID, isRootWorkspaceId } from "@nadle/project-resolver";
@@ -30,7 +31,7 @@ function toStructuredError(error: unknown): StructuredError {
 	return {
 		errorCode: 1,
 		errorType: error instanceof Error ? error.name : "Error",
-		message: error instanceof Error ? error.message : String(error)
+		message: Util.stripVTControlCharacters(error instanceof Error ? error.message : String(error))
 	};
 }
 
@@ -218,15 +219,14 @@ export class Nadle implements ExecutionContext {
 	}
 
 	/**
-	 * Whether failures should additionally emit a machine-readable error record.
-	 * Keyed off the resolved reporter (falling back to the requested CLI reporter
-	 * when options aren't resolved yet), so a future explicit machine-output flag
-	 * can plug in here without touching the catch block.
+	 * Whether failures should additionally emit a machine-readable error record:
+	 * machine output was requested via the agent reporter or `--json`. Falls back to
+	 * the requested CLI values when options aren't resolved yet.
 	 */
 	private isStructuredErrorMode(): boolean {
 		const reporter = this.#options?.reporter ?? this.cliOptions.reporter;
 
-		return reporter === "agent";
+		return reporter === "agent" || (this.#options?.json ?? this.cliOptions.json) === true;
 	}
 
 	private emitStructuredError(error: unknown): void {

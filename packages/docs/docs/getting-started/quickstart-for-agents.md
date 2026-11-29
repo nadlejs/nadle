@@ -143,7 +143,7 @@ See [Autocorrection](./features/auto-correction).
 
 ## Machine-readable errors
 
-With `--reporter agent`, a failure prints a single structured error record to
+With `--reporter agent` or `--json`, a failure prints a single structured error record to
 **stderr** as one JSON line, in addition to the human-readable output. Parse it
 to learn what failed without scraping prose:
 
@@ -151,13 +151,16 @@ to learn what failed without scraping prose:
 { "errorCode": 3, "errorType": "TaskNotFoundError", "message": "Task nope not found in root workspace." }
 ```
 
-| Field       | Description                                                                 |
-| ----------- | --------------------------------------------------------------------------- |
-| `errorCode` | The process exit code (`1` generic, `2` config, `3` not found, `4` cycle).  |
-| `errorType` | The error class name.                                                       |
-| `message`   | The human-readable message.                                                 |
-| `task`      | The failing task's label — present only for task-execution failures.        |
-| `failed`    | Every failed task as `{ task, repro }` — present only when 2+ tasks failed. |
+| Field         | Description                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------- |
+| `errorCode`   | The process exit code (`1` generic, `2` config, `3` not found, `4` cycle).                              |
+| `errorType`   | The error class name.                                                                                   |
+| `message`     | The message without colors or other terminal styling.                                                   |
+| `task`        | The task concerned: the one that failed, or the one declaring a missing dependency.                     |
+| `file`        | The config file that failed to load — present for config load errors.                                   |
+| `line`        | The 1-based line in `file`, taken from the error's stack when it has one.                               |
+| `suggestions` | Close task names, or the available ones when none is close — present for an unknown task or dependency. |
+| `failed`      | Every failed task as `{ task, repro }` — present only when 2+ tasks failed.                             |
 
 With `--continue`, several tasks can fail. `message` and `task` still describe the first
 failure; `failed` lists all of them, each with the command that re-runs it:
@@ -175,8 +178,8 @@ failure; `failed` lists all of them, each with the command that re-runs it:
 }
 ```
 
-Without `--reporter agent`, no JSON line is emitted and the human error output is
-unchanged.
+Without `--reporter agent` or `--json`, no JSON line is emitted and the human error output is
+unchanged. A failing command's own stdout and stderr are not part of the record.
 
 ## Machine-readable output (`--json`)
 
@@ -200,8 +203,10 @@ nadle build --graph --json
 nadle --explain test --json
 ```
 
-`--json` applies to `--list`, `--list-workspaces`, `--dry-run`, `--graph`, `--explain`,
-and to running tasks (see below). `--show-config` and `--config-key` already emit JSON. Example
+`--json` applies to `--list`, `--list-workspaces`, `--dry-run`, `--graph`,
+`--explain` (which also lists the task's `dependencies` and `transitiveDependencies`),
+`--doctor` (an object with `checks` and a `summary`), and to running tasks (see below).
+`--show-config` and `--config-key` already emit JSON. Example
 `nadle --list --json` shape:
 
 ```json

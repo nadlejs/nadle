@@ -12,6 +12,23 @@ const REQUIRE_NADLE = /\brequire\(\s*["']nadle["']\s*\)/;
 const COMMONJS_HINT =
 	'Nadle configs must be ESM: write `import { tasks } from "nadle"` in nadle.config.ts or nadle.config.mjs, not `require("nadle")`.';
 
+function locateInConfig(filePath: string, text: string): number | undefined {
+	const spellings = [filePath, filePath.replaceAll("\\", "/"), Url.pathToFileURL(filePath).toString()];
+
+	for (const textLine of text.split("\n")) {
+		for (const spelling of spellings) {
+			const index = textLine.indexOf(spelling);
+			const line = index === -1 ? undefined : /^:(\d+):\d+/.exec(textLine.slice(index + spelling.length))?.[1];
+
+			if (line !== undefined) {
+				return Number(line);
+			}
+		}
+	}
+
+	return undefined;
+}
+
 async function usesCommonJs(filePath: string, reason: string): Promise<boolean> {
 	if (reason.includes('No "exports" main defined')) {
 		return true;
@@ -37,7 +54,10 @@ export class DefaultFileReader implements FileReader {
 			const reason = error instanceof Error ? error.message : String(error);
 			const hint = (await usesCommonJs(filePath, reason)) ? ` ${COMMONJS_HINT}` : "";
 
-			throw new ConfigurationError(`${Messages.ConfigFileLoadFailed(filePath, reason)}${hint}`);
+			const line = locateInConfig(filePath, error instanceof Error ? (error.stack ?? reason) : reason);
+			const where = line === undefined || reason.includes(`${filePath}:${line}`) ? "" : ` (line ${line})`;
+
+			throw new ConfigurationError(`${Messages.ConfigFileLoadFailed(filePath, reason)}${where}${hint}`, { line, file: filePath });
 		}
 	}
 }

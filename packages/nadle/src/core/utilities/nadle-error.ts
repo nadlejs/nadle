@@ -1,3 +1,5 @@
+import Util from "node:util";
+
 /**
  * Machine-readable representation of an error, emitted on failure when a
  * structured error mode is active (e.g. the agent reporter).
@@ -5,14 +7,20 @@
  * @public
  */
 export interface StructuredError {
-	/** The label of the failing task; present only for task-execution errors. */
+	/** The label of the task concerned, when known. */
 	readonly task?: string;
-	/** The human-readable error message. */
+	/** The config file the error was raised in, when known. */
+	readonly file?: string;
+	/** The 1-based line in `file`, when known. */
+	readonly line?: number;
+	/** The error message without terminal styling. */
 	readonly message: string;
 	/** The numeric exit code for this failure. */
 	readonly errorCode: number;
 	/** The error category name (the error's class name). */
 	readonly errorType: string;
+	/** Close task names, or the available ones when none is close. */
+	readonly suggestions?: readonly string[];
 	/** Every failed task with its repro command; present only when more than one task failed. */
 	readonly failed?: readonly { readonly task: string; readonly repro: string }[];
 }
@@ -38,7 +46,7 @@ export class NadleError extends Error {
 	 * Produce the machine-readable representation of this error.
 	 */
 	public toStructured(): StructuredError {
-		return { errorType: this.name, message: this.message, errorCode: this.errorCode };
+		return { errorType: this.name, errorCode: this.errorCode, message: Util.stripVTControlCharacters(this.message) };
 	}
 }
 
@@ -49,9 +57,21 @@ export class NadleError extends Error {
  * @public
  */
 export class ConfigurationError extends NadleError {
-	public constructor(message: string) {
+	/** The config file that failed to load, when known. */
+	public readonly file?: string;
+	/** The 1-based line in {@link ConfigurationError.file}, when known. */
+	public readonly line?: number;
+
+	public constructor(message: string, location?: { file?: string; line?: number }) {
 		super(message, 2);
 		this.name = "ConfigurationError";
+		this.file = location?.file;
+		this.line = location?.line;
+	}
+
+	/** Produce the machine-readable representation of this error. */
+	public override toStructured(): StructuredError {
+		return { ...super.toStructured(), file: this.file, line: this.line };
 	}
 }
 
@@ -61,9 +81,21 @@ export class ConfigurationError extends NadleError {
  * @public
  */
 export class TaskNotFoundError extends NadleError {
-	public constructor(message: string) {
+	/** The task declaring the missing dependency, when it is one. */
+	public readonly task?: string;
+	/** Close task names, or the available ones when none is close. */
+	public readonly suggestions?: readonly string[];
+
+	public constructor(message: string, details?: { task?: string; suggestions?: readonly string[] }) {
 		super(message, 3);
 		this.name = "TaskNotFoundError";
+		this.task = details?.task;
+		this.suggestions = details?.suggestions;
+	}
+
+	/** Produce the machine-readable representation of this error. */
+	public override toStructured(): StructuredError {
+		return { ...super.toStructured(), task: this.task, suggestions: this.suggestions };
 	}
 }
 

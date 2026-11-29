@@ -2,6 +2,7 @@ import { ROOT_WORKSPACE_ID } from "@nadle/project-resolver";
 
 import { BaseHandler } from "./base-handler.js";
 import { stringify } from "../utilities/stringify.js";
+import { NadleError } from "../utilities/nadle-error.js";
 import { type TaskScheduler } from "../engine/task-scheduler.js";
 import { formatDeclarations } from "../utilities/declarations.js";
 import { type TaskExplanation, renderTaskExplanation } from "../reporting/task-explanation.js";
@@ -25,11 +26,9 @@ export class ExplainHandler extends BaseHandler {
 
 		const taskId = this.context.taskRegistry.parse(input, ROOT_WORKSPACE_ID);
 
-		// Seed the scheduler with the requested tasks when present, otherwise the whole
-		// task set, so the target and its relations always exist in the analyzed graph.
 		const requestedRoots = this.context.options.tasks.map(({ taskId: id }) => id);
-		const seed = requestedRoots.length > 0 ? requestedRoots : this.context.taskRegistry.tasks.map((task) => task.id);
-		const scheduler = this.context.taskScheduler.init(seed);
+		const candidates = requestedRoots.length > 0 ? requestedRoots : this.context.taskRegistry.tasks.map((task) => task.id);
+		const scheduler = this.context.taskScheduler.init(this.seed(taskId, candidates));
 
 		const task = this.context.taskRegistry.getTaskById(taskId);
 		const config = task.configResolver();
@@ -44,12 +43,43 @@ export class ExplainHandler extends BaseHandler {
 		};
 
 		if (this.context.options.json) {
-			this.context.logger.log(stringify(explanation));
+			const label = (id: string) => this.context.taskRegistry.getTaskById(id).label;
+
+			this.context.logger.log(
+				stringify({
+					...explanation,
+					dependencies: [...scheduler.getDirectDependencies(taskId)].map(label),
+					transitiveDependencies: [...scheduler.getTransitiveDependencies(taskId)].map(label)
+				})
+			);
 
 			return;
 		}
 
 		this.context.logger.log(renderTaskExplanation(explanation));
+	}
+
+	// An unrelated broken subgraph must not fail the explanation; the target's own still throws.
+	private seed(target: string, candidates: readonly string[]): string[] {
+		const scheduler = this.context.taskScheduler;
+
+		scheduler.init([target]);
+
+		const resolvable = candidates.filter((id) => {
+			try {
+				scheduler.init([id]);
+
+				return true;
+			} catch (error) {
+				if (error instanceof NadleError) {
+					return false;
+				}
+
+				throw error;
+			}
+		});
+
+		return [target, ...resolvable.filter((id) => id !== target)];
 	}
 
 	private collectDependents(scheduler: TaskScheduler, taskId: string): string[] {

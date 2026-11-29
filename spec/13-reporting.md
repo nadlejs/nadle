@@ -255,8 +255,9 @@ every other verdict. `blocked` and `not-started` have the meaning defined in
 and `summary.hotspots` lists `{ label, durationMs, suggestion }`, the same data as the text summary.
 
 A failure that happens before the execution starts (an invalid option, an unknown task or a
-configuration error) produces no document: the message is on the error stream and the exit
-code identifies the failure.
+configuration error) produces no document: the message and the structured error record (see
+[12-error-handling.md](12-error-handling.md#structured-error-output)) are on the error stream and
+the exit code identifies the failure.
 
 ## Welcome Banner
 
