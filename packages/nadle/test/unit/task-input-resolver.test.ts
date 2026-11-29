@@ -59,6 +59,34 @@ const TasksByWorkspace = {
 describe.concurrent("TaskInputResolver", () => {
 	const resolver = new TaskInputResolver(defaultLogger, (ws: string) => TasksByWorkspace[ws as "backend" | "root" | "frontend"]);
 
+	describe("with strict names", () => {
+		const strict = new TaskInputResolver(defaultLogger, (ws: string) => TasksByWorkspace[ws as "backend" | "root" | "frontend"], true);
+
+		it("still resolves exact names, including the root fallback", () => {
+			expect(strict.resolve(["build", "deploy", "backend:test"], project).map(ResolvedTask.getId)).toEqual([
+				"frontend:build",
+				"root:deploy",
+				"backend:test"
+			]);
+		});
+
+		it("rejects a mistyped task name with a suggestion", () => {
+			expect(() => strict.resolve(["biuld"], project)).toThrowPlainMessage("Did you mean build?");
+		});
+
+		it("rejects a task name only the root fallback could correct", () => {
+			expect(() => strict.resolve(["deplyo"], project)).toThrowPlainMessage("Did you mean deploy?");
+		});
+
+		it("rejects an abbreviated task name", () => {
+			expect(() => strict.resolve(["dep"], project)).toThrowPlainMessage("Did you mean dev or deploy?");
+		});
+
+		it("rejects a mistyped workspace name with a suggestion", () => {
+			expect(() => strict.resolve(["backe:build"], project)).toThrowPlainMessage("Did you mean backend?");
+		});
+	});
+
 	it("resolves exact task names in target workspace", () => {
 		expect(resolver.resolve(["build"], project).map(ResolvedTask.getId)).toEqual(["frontend:build"]);
 		expect(resolver.resolve(["backend:build"], project).map(ResolvedTask.getId)).toEqual(["backend:build"]);

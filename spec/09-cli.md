@@ -34,6 +34,25 @@ names of the resolved workspace:
 Glob patterns apply equally to the `--exclude` option. Because task names never contain glob
 characters, an input is treated as a glob if and only if it contains one.
 
+### Task Name Resolution
+
+Each task name and each workspace qualifier given on the command line (as a task or to
+`--exclude`) is resolved against the registered names. There are two modes:
+
+- **Default (autocorrect).** An exact name matches as is. Otherwise a single close match, such
+  as a typo or an abbreviation of the initials of a hyphenated name, is accepted and the run
+  reports what it was resolved to. Several close matches, or none, is an error that lists the
+  suggestions (exit code 3).
+- **Strict (`--strict-names`).** Only an exact name matches. A name that autocorrect would
+  have corrected is an error (exit code 3) whose message carries the same "Did you mean"
+  suggestion and says that names must match exactly. Nothing runs. The fallback to the root
+  workspace for an unqualified name is a documented lookup rule, not a correction, so it still
+  applies. Glob patterns are unaffected.
+
+Strict mode is opt-in and off by default, so existing invocations behave as before. It exists
+for pipelines and automated callers, where a mistyped name that silently runs a different task
+would stay green.
+
 ### Argument Passthrough
 
 Arguments after the first bare `--` are not parsed as Nadle options; they are captured
@@ -90,17 +109,18 @@ not, and the run still fails with a non-zero exit code. See
 
 ### General Options
 
-| Flag            | Alias | Type    | Default                                  | Description                                                                               |
-| --------------- | ----- | ------- | ---------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `--config`      | `-c`  | string  | `nadle.config.{js,mjs,ts,mts}`           | Path to config file.                                                                      |
-| `--cache-dir`   |       | string  | `<projectDir>/node_modules/.cache/nadle` | Directory to store cache results.                                                         |
-| `--log-level`   |       | string  | `"log"`                                  | Logging level. Choices: `error`, `log`, `info`, `debug`.                                  |
-| `--reporter`    |       | string  | `"default"`                              | Output reporter: a built-in (`default`/`agent`) or a plugin-registered reporter name.     |
-| `--min-workers` |       | string  | `availableParallelism - 1`               | Minimum workers (integer or percentage).                                                  |
-| `--max-workers` |       | string  | `availableParallelism - 1`               | Maximum workers (integer or percentage).                                                  |
-| `--footer`      |       | boolean | `!isCI && isTTY`                         | Enable the live progress footer during execution.                                         |
-| `--summary`     |       | boolean | `false`                                  | Print profiling insights at the end: slow-task table, critical path, cache-miss hotspots. |
-| `--why`         |       | boolean | `false`                                  | Explain each task's cache outcome (hit/miss and changes).                                 |
+| Flag             | Alias | Type    | Default                                  | Description                                                                               |
+| ---------------- | ----- | ------- | ---------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `--config`       | `-c`  | string  | `nadle.config.{js,mjs,ts,mts}`           | Path to config file.                                                                      |
+| `--cache-dir`    |       | string  | `<projectDir>/node_modules/.cache/nadle` | Directory to store cache results.                                                         |
+| `--log-level`    |       | string  | `"log"`                                  | Logging level. Choices: `error`, `log`, `info`, `debug`.                                  |
+| `--reporter`     |       | string  | `"default"`                              | Output reporter: a built-in (`default`/`agent`) or a plugin-registered reporter name.     |
+| `--min-workers`  |       | string  | `availableParallelism - 1`               | Minimum workers (integer or percentage).                                                  |
+| `--max-workers`  |       | string  | `availableParallelism - 1`               | Maximum workers (integer or percentage).                                                  |
+| `--footer`       |       | boolean | `!isCI && isTTY`                         | Enable the live progress footer during execution.                                         |
+| `--summary`      |       | boolean | `false`                                  | Print profiling insights at the end: slow-task table, critical path, cache-miss hotspots. |
+| `--strict-names` |       | boolean | `false`                                  | Require exact task and workspace names; fail with a suggestion instead of autocorrecting. |
+| `--why`          |       | boolean | `false`                                  | Explain each task's cache outcome (hit/miss and changes).                                 |
 
 ### Miscellaneous
 

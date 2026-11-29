@@ -36,6 +36,8 @@ const config = {
 	words: [
 		"Cancelation",
 		"chache",
+		"biuld",
+		"deplyo",
 		"llms",
 		"postbuild",
 		"oxfmt",

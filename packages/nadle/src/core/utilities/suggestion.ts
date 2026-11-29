@@ -30,7 +30,7 @@ function match(input: string, allTasks: string[], matcher: Matcher): string[] {
 	return allTasks.filter((task) => matcher.match(input, task));
 }
 
-type SuggestionResult = { result: string } | { result: undefined; suggestions: string[] };
+export type SuggestionResult = { result: string } | { result: undefined; suggestions: string[] };
 
 export function suggest(input: string, availableNames: string[], logger?: Pick<Logger, "debug">): SuggestionResult {
 	logger?.debug(`Suggesting for input: '${input}' with [${availableNames.join(", ")}]`);

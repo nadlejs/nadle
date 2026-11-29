@@ -82,6 +82,7 @@ const parser = yargs(hideBin(Process.argv))
 		[CLIOptions.cleanCache.key]: CLIOptions.cleanCache.options,
 		[CLIOptions.showConfig.key]: CLIOptions.showConfig.options,
 		[CLIOptions.stacktrace.key]: CLIOptions.stacktrace.options,
+		[CLIOptions.strictNames.key]: CLIOptions.strictNames.options,
 		[CLIOptions.capabilities.key]: CLIOptions.capabilities.options,
 		[CLIOptions.listWorkspaces.key]: CLIOptions.listWorkspaces.options
 	})
@@ -121,7 +122,8 @@ const parser = yargs(hideBin(Process.argv))
 			CLIOptions.maxWorkers.key,
 			CLIOptions.footer.key,
 			CLIOptions.summary.key,
-			CLIOptions.why.key
+			CLIOptions.why.key,
+			CLIOptions.strictNames.key
 		],
 		"General options:"
 	)

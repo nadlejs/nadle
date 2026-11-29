@@ -21,6 +21,10 @@ Versioning follows [Semantic Versioning](https://semver.org/):
   with the "RUN SUCCESSFUL" summary; it prints one message naming the cause, with a hint when
   `--exclude` swallowed following names. The exit code is unchanged (`0`).
 - 13-reporting: Notes that such a run prints no success summary.
+- 09-cli: New "Task Name Resolution" section describing the two resolution modes, and a
+  `--strict-names` flag (default off). With it, a mistyped or abbreviated task or workspace
+  name fails with exit code 3 and a "Did you mean" suggestion instead of silently running the
+  corrected task. Default behavior is unchanged.
 
 ## 4.4.1 — 2026-11-29
 

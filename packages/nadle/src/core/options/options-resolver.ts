@@ -29,6 +29,7 @@ export class OptionsResolver {
 		logLevel: "log",
 		cleanCache: false,
 		showConfig: false,
+		strictNames: false,
 		maxCacheEntries: 5,
 		capabilities: false,
 		reporter: "default",
@@ -100,8 +101,12 @@ export class OptionsResolver {
 		return Os.availableParallelism();
 	}
 
-	private resolveTasks(project: Project, options: { tasks?: string[]; excludedTasks?: string[] }) {
-		const taskInputResolver = new TaskInputResolver(this.logger, this.taskRegistry.getTaskNameByWorkspace.bind(this.taskRegistry));
+	private resolveTasks(project: Project, options: { tasks?: string[]; strictNames?: boolean; excludedTasks?: string[] }) {
+		const taskInputResolver = new TaskInputResolver(
+			this.logger,
+			this.taskRegistry.getTaskNameByWorkspace.bind(this.taskRegistry),
+			options.strictNames
+		);
 
 		const excludedTasks = taskInputResolver.resolve(options.excludedTasks ?? [], project);
 		const excludedTaskIds = new Set(excludedTasks.map(ResolvedTask.getId));
