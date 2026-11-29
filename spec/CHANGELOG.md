@@ -8,6 +8,19 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.11.0 — 2026-11-29
+
+### Added
+
+- 04-execution: New "Interruption and Child Processes" section. When the run is interrupted or
+  terminated, the processes started by the built-in tasks are signalled as a group, the runner
+  waits a bounded time, ends what is left, and then ends by the received signal. No child process
+  outlives the runner.
+
+### Changed
+
+- 12-error-handling: Notes that an interruption is not reported as an error of the run.
+
 ## 4.10.0 — 2026-11-29
 
 ### Added
