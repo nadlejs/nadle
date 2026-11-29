@@ -134,6 +134,10 @@ not, and the run still fails with a non-zero exit code. See
 | `--help`    | `-h`  | Show help.           |
 | `--version` | `-v`  | Show version number. |
 
+The help text ends with one line for programs and agents: it names the machine-readable
+options (the agent reporter, JSON output, capabilities) and the address of the agent-facing
+documentation.
+
 ## Usage Errors
 
 A command line the parser cannot accept is a **usage error**: an unknown flag, a flag given an

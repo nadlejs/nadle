@@ -8,7 +8,8 @@
 		"build": "nadle build"
 	},
 	"files": [
-		"lib"
+		"lib",
+		"agent-guide.md"
 	],
 	"exports": {
 		".": {

@@ -95,6 +95,11 @@ Run it:
 npx nadle greet
 ```
 
+## For Coding Agents
+
+The package ships a short guide for coding agents: how to list tasks, run them with plain output and read
+cache verdicts. It is at [`node_modules/nadle/agent-guide.md`](./agent-guide.md) after installing.
+
 ## Nadle Builds Itself
 
 This repository uses Nadle as its own build system — see [`nadle.config.ts`](./nadle.config.ts) for a real-world example with caching, parallel execution, and monorepo task orchestration.
