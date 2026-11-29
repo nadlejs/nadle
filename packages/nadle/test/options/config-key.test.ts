@@ -10,11 +10,18 @@ describe("--config-key", () => {
 
 	it("should work with nested key", async () => {
 		const exec = createExec({ cwd: Path.join(fixturesDir, "pnpm-workspaces") });
-		await expectPass(exec`--show-config --config-key project.rootWorkspace.absolutePath`);
-		await expectPass(exec`--show-config --config-key project.workspaces[1]`);
-		await expectPass(exec`--show-config --config-key project.workspaces[1].id`);
-		await expectPass(exec`--show-config --config-key project.workspaces.1.id`);
-		await expectPass(exec`build --show-config --config-key tasks[0].taskId`);
+		// Spawn together, assert in order: five serial CLI starts overran the timeout under load.
+		const runs = [
+			exec`--show-config --config-key project.rootWorkspace.absolutePath`,
+			exec`--show-config --config-key project.workspaces[1]`,
+			exec`--show-config --config-key project.workspaces[1].id`,
+			exec`--show-config --config-key project.workspaces.1.id`,
+			exec`build --show-config --config-key tasks[0].taskId`
+		];
+
+		for (const run of runs) {
+			await expectPass(run);
+		}
 	});
 
 	it("should have no effect if not specified any value", async () => {
