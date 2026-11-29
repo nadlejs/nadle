@@ -226,8 +226,8 @@ export class DefaultReporter implements Listener {
 		this.renderer.finish();
 		this.context.logger.info("Execution failed");
 
-		// `--json` promises one JSON document on stdout; the failure travels as the structured record.
-		if (this.context.options.json) {
+		// A read command under `--json` owns stdout for its one document; an execution already routes this to stderr.
+		if (this.context.options.json && !this.context.state.structuredRun) {
 			return;
 		}
 

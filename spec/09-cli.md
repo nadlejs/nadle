@@ -223,9 +223,11 @@ ignoring command and its exit code are unchanged):
 | `--explain` | An object describing one task: its `label`, whether it was `requestedDirectly`, the `pullPaths` that transitively request it, its `dependents`, its `dependencies` and `transitiveDependencies` (labels), declared `inputs`, and whether caching is enabled. |
 | `--doctor` | An object with `checks` (each with `status`, `message`, and, when it concerns a task, `task` and `suggestions`) and a `summary` of the `checks`, `warnings` and `errors` counts. The exit code is unchanged. |
 
-When the command fails under `--json`, standard output carries no failure banner; the failure
-is reported by the structured error record on the error stream (see Error Handling —
-Structured Error Output).
+When a command fails under `--json`, its failure is also reported as the structured error
+record on the error stream (see Error Handling — Structured Error Output). The record never
+goes to standard output, which carries only the command's document, or nothing when the
+command failed before producing one; a read command that fails prints no failure banner or
+hint on standard output.
 
 `--show-config` and `--config-key` already emit JSON and are unaffected by `--json`.
 

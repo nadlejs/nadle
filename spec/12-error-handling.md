@@ -154,6 +154,8 @@ A run with a single failed task omits `failed`, so its record is unchanged.
 
 Rules:
 
+- The record is never written to standard output, so under `--json` standard output still
+  carries exactly one document or nothing.
 - Exactly one structured record is emitted per failure, on the error stream,
   independent of any human-readable output already produced.
 - A non-NadleError failure reports `errorCode` `1` and an `errorType` reflecting
