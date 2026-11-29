@@ -4,6 +4,8 @@ export type { Project, Workspace, RootWorkspace, PackageJson } from "./types.js"
 // Discovery
 export { discoverProject, locateConfigFiles, resolveCurrentWorkspaceId } from "./project-discovery.js";
 
+export { countDeclaredWorkspaces } from "./workspaces-field.js";
+
 // Helpers
 export { getAllWorkspaces, getWorkspaceById, getWorkspaceByLabelOrId, configureProject } from "./project-helpers.js";
 
