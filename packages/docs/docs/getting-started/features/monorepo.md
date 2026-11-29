@@ -26,7 +26,8 @@ Each workspace is treated as a distinct unit, with its own configuration and tas
 
 Nadle provides flexible ways to run and resolve tasks:
 
-- Reference tasks by workspace [ID](../../concepts/workspace.md#identifier), relative path, or [alias](../../concepts/workspace.md#labels-and-aliases).
+- Reference tasks by workspace [ID](../../concepts/workspace.md#identifier), relative path, [alias](../../concepts/workspace.md#labels-and-aliases), package name (`b:build`), or a unique path suffix (`ui:build` for `packages:ui`). An ambiguous suffix fails and lists the candidates.
+- Put `*` in the workspace part to select several workspaces: `*:build` runs `build` in every workspace that has it, and `packages:*:test` in every workspace under `packages`. The root workspace is never matched by a wildcard.
 - Use the format `<workspace>:<task>` to run a task in a specific workspace (see [Task Identifier](../../concepts/task.md#identifier)).
 - If a task is not found in the current workspace, Nadle falls back to the root workspace (see [Task Resolution](../../concepts/task.md#rules)).
 - Running a task at the root that only sub-workspaces register (for example `nadle test`) runs it in each of them (see [Root Workspace](../../concepts/workspace.md#root-workspace)).
@@ -53,6 +54,10 @@ nadle build
 
 # Run a task in a specific workspace
 nadle workspace-a:deploy
+
+# Address the workspace by package name, or run a task in every workspace that has it
+nadle @scope/workspace-a:deploy
+nadle "*:deploy"
 
 # Exclude a task in a workspace
 nadle build --exclude workspace-b:build

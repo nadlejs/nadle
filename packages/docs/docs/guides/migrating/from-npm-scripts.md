@@ -171,6 +171,21 @@ the family without editing a list. Quote the pattern so the shell does not expan
 Nothing resolves the colon form (`nadle lint:format` reads `lint` as a workspace), so update
 CI configs and docs that use the old names.
 
+## Filtering workspaces
+
+`pnpm -F` selects workspaces by package name or path. Nadle takes the same selectors in the
+workspace part of a task reference. Quote a pattern so the shell does not expand it.
+
+| pnpm                                    | Nadle                                                |
+| --------------------------------------- | ---------------------------------------------------- |
+| `pnpm -F b build`                       | `nadle b:build` (package name or unique suffix)      |
+| `pnpm -F @scope/b build`                | `nadle @scope/b:build`                               |
+| `pnpm -r --filter "./packages/*" build` | `nadle "packages:*:build"`                           |
+| `pnpm -r build`                         | `nadle "*:build"` (every workspace that has `build`) |
+
+An ambiguous suffix (two workspaces ending in `core`) lists the candidates and fails; use
+the full id. Dependency filters such as `--filter b...` have no equivalent.
+
 ## Flags typed after `pnpm <script>`
 
 Once a script is a nadle invocation, anything you type after the script name is appended to
