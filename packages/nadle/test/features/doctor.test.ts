@@ -1,3 +1,5 @@
+import Path from "node:path";
+
 import { it, expect, describe } from "vite-plus/test";
 import { settle, config, fixture, withGeneratedFixture } from "setup";
 
@@ -74,7 +76,7 @@ describe.concurrent("doctor", () => {
 
 				expect(exitCode).toBe(0);
 				expect(stdout).toContain('input file "src/a.txt" which does not exist');
-				expect(stdout).toContain("sub/src/a.txt");
+				expect(stdout).toContain(Path.join("sub", "src", "a.txt"));
 				expect(stdout).toContain("sub");
 			},
 			files: fixture()
