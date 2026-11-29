@@ -8,6 +8,12 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.17.0 — 2026-11-29
+
+- 09-cli: `--since-dependents` also selects workspaces that depend, transitively, on a workspace
+  with changed files. Root changes and root-task fan-out are specified, and the dry run states the
+  base ref and the reason per workspace (human and `--json` `since` object).
+
 ## 4.16.1 — 2026-11-29
 
 - 05-caching: After restore-from-cache a task contributes the fingerprint of the restored entry to
