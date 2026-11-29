@@ -13,12 +13,12 @@ Nadle provides a Language Server (LSP) that brings intelligent editing features 
 
 The LSP validates your config file in real time and reports errors as you type:
 
-- **Invalid task names**: Task names must start with a lowercase letter, contain only lowercase letters, numbers, and hyphens, and must not end with a hyphen. Invalid names are underlined with an error.
+- **Invalid task names**: Task names must start with a letter, contain only letters, numbers, and hyphens, and must not end with a hyphen (`my-task` and `myTask` are both valid). Invalid names are underlined with an error.
 - **Duplicate task names**: If two `tasks.register()` calls use the same name, the duplicate is flagged.
 - **Unresolved dependencies**: If a `dependsOn` reference points to a task that is not registered in the same file, a warning appears.
 
 ```ts
-tasks.register("My-Task", ...); // Error: invalid task name
+tasks.register("my_task", ...); // Error: invalid task name
 tasks.register("build", ...);
 tasks.register("build", ...); // Error: duplicate task name
 
