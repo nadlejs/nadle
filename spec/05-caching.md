@@ -72,7 +72,8 @@ Cache validation produces exactly one of five results:
 7. Read the latest run metadata.
 8. Compute current output fingerprints.
 9. If the latest run's cache key matches AND output fingerprints match, return `up-to-date`.
-10. Otherwise, return `restore-from-cache`.
+10. Otherwise, return `restore-from-cache`. A declared output file that no longer exists on disk
+    has no fingerprint, so it counts as a mismatch here rather than as an error.
 
 Under verdict caching, steps 8-10 are replaced by: return `up-to-date` if the latest run's
 cache key matches, and `cache-miss` otherwise. `restore-from-cache` never occurs for a

@@ -82,12 +82,7 @@ export class CacheValidator {
 			return this.validateVerdict(latestRunMetadata, cacheQuery, inputsFingerprints);
 		}
 
-		const outputHashes = hashObject(
-			await FileFingerprints.compute({
-				workingDir: this.context.workingDir,
-				declarations: MaybeArray.toArray(this.taskConfiguration.outputs!)
-			})
-		);
+		const outputHashes = await this.computeCurrentOutputsHash();
 
 		if (latestRunMetadata.cacheKey === cacheQuery.cacheKey && latestRunMetadata.outputsFingerprint === outputHashes) {
 			return { result: "up-to-date", outputsFingerprint: latestRunMetadata.outputsFingerprint };
@@ -99,6 +94,24 @@ export class CacheValidator {
 			outputsFingerprint: latestRunMetadata.outputsFingerprint,
 			restore: () => this.cacheManager.restoreOutputs(cacheQuery)
 		};
+	}
+
+	/** A declared file output that is gone has no hash: null makes the caller restore it. */
+	private async computeCurrentOutputsHash(): Promise<string | null> {
+		try {
+			return hashObject(
+				await FileFingerprints.compute({
+					workingDir: this.context.workingDir,
+					declarations: MaybeArray.toArray(this.taskConfiguration.outputs!)
+				})
+			);
+		} catch (error) {
+			if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+				return null;
+			}
+
+			throw error;
+		}
 	}
 
 	/**
