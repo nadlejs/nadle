@@ -62,6 +62,8 @@ export interface NadleCLIOptions extends NadleBaseOptions {
 	readonly continue?: boolean;
 	/** Fail on a task or workspace name that needs correcting instead of autocorrecting it. */
 	readonly strictNames?: boolean;
+	/** With `since`, also select the workspaces that depend, transitively, on a changed workspace. */
+	readonly sinceDependents?: boolean;
 	/** Print the task dependency graph instead of executing. "tree" (default) or "mermaid". */
 	readonly graph?: "tree" | "mermaid";
 	/** How task output lines are shown: "raw" as written, or "prefixed" with the task label. */

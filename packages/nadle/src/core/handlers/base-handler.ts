@@ -4,7 +4,7 @@ import { type ExecutionContext } from "../context.js";
 import { type Awaitable } from "../utilities/types.js";
 import { type Handler } from "../interfaces/handler.js";
 import { ResolvedTask } from "../interfaces/resolved-task.js";
-import { getChangedFiles, computeAffectedTasks } from "../engine/affected.js";
+import { getChangedFiles, selectWorkspaces, type WorkspaceReason, computeAffectedTasks } from "../engine/affected.js";
 
 export abstract class BaseHandler implements Handler {
 	public constructor(protected readonly context: ExecutionContext) {}
@@ -14,6 +14,9 @@ export abstract class BaseHandler implements Handler {
 
 	public abstract canHandle(): boolean;
 	public abstract handle(...args: unknown[]): Awaitable<void>;
+
+	/** Why each workspace was selected by `--since`; set by `filterAffected`. */
+	protected sinceReasons: ReadonlyMap<string, WorkspaceReason> = new Map();
 
 	protected get since(): string | undefined {
 		const { since } = this.context.options;
@@ -35,14 +38,20 @@ export abstract class BaseHandler implements Handler {
 
 		const changedFiles = await getChangedFiles(since, project.rootWorkspace.absolutePath);
 
-		const workspaceDirs = new Map(getAllWorkspaces(project).map((workspace) => [workspace.id, workspace.absolutePath]));
-
-		return computeAffectedTasks({
+		const workspaces = getAllWorkspaces(project);
+		const workspaceDirs = new Map(workspaces.map((workspace) => [workspace.id, workspace.absolutePath]));
+		const affectedInput = {
 			changedFiles,
 			workspaceDirs,
 			scheduledTasks: scheduler.scheduledTask,
-			getTransitiveDependencies: (taskId) => scheduler.getTransitiveDependencies(taskId),
-			getWorkspaceId: (taskId) => this.context.taskRegistry.getTaskById(taskId).workspaceId
-		});
+			includeDependents: this.context.options.sinceDependents,
+			getTransitiveDependencies: (taskId: string) => scheduler.getTransitiveDependencies(taskId),
+			getWorkspaceId: (taskId: string) => this.context.taskRegistry.getTaskById(taskId).workspaceId,
+			workspaceDependencies: new Map(workspaces.map((workspace) => [workspace.id, workspace.dependencies]))
+		};
+
+		this.sinceReasons = selectWorkspaces(affectedInput);
+
+		return computeAffectedTasks(affectedInput);
 	}
 }

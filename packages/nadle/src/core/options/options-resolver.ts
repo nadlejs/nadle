@@ -35,6 +35,7 @@ export class OptionsResolver {
 		maxCacheEntries: 5,
 		capabilities: false,
 		reporter: "default",
+		sinceDependents: false,
 		implicitDependencies: true,
 		excludedTasks: [] as string[],
 		passthroughArgs: [] as string[],

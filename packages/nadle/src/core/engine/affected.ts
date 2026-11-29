@@ -43,7 +43,12 @@ function gitErrorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : String(error);
 }
 
+/** Why a workspace is selected by `--since`. */
+export type WorkspaceReason = { readonly files: number; readonly kind: "changed" } | { readonly kind: "dependent"; readonly of: readonly string[] };
+
 interface AffectedInput {
+	/** Also select the workspaces that depend, transitively, on a changed workspace. */
+	readonly includeDependents?: boolean;
 	/** Absolute paths of files changed since the ref. */
 	readonly changedFiles: readonly string[];
 	/** Every task id in the scheduled graph (the requested roots, expanded, plus their dependencies). */
@@ -52,6 +57,8 @@ interface AffectedInput {
 	readonly workspaceDirs: ReadonlyMap<string, string>;
 	/** Workspace id a task belongs to. */
 	readonly getWorkspaceId: (taskId: string) => string;
+	/** Direct workspace dependencies per workspace id; with `includeDependents`, dependents of changed workspaces are selected too. */
+	readonly workspaceDependencies?: ReadonlyMap<string, readonly string[]>;
 	/** Transitive dependency task ids of a task (excluding itself). */
 	readonly getTransitiveDependencies: (taskId: string) => Iterable<string>;
 }
@@ -64,18 +71,18 @@ interface AffectedInput {
  * affected task. Pure — all project and scheduler lookups are injected.
  */
 export function computeAffectedTasks(input: AffectedInput): string[] {
-	const { changedFiles, scheduledTasks, getWorkspaceId, getTransitiveDependencies } = input;
+	const { scheduledTasks, getWorkspaceId, getTransitiveDependencies } = input;
 
-	const dirtyWorkspaces = dirtyWorkspaceIds(changedFiles, input.workspaceDirs);
+	const selected = selectWorkspaces(input);
 
-	if (dirtyWorkspaces.size === 0) {
+	if (selected.size === 0) {
 		return [];
 	}
 
 	const toRun = new Set<string>();
 
 	for (const taskId of scheduledTasks) {
-		if (dirtyWorkspaces.has(getWorkspaceId(taskId))) {
+		if (selected.has(getWorkspaceId(taskId))) {
 			toRun.add(taskId);
 
 			// A directly affected task still needs its dependencies to produce its inputs.
@@ -88,22 +95,75 @@ export function computeAffectedTasks(input: AffectedInput): string[] {
 	return [...toRun];
 }
 
-function dirtyWorkspaceIds(changedFiles: readonly string[], workspaceDirs: ReadonlyMap<string, string>): Set<string> {
-	// Most specific (longest path) first so a file in a nested package attributes to
-	// that package, not its ancestor root workspace.
-	const entries = [...workspaceDirs.entries()].sort(([, a], [, b]) => b.length - a.length);
-	const dirty = new Set<string>();
+/** The workspaces `--since` selects, each with the reason: changed files, or depending on a changed workspace. */
+export function selectWorkspaces(input: AffectedInput): Map<string, WorkspaceReason> {
+	const changed = changedFileCounts(input.changedFiles, input.workspaceDirs);
+	const reasons = new Map<string, WorkspaceReason>([...changed].map(([id, files]) => [id, { files, kind: "changed" }]));
 
-	for (const file of changedFiles) {
-		for (const [workspaceId, dir] of entries) {
-			if (isWithin(dir, file)) {
-				dirty.add(workspaceId);
-				break;
+	if (!input.includeDependents || !input.workspaceDependencies) {
+		return reasons;
+	}
+
+	const dependentsOf = reverseEdges(input.workspaceDependencies);
+
+	for (const origin of changed.keys()) {
+		for (const dependent of reachable(origin, dependentsOf)) {
+			const current = reasons.get(dependent);
+
+			if (current?.kind === "changed") {
+				continue;
+			}
+
+			reasons.set(dependent, { kind: "dependent", of: [...(current?.of ?? []), origin] });
+		}
+	}
+
+	return reasons;
+}
+
+function reverseEdges(dependencies: ReadonlyMap<string, readonly string[]>): Map<string, string[]> {
+	const dependents = new Map<string, string[]>();
+
+	for (const [workspaceId, upstreams] of dependencies) {
+		for (const upstream of upstreams) {
+			dependents.set(upstream, [...(dependents.get(upstream) ?? []), workspaceId]);
+		}
+	}
+
+	return dependents;
+}
+
+function reachable(start: string, edges: ReadonlyMap<string, readonly string[]>): Set<string> {
+	const seen = new Set<string>();
+	const queue = [start];
+
+	for (const current of queue) {
+		for (const next of edges.get(current) ?? []) {
+			if (next !== start && !seen.has(next)) {
+				seen.add(next);
+				queue.push(next);
 			}
 		}
 	}
 
-	return dirty;
+	return seen;
+}
+
+function changedFileCounts(changedFiles: readonly string[], workspaceDirs: ReadonlyMap<string, string>): Map<string, number> {
+	// Most specific (longest path) first so a file in a nested package attributes to
+	// that package, not its ancestor root workspace.
+	const entries = [...workspaceDirs.entries()].sort(([, a], [, b]) => b.length - a.length);
+	const counts = new Map<string, number>();
+
+	for (const file of changedFiles) {
+		const owner = entries.find(([, dir]) => isWithin(dir, file));
+
+		if (owner) {
+			counts.set(owner[0], (counts.get(owner[0]) ?? 0) + 1);
+		}
+	}
+
+	return counts;
 }
 
 function isWithin(dir: string, file: string): boolean {

@@ -2,7 +2,7 @@ import Path from "node:path";
 
 import { it, expect, describe } from "vite-plus/test";
 
-import { computeAffectedTasks } from "../../src/core/engine/affected.js";
+import { selectWorkspaces, computeAffectedTasks } from "../../src/core/engine/affected.js";
 
 const ROOT = Path.resolve("/repo");
 const PKG_A = Path.join(ROOT, "packages/a");
@@ -76,5 +76,39 @@ describe.concurrent("computeAffectedTasks", () => {
 
 	it("includes only the changed workspace's task in a multi-package change", () => {
 		expect(run([Path.join(PKG_C, "x.ts")])).toEqual(new Set(["c:build"]));
+	});
+
+	it("includes transitive dependents of a changed workspace when asked", () => {
+		const workspaceDependencies = new Map([
+			["a", []],
+			["b", ["a"]],
+			["c", ["b"]]
+		]);
+		const selected = computeAffectedTasks({
+			workspaceDirs,
+			workspaceDependencies,
+			includeDependents: true,
+			scheduledTasks: Object.keys(taskWorkspace),
+			changedFiles: [Path.join(PKG_A, "src/index.ts")],
+			getWorkspaceId: (taskId) => taskWorkspace[taskId],
+			getTransitiveDependencies: (taskId) => deps[taskId] ?? []
+		});
+
+		expect(new Set(selected)).toEqual(new Set(["a:build", "b:build", "c:build"]));
+	});
+
+	it("reports the changed file count and the changed origin of each dependent", () => {
+		const reasons = selectWorkspaces({
+			workspaceDirs,
+			scheduledTasks: [],
+			includeDependents: true,
+			getWorkspaceId: () => "",
+			getTransitiveDependencies: () => [],
+			workspaceDependencies: new Map([["b", ["a"]]]),
+			changedFiles: [Path.join(PKG_A, "x.ts"), Path.join(PKG_A, "y.ts")]
+		});
+
+		expect(reasons.get("a")).toEqual({ files: 2, kind: "changed" });
+		expect(reasons.get("b")).toEqual({ of: ["a"], kind: "dependent" });
 	});
 });
