@@ -35,6 +35,7 @@ const config = {
 	ignoreWords: ["Hoang"],
 	words: [
 		"Cancelation",
+		"taskkill",
 		"chache",
 		"biuld",
 		"deplyo",

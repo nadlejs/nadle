@@ -13,6 +13,7 @@ import { type RunnerContext } from "../interfaces/task.js";
 import { CacheValidator } from "../caching/cache-validator.js";
 import { type NadleResolvedOptions } from "../options/types.js";
 import { CacheMissReason } from "../models/cache/cache-miss-reason.js";
+import { reportChildrenTo, type ChildMessage } from "./child-processes.js";
 import { type TaskEnv, type TaskConfiguration } from "../interfaces/task-configuration.js";
 
 // In a worker thread this is the real thread id (>= 1). In the main process
@@ -21,6 +22,7 @@ import { type TaskEnv, type TaskConfiguration } from "../interfaces/task-configu
 const threadId = WorkerThreads.threadId || 1;
 
 export type WorkerMessage =
+	| ChildMessage
 	| { readonly type: "start"; readonly threadId: number }
 	| { readonly type: "skipped"; readonly threadId: number }
 	| { readonly threadId: number; readonly type: "up-to-date"; readonly outputsFingerprint?: string }
@@ -111,6 +113,8 @@ export default async (params: WorkerParams): Promise<string | undefined> => {
 	}
 
 	const notify: Notifier = (message) => port.postMessage(message);
+
+	reportChildrenTo((message) => port.postMessage(message));
 
 	return runTask(nadle, params, notify);
 };

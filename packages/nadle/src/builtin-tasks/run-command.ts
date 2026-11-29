@@ -3,6 +3,7 @@ import { execa, parseCommandString } from "execa";
 import { type MaybeArray } from "../core/index.js";
 import { type RunnerContext } from "../core/interfaces/task.js";
 import { TaskExecutionError } from "../core/utilities/nadle-error.js";
+import { IS_WINDOWS, trackChild } from "../core/engine/child-processes.js";
 
 /**
  * Normalizes a task's `args` option: a string is split into arguments on spaces
@@ -71,8 +72,11 @@ export async function runCommand(context: RunnerContext, { args, command, doneMe
 		env: colorEnv(),
 		// Same lookup a package manager does, so tasks behave the same however nadle was started.
 		preferLocal: true,
+		// Own process group, so a signal to nadle can reach the whole tree; Windows would open a console.
+		detached: !IS_WINDOWS,
 		cwd: context.workingDir
 	});
+	const untrack = trackChild(subprocess.pid);
 	const output = createLineBuffer((text) => context.logger.log(text));
 
 	subprocess.all?.on("data", (chunk) => {
@@ -82,6 +86,7 @@ export async function runCommand(context: RunnerContext, { args, command, doneMe
 	try {
 		await subprocess;
 	} catch (error) {
+		untrack();
 		output.flush();
 
 		const exitCode = (error as { exitCode?: number }).exitCode;
@@ -91,6 +96,7 @@ export async function runCommand(context: RunnerContext, { args, command, doneMe
 		});
 	}
 
+	untrack();
 	output.flush();
 	context.logger.info(doneMessage);
 }

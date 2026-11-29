@@ -3,6 +3,7 @@ import WorkerThreads from "node:worker_threads";
 import TinyPool from "tinypool";
 
 import { type Nadle } from "../nadle.js";
+import { recordChild, isChildMessage } from "./child-processes.js";
 import { runTask, type Notifier, type WorkerParams, type WorkerMessage } from "./worker.js";
 
 /**
@@ -41,6 +42,12 @@ export class PoolExecutor implements Executor {
 		});
 
 		poolPort.on("message", async (message: WorkerMessage) => {
+			if (isChildMessage(message)) {
+				recordChild(message);
+
+				return;
+			}
+
 			try {
 				await notify(message);
 			} finally {

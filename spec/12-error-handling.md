@@ -106,6 +106,12 @@ an unreadable `package.json` during project resolution) has no reporter to descr
 its message is written to the error stream, together with the stack when stacktrace display
 is on. The exit code stays `1`. A failure never exits without a message.
 
+### Signals
+
+An interrupt or termination signal received during execution is not a NadleError: Nadle
+stops its child processes (see [04 — Execution](./04-execution.md#interruption-and-child-processes))
+and then ends by the received signal, which is not changed to an error code.
+
 ## Known Error Types
 
 | Error                       | Message Pattern                                                                                                                                                                                                                                                                                                          | When Raised                                                        |
