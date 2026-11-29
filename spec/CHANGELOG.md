@@ -8,6 +8,13 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.8.1 — 2026-11-29
+
+### Changed
+
+- 12-error-handling: When an invalid task name contains a colon, the message explains that the
+  colon separates the workspace from the task name and suggests the dash form.
+
 ## 4.8.0 — 2026-11-29
 
 ### Added
