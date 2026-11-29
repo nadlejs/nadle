@@ -23,6 +23,7 @@ export class OptionsResolver {
 		cache: true,
 		watch: false,
 		doctor: false,
+		output: "raw",
 		summary: false,
 		continue: false,
 		parallel: false,

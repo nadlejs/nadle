@@ -94,11 +94,10 @@ describe.concurrent("--exclude", () => {
 			testFn: async ({ exec }) => {
 				const stdout = await getStdout(exec`task-A --exclude task-A-1 --dry-run`);
 
-				expect(stdout).toContain("RUN SUCCESSFUL");
 				expect(stdout).toContain("Execution plan");
 				expect(stdout).toContain("Task task-A-0");
 				expect(stdout).toContain("Task task-A-2");
-				expect(stdout).toContain("Task task-A\n");
+				expect(stdout).toMatch(/Task task-A$/m);
 				expect(stdout).not.toContain("Task task-A-1");
 			}
 		}));

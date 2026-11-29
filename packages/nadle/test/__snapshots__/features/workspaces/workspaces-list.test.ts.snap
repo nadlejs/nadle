@@ -17,9 +17,6 @@ Command: /ROOT/lib/cli.js --max-workers 1 --no-footer --list-workspaces
 │   ├── Workspace <Bold><Yellow>packages:one</Yellow></BoldDim> <Dim>(alias: one)</BoldDim>
 │   └── Workspace <Bold><Yellow>packages:two</Yellow></BoldDim>
 └── Workspace <Bold><Yellow>zero</Yellow></BoldDim>
-[log]
-<Bold><Green>RUN SUCCESSFUL</Green></BoldDim> in <Bold>{duration}</BoldDim>
-[log] <Bold>0</BoldDim> task executed
 `;
 
 exports[`workspaces > list > should list all nested workspaces 2 1`] = `
@@ -40,9 +37,6 @@ Command: /ROOT/lib/cli.js --max-workers 1 --no-footer --list-workspaces
 │   │   └── Workspace <Bold><Yellow>packages:one:oneAndAHalf</Yellow></BoldDim>
 │   └── Workspace <Bold><Yellow>packages:two</Yellow></BoldDim>
 └── Workspace <Bold><Yellow>zero</Yellow></BoldDim>
-[log]
-<Bold><Green>RUN SUCCESSFUL</Green></BoldDim> in <Bold>{duration}</BoldDim>
-[log] <Bold>0</BoldDim> task executed
 `;
 
 exports[`workspaces > list > should list all workspaces 1`] = `
@@ -59,7 +53,4 @@ Command: /ROOT/lib/cli.js --max-workers 1 --no-footer --list-workspaces
 [log] Root workspace <Bold><Yellow>root</Yellow></BoldDim>
 ├── Workspace <Bold><Yellow>packages:one</Yellow></BoldDim> <Dim>(alias: one)</BoldDim>
 └── Workspace <Bold><Yellow>packages:two</Yellow></BoldDim>
-[log]
-<Bold><Green>RUN SUCCESSFUL</Green></BoldDim> in <Bold>{duration}</BoldDim>
-[log] <Bold>0</BoldDim> task executed
 `;

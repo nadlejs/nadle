@@ -2,7 +2,7 @@ import Process from "node:process";
 
 import { getWorkspaceById, ROOT_WORKSPACE_ID, isRootWorkspaceId } from "@nadle/project-resolver";
 
-import { Handlers } from "./handlers/index.js";
+import { Messages } from "./utilities/messages.js";
 import { runWithInstance } from "./nadle-context.js";
 import { EventEmitter } from "./models/event-emitter.js";
 import { type Listener } from "./interfaces/listener.js";
@@ -20,6 +20,7 @@ import { type TaskIdentifier } from "./models/task-identifier.js";
 import { DefaultLogger } from "./interfaces/defaults/default-logger.js";
 import { FileOptionRegistry } from "./registration/file-option-registry.js";
 import { DefaultFileReader } from "./interfaces/defaults/default-file-reader.js";
+import { Handlers, JSON_HANDLERS, READ_ONLY_HANDLERS } from "./handlers/index.js";
 import { type NadleCLIOptions, type NadleResolvedOptions } from "./options/types.js";
 import { NadleError, ConfigurationError, TaskExecutionError, type StructuredError } from "./utilities/nadle-error.js";
 
@@ -155,6 +156,7 @@ export class Nadle implements ExecutionContext {
 
 				if (handler.canHandle()) {
 					this.logger.debug("Executing handler:", handler.name);
+					this.announceHandler(handler.name);
 					await handler.handle();
 
 					break;
@@ -188,6 +190,16 @@ export class Nadle implements ExecutionContext {
 		}
 
 		return this.cliOptions.stacktrace ? (error.stack ?? error.message) : error.message;
+	}
+
+	private announceHandler(handlerName: string): void {
+		if (this.#options?.json && !JSON_HANDLERS.has(handlerName)) {
+			this.logger.warn(Messages.JsonIgnored());
+		}
+
+		if (READ_ONLY_HANDLERS.has(handlerName)) {
+			this.updateState((state) => ({ ...state, readOnly: true }));
+		}
 	}
 
 	/**

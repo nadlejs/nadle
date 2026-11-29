@@ -18,7 +18,7 @@ describe("--dry-run", () => {
 				const stdout = await getStdout(exec`build --dry-run`);
 
 				expect(stdout).toContain("Execution plan");
-				expect(stdout).toContain("RUN SUCCESSFUL");
+				expect(stdout).toContain("Execution plan:");
 				expect(stdout).toContain("node");
 				expect(stdout).toContain("install");
 				expect(stdout).toContain("compile");

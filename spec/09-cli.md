@@ -119,9 +119,10 @@ not, and the run still fails with a non-zero exit code. See
 | `--cache-dir`    |       | string  | `<projectDir>/node_modules/.cache/nadle` | Directory to store cache results.                                                         |
 | `--log-level`    |       | string  | `"log"`                                  | Logging level. Choices: `error`, `log`, `info`, `debug`.                                  |
 | `--reporter`     |       | string  | `"default"`                              | Output reporter: a built-in (`default`/`agent`) or a plugin-registered reporter name.     |
+| `--output`       |       | string  | `"raw"`                                  | Task output lines: `raw` as written, or `prefixed` with the task label. See 13-reporting. |
 | `--min-workers`  |       | string  | `availableParallelism - 1`               | Minimum workers (integer or percentage).                                                  |
 | `--max-workers`  |       | string  | `availableParallelism - 1`               | Maximum workers (integer or percentage).                                                  |
-| `--footer`       |       | boolean | `!isCI && isTTY`                         | Enable the live progress footer during execution.                                         |
+| `--footer`       |       | boolean | on when a TTY and not CI                 | Enable the live progress footer during execution.                                         |
 | `--summary`      |       | boolean | `false`                                  | Print profiling insights at the end: slow-task table, critical path, cache-miss hotspots. |
 | `--strict-names` |       | boolean | `false`                                  | Require exact task and workspace names; fail with a suggestion instead of autocorrecting. |
 | `--why`          |       | boolean | `false`                                  | Explain each task's cache outcome (hit/miss and changes).                                 |
@@ -166,13 +167,21 @@ Once installed, pressing TAB completes:
 
 - **task names** — the labels of all tasks registered by the live configuration
   (discovered by loading the config, exactly as `--list` does), and
-- **option flags** — the known CLI flags.
+- **option flags** — the known CLI flags, offered when the word being completed starts with
+  `-` (hidden flags excluded), and
+- **option values** — the allowed values of an enumerated flag, offered when the word follows
+  that flag; task names are not offered there. A flag whose value is optional (a bare
+  `--graph`) offers both its values and task names.
 
 When the active shell can render a description alongside each candidate (such shells
 accept a `value:description` pairing), task completions carry the task's description so
 the menu shows the same context as `--list`. Tasks without a description, and shells
 that cannot display descriptions, complete to the bare task name. The description is the
-only annotation; no other metadata is attached.
+only annotation; no other metadata is attached. For a shell that uses the pairing, every
+candidate has the pairing separator escaped inside its name, whether or not it carries a
+description (task labels of workspace tasks contain it).
+
+`nadle completion --help` prints usage for the completion command, not the script.
 
 Completion discovers task names dynamically from the current project, so it always
 reflects the tasks actually defined. The completion command and the completion
@@ -190,7 +199,9 @@ When `--json` is set:
   no progress footer, no colors, and no trailing run summary.
 - The live progress footer is forced off regardless of its own default.
 
-`--json` applies to these commands; any other command ignores it:
+`--json` applies to these commands; any other command ignores it, with a one-line warning
+on the error stream naming the commands that support it (standard output, the output of the
+ignoring command and its exit code are unchanged):
 
 | Command             | JSON document                                                                                                                                                                                                           |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

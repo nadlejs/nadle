@@ -19,21 +19,54 @@ function isZshShell(): boolean {
 }
 
 function formatCompletion(completion: TaskCompletion, zsh: boolean): string {
-	if (zsh && completion.description) {
-		// `_describe` splits on the first unescaped colon; escape backslashes, then colons, in the name.
-		return `${completion.label.replace(/\\/g, "\\\\").replace(/:/g, "\\:")}:${completion.description}`;
+	if (!zsh) {
+		return completion.label;
 	}
 
-	return completion.label;
+	// `_describe` splits on the first unescaped colon, so every name needs its backslashes, then
+	// colons, escaped, described or not.
+	const name = completion.label.replace(/\\/g, "\\\\").replace(/:/g, "\\:");
+
+	return completion.description ? `${name}:${completion.description}` : name;
+}
+
+/** The enum-like flag the word being completed is a value for, e.g. `--log-level`. */
+function findChoiceFlagBeingCompleted(): { optionalValue: boolean } | undefined {
+	const words = Process.argv.slice(Process.argv.indexOf("--get-yargs-completions") + 1);
+	const previous = words.at(-2);
+
+	if (previous === undefined || !previous.startsWith("--")) {
+		return undefined;
+	}
+
+	const entry = Object.values(CLIOptions).find(({ key }) => key === previous.slice(2));
+	const choices = (entry?.options as { choices?: readonly string[] } | undefined)?.choices;
+
+	return choices === undefined ? undefined : { optionalValue: choices.includes("") };
+}
+
+type DefaultCompletions = (onCompleted?: (error: unknown, completions?: string[]) => void) => unknown;
+
+function completeFlags(defaultCompletions: DefaultCompletions): Promise<string[]> {
+	return new Promise((resolve) => {
+		defaultCompletions((_error, completions) => resolve((completions ?? []).filter(Boolean)));
+	});
 }
 
 // yargs completion callback signature is fixed (4 positional params).
 // eslint-disable-next-line max-params
-async function completeTaskNames(current: string, completionArgv: Record<string, unknown>, _filter: unknown, done: (completions: string[]) => void) {
-	// Only contribute task names when completing a positional, not an option value.
+async function completeTaskNames(
+	current: string,
+	completionArgv: Record<string, unknown>,
+	defaultCompletions: DefaultCompletions,
+	done: (completions: string[]) => void
+) {
+	// Flags and enum flag values come from yargs; only a positional gets task names.
 	// Do NOT re-read `parser.argv` here — that re-enters this callback and recurses.
-	if (current.startsWith("-")) {
-		done([]);
+	const choiceFlag = findChoiceFlagBeingCompleted();
+
+	if (current.startsWith("-") || (choiceFlag && !choiceFlag.optionalValue)) {
+		done(await completeFlags(defaultCompletions));
 
 		return;
 	}
@@ -44,11 +77,33 @@ async function completeTaskNames(current: string, completionArgv: Record<string,
 		).getTaskCompletions();
 		const zsh = isZshShell();
 
-		done(completions.map((completion) => formatCompletion(completion, zsh)));
+		const tasks = completions.map((completion) => formatCompletion(completion, zsh));
+
+		done(choiceFlag ? [...(await completeFlags(defaultCompletions)), ...tasks] : tasks);
 	} catch {
 		// Completion must never surface errors; fall back to no task suggestions.
 		done([]);
 	}
+}
+
+const COMPLETION_HELP = [
+	"nadle completion",
+	"",
+	"Print a shell completion script (bash/zsh/fish) to standard output.",
+	"",
+	"Install it by appending the output to your shell profile, then reload the shell:",
+	"",
+	"  nadle completion >> ~/.zshrc   # or ~/.bashrc, or your fish config",
+	"",
+	"TAB then completes option flags, the values of enum flags, and task names."
+].join("\n");
+
+const rawArgs = hideBin(Process.argv);
+
+// yargs prints the script for any `completion` invocation, even with --help.
+if (rawArgs.includes("completion") && rawArgs.some((arg) => arg === "--help" || arg === "-h")) {
+	Process.stdout.write(`${COMPLETION_HELP}\n`);
+	Process.exit(0);
 }
 
 const parser = yargs(hideBin(Process.argv))
@@ -66,6 +121,7 @@ const parser = yargs(hideBin(Process.argv))
 		[CLIOptions.dryRun.key]: CLIOptions.dryRun.options,
 		[CLIOptions.footer.key]: CLIOptions.footer.options,
 		[CLIOptions.doctor.key]: CLIOptions.doctor.options,
+		[CLIOptions.output.key]: CLIOptions.output.options,
 		[CLIOptions.explain.key]: CLIOptions.explain.options,
 		[CLIOptions.exclude.key]: CLIOptions.exclude.options,
 		[CLIOptions.noCache.key]: CLIOptions.noCache.options,
@@ -99,6 +155,7 @@ const parser = yargs(hideBin(Process.argv))
 			CLIOptions.cleanCache.key,
 			CLIOptions.list.key,
 			CLIOptions.listWorkspaces.key,
+			CLIOptions.graph.key,
 			CLIOptions.dryRun.key,
 			CLIOptions.watch.key,
 			CLIOptions.explain.key,
@@ -121,6 +178,8 @@ const parser = yargs(hideBin(Process.argv))
 			CLIOptions.minWorkers.key,
 			CLIOptions.maxWorkers.key,
 			CLIOptions.footer.key,
+			CLIOptions.output.key,
+			CLIOptions.reporter.key,
 			CLIOptions.summary.key,
 			CLIOptions.why.key,
 			CLIOptions.strictNames.key

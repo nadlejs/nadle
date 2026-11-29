@@ -24,6 +24,8 @@ export const Messages = {
 
 	NoTasksAffected: (ref: string) => `No requested tasks were affected by changes since ${highlight(ref)}. Nothing to run.`,
 	CycleDetected: (cyclePath: string) => `Cycle detected in task ${cyclePath}. Please resolve the cycle before executing tasks.`,
+	JsonIgnored: () =>
+		`${highlight("--json")} only applies to --list, --list-workspaces, --dry-run, --graph and --explain; it is ignored for this run.`,
 	DuplicatedTaskName: (taskName: string, workspaceId: string) =>
 		`Task ${highlight(taskName)} already registered in workspace ${highlight(workspaceId)}`,
 	NoTasksFound: () =>

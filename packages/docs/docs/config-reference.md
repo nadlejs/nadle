@@ -255,7 +255,7 @@ while still respecting their configured dependencies—unless a later task is a 
 ### `footer`
 
 - **Type:** `boolean`
-- **Default:** `!isCI && isTTY`
+- **Default:** on when output is a TTY and not CI
 - **CLI:** `--footer`, `--no-footer`
 
 Displays real-time progress information during task execution.

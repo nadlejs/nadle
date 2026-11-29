@@ -157,7 +157,7 @@ describe("basic", () => {
 			withGeneratedFixture({
 				files: abcFiles,
 				testFn: async ({ exec }) => {
-					await expect(getStdout(exec`task-A task-B --dry-run`)).resolves.toContain("RUN SUCCESSFUL");
+					await expect(getStdout(exec`task-A task-B --dry-run`)).resolves.toContain("Execution plan:");
 				}
 			}));
 
@@ -165,7 +165,7 @@ describe("basic", () => {
 			withGeneratedFixture({
 				files: abcFiles,
 				testFn: async ({ exec }) => {
-					await expect(getStdout(exec`task-B task-A --dry-run`)).resolves.toContain("RUN SUCCESSFUL");
+					await expect(getStdout(exec`task-B task-A --dry-run`)).resolves.toContain("Execution plan:");
 				}
 			}));
 
@@ -173,7 +173,7 @@ describe("basic", () => {
 			withGeneratedFixture({
 				files: abcFiles,
 				testFn: async ({ exec }) => {
-					await expect(getStdout(exec`task-B task-A-2 task-A --dry-run`)).resolves.toContain("RUN SUCCESSFUL");
+					await expect(getStdout(exec`task-B task-A-2 task-A --dry-run`)).resolves.toContain("Execution plan:");
 				}
 			}));
 
@@ -181,7 +181,7 @@ describe("basic", () => {
 			withGeneratedFixture({
 				files: abcFiles,
 				testFn: async ({ exec }) => {
-					await expect(getStdout(exec`task-A-1 task-A-0 task-A-2 task-A --dry-run`)).resolves.toContain("RUN SUCCESSFUL");
+					await expect(getStdout(exec`task-A-1 task-A-0 task-A-2 task-A --dry-run`)).resolves.toContain("Execution plan:");
 				}
 			}));
 
@@ -189,7 +189,7 @@ describe("basic", () => {
 			withGeneratedFixture({
 				files: abcFiles,
 				testFn: async ({ exec }) => {
-					await expect(getStdout(exec`task-C task-A --dry-run`)).resolves.toContain("RUN SUCCESSFUL");
+					await expect(getStdout(exec`task-C task-A --dry-run`)).resolves.toContain("Execution plan:");
 				}
 			}));
 
@@ -197,7 +197,7 @@ describe("basic", () => {
 			withGeneratedFixture({
 				files: abcFiles,
 				testFn: async ({ exec }) => {
-					await expect(getStdout(exec`task-B task-C --dry-run`)).resolves.toContain("RUN SUCCESSFUL");
+					await expect(getStdout(exec`task-B task-C --dry-run`)).resolves.toContain("Execution plan:");
 				}
 			}));
 
@@ -205,7 +205,7 @@ describe("basic", () => {
 			withGeneratedFixture({
 				files: abcFiles,
 				testFn: async ({ exec }) => {
-					await expect(getStdout(exec`task-A-1 task-B task-C --dry-run`)).resolves.toContain("RUN SUCCESSFUL");
+					await expect(getStdout(exec`task-A-1 task-B task-C --dry-run`)).resolves.toContain("Execution plan:");
 				}
 			}));
 
@@ -213,7 +213,7 @@ describe("basic", () => {
 			withGeneratedFixture({
 				files: abcFiles,
 				testFn: async ({ exec }) => {
-					await expect(getStdout(exec`task-B-2 task-A-1 task-B task-C --dry-run`)).resolves.toContain("RUN SUCCESSFUL");
+					await expect(getStdout(exec`task-B-2 task-A-1 task-B task-C --dry-run`)).resolves.toContain("Execution plan:");
 				}
 			}));
 	});

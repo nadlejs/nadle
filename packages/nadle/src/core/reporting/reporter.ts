@@ -195,7 +195,7 @@ export class DefaultReporter implements Listener {
 			return;
 		}
 
-		if (this.context.state.nothingToRun) {
+		if (this.context.state.nothingToRun || this.context.state.readOnly) {
 			return;
 		}
 

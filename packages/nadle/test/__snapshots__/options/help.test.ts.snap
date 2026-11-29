@@ -25,6 +25,8 @@ Execution options:
                          specify a custom location                        [boolean] [default: false]
   -l, --list             List all available tasks                         [boolean] [default: false]
       --list-workspaces  List all available workspaces                    [boolean] [default: false]
+      --graph            Print the task dependency graph instead of executing (tree or mermaid)
+                                                           [string] [choices: "", "tree", "mermaid"]
   -m, --dry-run          Run specified tasks in dry run mode              [boolean] [default: false]
   -w, --watch            Re-run the requested tasks when their inputs change
                                                                           [boolean] [default: false]
@@ -51,11 +53,15 @@ General options:
       --log-level     Set the logging level
                                   [string] [choices: "error", "log", "info", "debug"] [default: log]
       --min-workers   Minimum number of workers (integer or percentage)
-                                                   [string] [default: Os.availableParallelism() - 1]
+                                                          [string] [default: number of CPUs minus 1]
       --max-workers   Maximum number of workers (integer or percentage)
-                                                   [string] [default: Os.availableParallelism() - 1]
+                                                          [string] [default: number of CPUs minus 1]
       --footer        Enables the in-progress summary footer during task execution
-                                                                 [boolean] [default: !isCI && isTTY]
+                                                       [boolean] [default: on when a TTY and not CI]
+      --output        How task output lines are shown: 'raw' as written, or 'prefixed' with the task
+                      label on every line       [string] [choices: "raw", "prefixed"] [default: raw]
+      --reporter      Output reporter: a built-in ('default'/'agent') or a plugin-registered
+                      reporter name                                      [string] [default: default]
       --summary       Print a summary at the end of the run: task durations, critical path, and
                       cache-miss hotspots                                 [boolean] [default: false]
       --why           Explain each task's cache outcome (hit/miss and what changed)
@@ -66,12 +72,6 @@ General options:
 Miscellaneous options:
   -h, --help     Show this help                                                            [boolean]
   -v, --version  Show version number                                                       [boolean]
-
-Options:
-      --graph     Print the task dependency graph instead of executing (tree or mermaid)
-                                                           [string] [choices: "", "tree", "mermaid"]
-      --reporter  Output reporter: a built-in ('default'/'agent') or a plugin-registered reporter
-                  name                                                   [string] [default: default]
 
 Examples:
   nadle test -- -u  Run the test task, passing -u through to its underlying command
