@@ -18,7 +18,7 @@ Nx describes work as **targets** on projects, configured in `project.json` (per 
 | `dependsOn: ["^build"]` (project deps)        | implicit: upstream [workspace](../../concepts/workspace.md) tasks of the same name run first                             |
 | `dependsOn: ["build"]` (same project)         | `dependsOn: ["build"]`                                                                                                   |
 | `inputs` / `outputs` (caching)                | [`inputs`](../configuring-task.md) / [`outputs`](../configuring-task.md)                                                 |
-| Nx Cloud / remote cache                       | none: the cache is local only, in `--cache-dir`                                                                          |
+| Nx Cloud / remote cache                       | none: the cache is local only, in `--cache-dir` (see [Remote cache](../ci.md#remote-cache))                              |
 | project = a directory with `project.json`     | a [workspace](../../concepts/workspace.md)                                                                               |
 | `nx run app:build` / `nx build app`           | `nadle packages:app:build` (the workspace ID is its path; see [aliases](../../concepts/workspace.md#labels-and-aliases)) |
 | `nx run-many -t build`                        | `nadle build`, see [Run a task across all workspaces](#run-a-task-across-all-workspaces)                                 |
@@ -120,6 +120,26 @@ Two behaviours differ from what the table suggests:
   explicitly when you need to leave one out.
 - `--since <ref>` filters the tasks you request; a dependent workspace is not added because its
   dependency changed. Request every task you want considered, as above.
+
+## Behaviours to check
+
+These are the points that most often surprise someone arriving from Nx.
+
+- **Environment variables.** Nx's environment-variable inputs have no counterpart. Nadle hashes only a task's `env` map, not the ambient
+  environment. Copy a variable into `env` to make it count; see [`env`](../configuring-task.md#env) and
+  the [cache key](../configuring-task.md#cache-key).
+- **Remote cache.** There is none. Restore the cache directory with your CI cache instead; see
+  [Remote cache](../ci.md#remote-cache).
+- **Affected-only CI.** [`--since`](../ci.md#affected-only-runs) with a ref, with a recipe for pull requests.
+- **No shell.** `ExecTask` does not expand globs: `args: ["*.json"]` reaches the program as the literal
+  text `*.json`. Pass the pattern quoted to a tool that expands it itself, or wrap a package script with
+  `NpmTask`, which runs it through the shell. See [Migrating from npm Scripts](./from-npm-scripts.md#commands-run-without-a-shell).
+- **Paths.** `inputs`, `outputs` and the command's current directory resolve against the task's
+  [`workingDir`](../configuring-task.md#workingdir), by default its workspace directory.
+- **Implicit edges.** The workspace edge applies to every same-named task, and a failed upstream task blocks
+  its dependents. Opt out per task with [`implicitDependencies: false`](../configuring-task.md#implicitdependencies).
+- **Sequential by default.** `nadle a b` runs `a`, then `b`. Add [`--parallel`](../../config-reference.md#parallel) to run them together.
+- **Quiet runs.** No option hides the output of successful tasks only; see [`logLevel`](../../config-reference.md#loglevel).
 
 ## Migrate with an agent
 

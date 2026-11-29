@@ -50,6 +50,30 @@ which includes the implicit `lib:build` edge above. Without that edge, or for fi
 as outputs, list them in `inputs` (see [`inputs`](../../guides/configuring-task.md#inputs)), and add a
 `dependsOn` so the producing task runs first.
 
+## Config Files in Workspaces
+
+A workspace that needs its own tasks has its own config file next to its `package.json`. A task
+registered in the root config belongs to the root workspace; Nadle does not register one task for
+every workspace from the root file.
+
+A config file may be `nadle.config.mts`. Nadle finds it like the other extensions. Use it when a
+package `tsconfig` includes `*.config.ts`: that pattern does not match `.mts`, so the config file and
+what it imports stay out of the package's compile.
+
+Tools that look for unused code see a config file that nothing imports. With knip, declare the
+files as entry points; this also marks the `nadle` dependency as used:
+
+```json
+{
+	"workspaces": {
+		".": { "entry": ["nadle.config.{js,mjs,ts,mts}"] },
+		"packages/*": { "entry": ["nadle.config.{js,mjs,ts,mts}"] }
+	}
+}
+```
+
+The [ESLint plugin](../../guides/eslint-plugin.md) scopes its rules to `nadle.config.*`, which covers `.mts`.
+
 ## Aliasing Workspaces
 
 Define aliases in your Nadle config to simplify workspace references. See [Labels and Aliases](../../concepts/workspace.md#labels-and-aliases) for configuration examples and usage.
