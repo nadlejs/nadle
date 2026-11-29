@@ -22,7 +22,8 @@ hand to a coding agent to do the conversion for you.
 | workspace scripts (`npm run build -w pkg`) | a per-[workspace](../../concepts/workspace.md) task, run as `nadle pkg:build` |
 | recursive scripts (`pnpm -r test`)         | `nadle test` at the root runs `test` in every workspace that registers it     |
 
-To migrate gradually instead, see [Move one script at a time](#move-one-script-at-a-time).
+To migrate gradually instead, see [Adopt Nadle gradually](../adopting-gradually.md) and
+[Move one script at a time](#move-one-script-at-a-time).
 
 The big shift: chains and `pre`/`post` hooks become **declared dependencies** instead of
 shell `&&`. Nadle then schedules them, runs each at most once, and caches results.
@@ -127,9 +128,10 @@ Task names cannot contain a colon, because it separates workspaces, so `build:do
 A wrapped script whose `pre`/`post` hooks the package manager runs is not linked to them,
 so they are not run twice.
 
-The scaffolder never edits `package.json`. To point a script at nadle later, change it by hand,
-for example `"build": "nadle build"`, once the task no longer wraps that same script (a wrapper
-that calls `npm run build` would call itself).
+With `--wrap` it wraps every script and converts nothing. It edits `package.json` only with
+`--rewrite-scripts`, which points natively converted scripts at nadle (`"build": "nadle build"`)
+after printing the diff, and never a wrapped one (a wrapper that calls `npm run build` would call
+itself). See [Adopt Nadle gradually](../adopting-gradually.md).
 
 ## Scripts with colons
 

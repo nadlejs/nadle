@@ -102,6 +102,10 @@
 				"text": "Using Nadle in CI"
 			},
 			{
+				"link": "/docs/guides/adopting-gradually",
+				"text": "Adopt Nadle Gradually"
+			},
+			{
 				"collapsed": true,
 				"text": "Migrating",
 				"items": [

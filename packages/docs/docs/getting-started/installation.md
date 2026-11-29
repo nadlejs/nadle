@@ -40,6 +40,9 @@ scripts in your `package.json` into tasks, and writes a `nadle.config.ts`. Pass 
 prompts. When it finishes it prints the command that starts your first run, such as
 `npx nadle build` with npm, `pnpm nadle build` with pnpm or `yarn nadle build` with yarn.
 
+To keep your scripts as they are, run it with `--wrap`: every script becomes a task that runs it,
+and you convert them one at a time. See [Adopt Nadle gradually](../guides/adopting-gradually.md).
+
 ## Manual Install
 
 You can also install Nadle yourself with your preferred package manager:
