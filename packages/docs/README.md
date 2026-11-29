@@ -19,5 +19,5 @@ VitePress runs on vite 5 here (see the `vitepress>vite` override in `pnpm-worksp
 vite override its build exits 0 but omits the per-page chunks. `scripts/check-chunks.ts` fails the build if a page
 references a JS file that was not emitted.
 
-Netlify runs `nadle packages:docs:buildSite` and publishes `.vitepress/dist` (see `netlify.toml`, which also
+Netlify runs `nadle packages:docs:buildSite --no-cache` and publishes `.vitepress/dist` (see `netlify.toml`, which also
 redirects URLs of the previous site that no longer exist).
