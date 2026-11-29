@@ -119,6 +119,7 @@ not, and the run still fails with a non-zero exit code. See
 | `--cache-dir`    |       | string  | `<projectDir>/node_modules/.cache/nadle` | Directory to store cache results.                                                         |
 | `--log-level`    |       | string  | `"log"`                                  | Logging level. Choices: `error`, `log`, `info`, `debug`.                                  |
 | `--reporter`     |       | string  | `"default"`                              | Output reporter: a built-in (`default`/`agent`) or a plugin-registered reporter name.     |
+| `--output`       |       | string  | `"raw"`                                  | Task output lines: `raw` as written, or `prefixed` with the task label. See 13-reporting. |
 | `--min-workers`  |       | string  | `availableParallelism - 1`               | Minimum workers (integer or percentage).                                                  |
 | `--max-workers`  |       | string  | `availableParallelism - 1`               | Maximum workers (integer or percentage).                                                  |
 | `--footer`       |       | boolean | on when a TTY and not CI                 | Enable the live progress footer during execution.                                         |

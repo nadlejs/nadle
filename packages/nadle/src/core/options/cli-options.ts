@@ -147,6 +147,15 @@ export const CLIOptions = {
 			description: "Enables the in-progress summary footer during task execution"
 		}
 	},
+	output: {
+		key: "output",
+		options: {
+			type: "string",
+			defaultDescription: "raw",
+			choices: ["raw", "prefixed"] as const,
+			description: "How task output lines are shown: 'raw' as written, or 'prefixed' with the task label on every line"
+		}
+	},
 	reporter: {
 		key: "reporter",
 		options: {

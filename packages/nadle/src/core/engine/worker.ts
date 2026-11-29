@@ -7,6 +7,7 @@ import { getWorkspaceById } from "@nadle/project-resolver";
 import { Nadle } from "../nadle.js";
 import { runWithRetries } from "./task-runner.js";
 import { bindObject } from "../utilities/utils.js";
+import { withTaskPrefix } from "./prefixed-logger.js";
 import { withPlainOutput } from "./plain-output-env.js";
 import { explainCacheOutcome } from "./explain-cache.js";
 import { type RunnerContext } from "../interfaces/task.js";
@@ -67,10 +68,13 @@ export async function runTask(
 	const requested = options.tasks.some((resolvedTask) => resolvedTask.taskId === taskId);
 	const passthroughArgs = requested ? options.passthroughArgs : [];
 
+	const boundLogger = bindObject(nadle.logger, ["error", "warn", "log", "info", "debug", "getColumns"]);
+	const taskLogger = options.output === "prefixed" ? withTaskPrefix(boundLogger, task.label) : boundLogger;
+
 	const context: RunnerContext = {
 		workingDir,
 		passthroughArgs,
-		logger: bindObject(nadle.logger, ["error", "warn", "log", "info", "debug", "getColumns"])
+		logger: taskLogger
 	};
 	const taskOptions = typeof task.optionsResolver === "function" ? task.optionsResolver(context) : task.optionsResolver;
 

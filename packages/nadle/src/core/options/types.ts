@@ -64,6 +64,8 @@ export interface NadleCLIOptions extends NadleBaseOptions {
 	readonly strictNames?: boolean;
 	/** Print the task dependency graph instead of executing. "tree" (default) or "mermaid". */
 	readonly graph?: "tree" | "mermaid";
+	/** How task output lines are shown: "raw" as written, or "prefixed" with the task label. */
+	readonly output?: "raw" | "prefixed";
 
 	/** Show stacktrace on errors. */
 	readonly stacktrace: boolean;

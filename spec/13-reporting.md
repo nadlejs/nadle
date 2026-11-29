@@ -62,6 +62,24 @@ reached a terminal status.
 With `--stacktrace`, the full error stack is printed after a failed run. The process
 exit code is unchanged from the default reporter.
 
+## Task Output Prefix (`--output`)
+
+Tasks that run in parallel write to one shared output stream, so their lines interleave and
+a line alone does not say which task wrote it. The `--output` option selects how the lines a
+task writes through its logger (info, log, warn, error levels) are shown:
+
+| Value      | Behavior                                                                         |
+| ---------- | -------------------------------------------------------------------------------- |
+| `raw`      | The default. Lines are shown exactly as the task wrote them.                     |
+| `prefixed` | Every line of a task's output starts with `[{task label}] `, as in `[build] ok`. |
+
+With `prefixed`, a message that spans several lines is prefixed line by line, and an empty
+line is shown as the bare `[{task label}]`. Debug output, Nadle's own status messages
+(started, done, failed) and text a task writes to the process streams directly, bypassing its
+logger, are not prefixed. The option only changes how lines are shown; it does not change
+which tasks run, their order, the exit code or caching. The option is given on the command
+line only. Any other value is a usage error.
+
 ## Footer
 
 The footer is a live-updating display at the bottom of the terminal showing execution

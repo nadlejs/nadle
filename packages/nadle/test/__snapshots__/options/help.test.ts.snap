@@ -58,6 +58,8 @@ General options:
                                                           [string] [default: number of CPUs minus 1]
       --footer        Enables the in-progress summary footer during task execution
                                                        [boolean] [default: on when a TTY and not CI]
+      --output        How task output lines are shown: 'raw' as written, or 'prefixed' with the task
+                      label on every line       [string] [choices: "raw", "prefixed"] [default: raw]
       --reporter      Output reporter: a built-in ('default'/'agent') or a plugin-registered
                       reporter name                                      [string] [default: default]
       --summary       Print a summary at the end of the run: task durations, critical path, and
