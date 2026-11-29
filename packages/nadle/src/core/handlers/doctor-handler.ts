@@ -1,4 +1,5 @@
 import Path from "node:path";
+import Util from "node:util";
 import Fs from "node:fs/promises";
 
 import c from "tinyrainbow";
@@ -6,17 +7,14 @@ import { getWorkspaceById, countDeclaredWorkspaces } from "@nadle/project-resolv
 
 import { BaseHandler } from "./base-handler.js";
 import { checkInputs } from "./doctor-input-checks.js";
+import { stringify } from "../utilities/stringify.js";
 import { NadleError } from "../utilities/nadle-error.js";
 import { MaybeArray } from "../utilities/maybe-array.js";
 import { Declaration } from "../models/cache/declaration.js";
+import { type Finding, checkTaskGraph } from "./doctor-graph-checks.js";
 import { type TaskConfiguration } from "../interfaces/task-configuration.js";
 
-type Status = "ok" | "warning" | "error";
-
-interface Finding {
-	status: Status;
-	message: string;
-}
+type Status = Finding["status"];
 
 export class DoctorHandler extends BaseHandler {
 	public readonly name = "doctor";
@@ -31,20 +29,27 @@ export class DoctorHandler extends BaseHandler {
 			this.checkProject(),
 			...(await this.checkDeclaredWorkspaces()),
 			await this.checkCacheDir(),
+			...checkTaskGraph(this.context),
 			...this.checkPartialCacheability(),
 			...(await this.checkStaleOutputs()),
 			...(await this.checkDeclaredInputs())
 		];
 
-		for (const finding of findings) {
-			this.context.logger.log(`${DoctorHandler.icon(finding.status)} ${finding.message}`);
-		}
-
 		const errors = findings.filter((finding) => finding.status === "error").length;
 		const warnings = findings.filter((finding) => finding.status === "warning").length;
 
-		this.context.logger.log("");
-		this.context.logger.log(`Doctor: ${findings.length} checks, ${warnings} warning(s), ${errors} error(s).`);
+		if (this.context.options.json) {
+			const checks = findings.map((finding) => ({ ...finding, message: Util.stripVTControlCharacters(finding.message) }));
+
+			this.context.logger.log(stringify({ checks, summary: { errors, warnings, checks: findings.length } }));
+		} else {
+			for (const finding of findings) {
+				this.context.logger.log(`${DoctorHandler.icon(finding.status)} ${finding.message}`);
+			}
+
+			this.context.logger.log("");
+			this.context.logger.log(`Doctor: ${findings.length} checks, ${warnings} warning(s), ${errors} error(s).`);
+		}
 
 		if (errors > 0) {
 			throw new NadleError(`Doctor found ${errors} error(s).`, 1);

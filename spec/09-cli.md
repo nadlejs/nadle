@@ -219,7 +219,13 @@ ignoring command and its exit code are unchanged):
 | `--list-workspaces` | An array of workspace objects, each with `id`, `label`, and `parent` (the id of the nearest enclosing workspace, or null for the root).                                                                                     |
 | `--dry-run`         | An object with the ordered execution `plan`; each entry has the task `id`, `label`, its implicit-dependency ids, and the passthrough arguments it would receive. With `--since`, also a `since` object (see Handler Chain). |
 | `--graph`           | An object describing the dependency graph: the requested `roots` and a `nodes` array, each node with `id`, `label`, explicit `dependencies`, and `implicitDependencies`. The `tree`/`mermaid` format choice is ignored.     |
-| `--explain`         | An object describing one task: its `label`, whether it was `requestedDirectly`, the `pullPaths` that transitively request it, its `dependents`, declared `inputs`, and whether caching is enabled.                          |
+
+| `--explain` | An object describing one task: its `label`, whether it was `requestedDirectly`, the `pullPaths` that transitively request it, its `dependents`, its `dependencies` and `transitiveDependencies` (labels), declared `inputs`, and whether caching is enabled. |
+| `--doctor` | An object with `checks` (each with `status`, `message`, and, when it concerns a task, `task` and `suggestions`) and a `summary` of the `checks`, `warnings` and `errors` counts. The exit code is unchanged. |
+
+When the command fails under `--json`, standard output carries no failure banner; the failure
+is reported by the structured error record on the error stream (see Error Handling —
+Structured Error Output).
 
 `--show-config` and `--config-key` already emit JSON and are unaffected by `--json`.
 
@@ -269,7 +275,9 @@ and a `workspaces` array (`workspace`, `reason` of `changed`, `root-change`, `de
 `dependency`, plus `changedFiles` or `dependentOf` where they apply).
 If no task is affected, the handler reports it and plans or runs nothing (in
 machine-readable output the plan or graph is empty and no message is printed).
-**Explain** does not apply `--since`: it describes relations in the full task graph.
+**Explain** does not apply `--since`: it describes relations in the full task graph. It validates
+only the explained task's own dependency subgraph: a missing dependency or a cycle elsewhere
+in the configuration does not fail it, while one inside that subgraph does.
 
 ### Doctor
 
@@ -288,6 +296,10 @@ The checks are:
 | Partial cacheability | Warns for each task that declares `inputs` without `outputs` or vice versa (never cached).                                                                                            |
 | Stale outputs        | Warns for each cacheable task whose declared outputs are entirely missing on disk.                                                                                                    |
 | Declared inputs      | Warns for a verdict-cached task with an empty `inputs` list, and for each statically declared input file that does not exist, naming the path resolved against the working directory. |
+| Task graph           | Errors for each declared dependency that names no registered task, and for each dependency cycle.                                                                                     |
+
+With `--json` the report is one JSON document instead of status lines (see JSON Output); the
+exit code rules are unchanged.
 
 The set of checks may grow over time; the contract is that Doctor is read-only and
 that an error-level finding makes the exit code non-zero.

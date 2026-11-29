@@ -29,7 +29,7 @@ export const Messages = {
 	NoTasksFound: () =>
 		`No tasks were specified. Please specify one or more tasks to execute, or use the ${highlight("--list")} option to view available tasks.`,
 	JsonIgnored: () =>
-		`${highlight("--json")} only applies to --list, --list-workspaces, --dry-run, --graph, --explain and task runs; it is ignored for this run.`,
+		`${highlight("--json")} only applies to --list, --list-workspaces, --dry-run, --graph, --explain, --doctor and task runs; it is ignored for this run.`,
 	PassthroughArgsNotice: (args: string[], taskLabels: string[]) =>
 		`Passing extra arguments [${args.join(" ")}] to ${taskLabels.length} tasks: ${taskLabels.join(", ")}`,
 	InvalidTaskName: (taskName: string, dashForm?: string) =>

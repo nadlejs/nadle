@@ -226,6 +226,11 @@ export class DefaultReporter implements Listener {
 		this.renderer.finish();
 		this.context.logger.info("Execution failed");
 
+		// `--json` promises one JSON document on stdout; the failure travels as the structured record.
+		if (this.context.options.json) {
+			return;
+		}
+
 		const nonExecuted = countNonExecuted(this.context);
 
 		// Nothing was scheduled: the run failed before it started, so counts would only read "0 task failed".

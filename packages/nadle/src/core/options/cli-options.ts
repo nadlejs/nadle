@@ -145,7 +145,7 @@ export const CLIOptions = {
 			default: false,
 			type: "boolean",
 			description:
-				"Emit machine-readable JSON instead of human text: from read commands (--list, --list-workspaces, --dry-run, --graph, --explain) and as the result of a task run"
+				"Emit machine-readable JSON instead of human text: from read commands (--list, --list-workspaces, --dry-run, --graph, --explain, --doctor) and as the result of a task run"
 		}
 	},
 	footer: {

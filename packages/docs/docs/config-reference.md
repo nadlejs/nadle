@@ -168,7 +168,8 @@ nadle build --since main --since-dependents
 Explain a single task without running it: why it would run (the dependency paths that pull it in,
 or whether it was requested directly), what depends on it, and its declared inputs (plus whether
 caching is enabled). Complements `--why`, which explains a past run's cache outcome — `--explain`
-is purely static.
+is purely static. Only the explained task's own dependencies are validated, so a problem elsewhere in
+the config does not fail it (`nadle --doctor` checks the whole graph).
 
 ```bash
 nadle build --explain install
