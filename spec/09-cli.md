@@ -227,12 +227,15 @@ Each handler is instantiated and its `canHandle()` method is checked. The first 
 that returns `true` has its `handle()` method invoked. Only one handler runs per
 invocation.
 
-The **Execute** handler additionally honors `--since <ref>`: before scheduling, it
-filters the requested (expanded) task set to those affected by files changed since the
-git ref. A task is affected when a changed file lies within its workspace directory;
-the dependencies of an affected task are included so its inputs are produced. If no
-task is affected, Execute reports it and runs nothing. Cross-workspace dependent
-propagation is out of scope for this version.
+The **Execute**, **DryRun** and **Graph** handlers additionally honor `--since <ref>`:
+before planning, each filters the requested (expanded) task set to those affected by
+files changed since the git ref, so a dry run and a graph show exactly the tasks a real
+run would execute. A task is affected when a changed file lies within its workspace
+directory; the dependencies of an affected task are included so its inputs are produced.
+If no task is affected, the handler reports it and plans or runs nothing (in
+machine-readable output the plan or graph is empty and no message is printed).
+**Explain** does not apply `--since`: it describes relations in the full task graph.
+Cross-workspace dependent propagation is out of scope for this version.
 
 ### Doctor
 
