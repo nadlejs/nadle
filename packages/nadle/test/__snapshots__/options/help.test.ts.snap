@@ -40,8 +40,8 @@ Execution options:
       --config-key        Path to a specific resolved configuration value, using dot/bracket
                           notation                                     [string] [default: undefined]
       --json              Emit machine-readable JSON instead of human text: from read commands
-                          (--list, --list-workspaces, --dry-run, --graph, --explain) and as the
-                          result of a task run                            [boolean] [default: false]
+                          (--list, --list-workspaces, --dry-run, --graph, --explain, --doctor) and
+                          as the result of a task run                     [boolean] [default: false]
       --doctor            Diagnose project, config, and cache health without executing tasks
                                                                           [boolean] [default: false]
       --capabilities      Emit a machine-readable JSON description of CLI flags, tasks, and task
