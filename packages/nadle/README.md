@@ -54,7 +54,7 @@ until v1.0, as the [roadmap](https://github.com/nadlejs/nadle/blob/main/ROADMAP.
 
 ## Quick Start
 
-The fastest way is the scaffolder. It installs Nadle and turns the scripts in your `package.json` into tasks:
+The fastest way is `npm create nadle`. It installs Nadle and turns the scripts in your `package.json` into tasks:
 
 ```bash
 npm create nadle
