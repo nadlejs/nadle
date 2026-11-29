@@ -18,7 +18,13 @@ export type Callback<T = unknown, P = void> = (params: P) => T;
 
 // @public
 export class ConfigurationError extends NadleError {
-    constructor(message: string);
+    constructor(message: string, location?: {
+        file?: string;
+        line?: number;
+    });
+    readonly file?: string;
+    readonly line?: number;
+    toStructured(): StructuredError;
 }
 
 // @public
@@ -325,7 +331,10 @@ export interface StructuredError {
         readonly task: string;
         readonly repro: string;
     }[];
+    readonly file?: string;
+    readonly line?: number;
     readonly message: string;
+    readonly suggestions?: readonly string[];
     readonly task?: string;
 }
 
@@ -421,7 +430,13 @@ export namespace TaskIdentifier {
 
 // @public
 export class TaskNotFoundError extends NadleError {
-    constructor(message: string);
+    constructor(message: string, details?: {
+        task?: string;
+        suggestions?: readonly string[];
+    });
+    readonly suggestions?: readonly string[];
+    readonly task?: string;
+    toStructured(): StructuredError;
 }
 
 // @public

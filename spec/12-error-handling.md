@@ -32,11 +32,11 @@ A task that cannot be found is reported once, as a task-not-found error, and nam
 asked for:
 
 - A requested task name that exists in no searched workspace lists the closest registered
-  names. When the exact name is registered in other workspaces, those fully qualified tasks
+  names, or, when none is close, the registered names (a bounded number of them). When the exact name is registered in other workspaces, those fully qualified tasks
   are suggested instead of fuzzy matches among unrelated names. A request from the root
   workspace is the exception: it runs those tasks (see [07-workspace.md](07-workspace.md)).
 - A dependency declaration that names an unregistered task states which task declared it,
-  the dependency, the workspace searched (never blank), and the closest registered name.
+  the dependency, the workspace searched (never blank), and the closest registered names, or the registered names when none is close.
 - Each error is printed once: the resolution step raises it and the top-level handler
   reports it; no step prints it a second time.
 - A run that fails before any task is scheduled omits the per-status counts from its
@@ -132,18 +132,21 @@ and then ends by the received signal, which is not changed to an error code.
 
 By default, a failure prints a human-readable message (and an optional repro hint).
 In a machine-readable error mode — active whenever the selected reporter is the
-agent reporter, and intended to extend to any future explicit machine-output flag —
+agent reporter or `--json` is set —
 a failure additionally emits a single structured error record to the error stream.
 
 The record is a one-line, machine-parseable object with these fields:
 
-| Field       | Type   | Presence                       | Description                                                      |
-| ----------- | ------ | ------------------------------ | ---------------------------------------------------------------- |
-| `errorCode` | number | always                         | The numeric exit code for the failure (see Exit Code, above).    |
-| `errorType` | string | always                         | The error category name (e.g. the NadleError subclass name).     |
-| `message`   | string | always                         | The human-readable error message.                                |
-| `task`      | string | only for task-execution errors | The label of the task that failed. Omitted for all other errors. |
-| `failed`    | array  | only when 2+ tasks failed      | Every failed task, in the order failures were observed.          |
+| Field         | Type   | Presence                   | Description                                                                                    |
+| ------------- | ------ | -------------------------- | ---------------------------------------------------------------------------------------------- |
+| `errorCode`   | number | always                     | The numeric exit code for the failure (see Exit Code, above).                                  |
+| `errorType`   | string | always                     | The error category name (e.g. the NadleError subclass name).                                   |
+| `message`     | string | always                     | The error message without terminal styling.                                                    |
+| `task`        | string | when known                 | The label of the task that failed, or that declares a dependency no registered task satisfies. |
+| `file`        | string | config load errors         | The config file that failed to load.                                                           |
+| `line`        | number | when the location is known | The 1-based line in `file` the error was raised at, from the error's stack.                    |
+| `suggestions` | array  | unresolved tasks           | Close task names, or the registered names when none is close.                                  |
+| `failed`      | array  | only when 2+ tasks failed  | Every failed task, in the order failures were observed.                                        |
 
 Each `failed` entry is an object with `task` (the failed task's label) and `repro` (the
 command that re-runs that task alone, the same command printed after its failed-task line).
@@ -155,7 +158,10 @@ Rules:
   independent of any human-readable output already produced.
 - A non-NadleError failure reports `errorCode` `1` and an `errorType` reflecting
   the generic error category.
-- Only a task-execution failure carries `task`; every other error omits it.
+- Fields that are not known for a failure are omitted; `task` is never present for a task
+  requested on the command line that does not exist.
+- A config file that fails while loading reports the line from the error's stack when the
+  stack names one inside that file, in the record and appended to the message as `(line N)`.
 - The default (human) error path is unchanged: when the mode is inactive, no
   structured record is emitted.
 

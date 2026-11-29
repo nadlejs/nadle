@@ -8,7 +8,7 @@ import { type Logger } from "../interfaces/logger.js";
 import { TaskIdentifier } from "../models/task-identifier.js";
 import { TaskNotFoundError } from "../utilities/nadle-error.js";
 import { type ResolvedTask } from "../interfaces/resolved-task.js";
-import { suggest, formatSuggestions, type SuggestionResult } from "../utilities/suggestion.js";
+import { suggest, hintNames, formatSuggestions, type SuggestionResult } from "../utilities/suggestion.js";
 import { isGlob, isCorrected, addressWorkspaces, hasWorkspaceWildcard, resolveAcrossWorkspaces } from "./workspace-address.js";
 
 export class TaskInputResolver {
@@ -143,7 +143,8 @@ export class TaskInputResolver {
 					targetWorkspaceId,
 					fallbackWorkspaceId,
 					suggestions: formatSuggestions(elsewhere)
-				})
+				}),
+				{ suggestions: elsewhere }
 			);
 		}
 
@@ -170,13 +171,17 @@ export class TaskInputResolver {
 			}
 		}
 
+		const available = uniq([...this.taskNamesGetter(targetWorkspaceId), ...(fallbackWorkspaceId ? this.taskNamesGetter(fallbackWorkspaceId) : [])]);
+		const hints = hintNames(suggestions, available);
+
 		throw new TaskNotFoundError(
 			Messages.UnresolvedTaskWithSuggestions({
 				taskNameInput,
 				targetWorkspaceId,
 				fallbackWorkspaceId,
-				suggestions: formatSuggestions(suggestions) + this.strictNotice()
-			})
+				suggestions: hints.text + this.strictNotice()
+			}),
+			{ suggestions: hints.names }
 		);
 	}
 
