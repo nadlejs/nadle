@@ -5,6 +5,7 @@ import { hideBin } from "yargs/helpers";
 
 import { CLIOptions } from "./core/options/cli-options.js";
 import { Nadle, type TaskCompletion } from "./core/nadle.js";
+import { toUsageError } from "./core/options/usage-error.js";
 import { CLIOptionsResolver } from "./core/options/cli-options-resolver.js";
 
 // Matches how yargs itself detects zsh (SHELL / ZSH_NAME env). In zsh the completion
@@ -81,6 +82,7 @@ const parser = yargs(hideBin(Process.argv))
 		[CLIOptions.cleanCache.key]: CLIOptions.cleanCache.options,
 		[CLIOptions.showConfig.key]: CLIOptions.showConfig.options,
 		[CLIOptions.stacktrace.key]: CLIOptions.stacktrace.options,
+		[CLIOptions.strictNames.key]: CLIOptions.strictNames.options,
 		[CLIOptions.capabilities.key]: CLIOptions.capabilities.options,
 		[CLIOptions.listWorkspaces.key]: CLIOptions.listWorkspaces.options
 	})
@@ -120,7 +122,8 @@ const parser = yargs(hideBin(Process.argv))
 			CLIOptions.maxWorkers.key,
 			CLIOptions.footer.key,
 			CLIOptions.summary.key,
-			CLIOptions.why.key
+			CLIOptions.why.key,
+			CLIOptions.strictNames.key
 		],
 		"General options:"
 	)
@@ -129,7 +132,13 @@ const parser = yargs(hideBin(Process.argv))
 	.example("nadle test -- -u", "Run the test task, passing -u through to its underlying command")
 	.parserConfiguration({ "populate--": true })
 	.wrap(100)
-	.strict();
+	.strict()
+	.fail((message, cause) => {
+		const usageError = toUsageError(message, cause, hideBin(Process.argv));
+
+		Process.stderr.write(`${usageError.message}\n`);
+		Process.exit(usageError.exitCode);
+	});
 
 const argv = parser.parseSync();
 

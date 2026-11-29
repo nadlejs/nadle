@@ -91,6 +91,14 @@ export const CLIOptions = {
 			description: "Run only the requested tasks affected by changes since the given git ref"
 		}
 	},
+	strictNames: {
+		key: "strict-names",
+		options: {
+			default: false,
+			type: "boolean",
+			description: "Require exact task and workspace names: a mistyped or abbreviated name fails with a suggestion instead of being corrected"
+		}
+	},
 	why: {
 		key: "why",
 		options: {

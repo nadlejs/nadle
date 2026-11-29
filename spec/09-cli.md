@@ -10,6 +10,14 @@ nadle [tasks...] [options]
 
 - `tasks` — zero or more task names or task identifiers to execute.
 - If no tasks are specified and stdin is a TTY, Nadle enters interactive task selection.
+- If there is no task to run in a non-interactive context, nothing is executed and the exit
+  code is `0`, but the run is **not** reported as a successful run: no "RUN SUCCESSFUL"
+  summary is printed. Instead one message names the cause:
+  - no task was given at all (the message says no tasks were specified and points to the list
+    option); or
+  - every requested task was removed by `--exclude`. When more than one name was excluded
+    the message adds that `--exclude` takes every name that follows it (so `-x a b`
+    excludes both), and suggests writing `-x a,b` and putting the tasks first.
 
 ### Glob Task Selection
 
@@ -25,6 +33,25 @@ names of the resolved workspace:
 
 Glob patterns apply equally to the `--exclude` option. Because task names never contain glob
 characters, an input is treated as a glob if and only if it contains one.
+
+### Task Name Resolution
+
+Each task name and each workspace qualifier given on the command line (as a task or to
+`--exclude`) is resolved against the registered names. There are two modes:
+
+- **Default (autocorrect).** An exact name matches as is. Otherwise a single close match, such
+  as a typo or an abbreviation of the initials of a hyphenated name, is accepted and the run
+  reports what it was resolved to. Several close matches, or none, is an error that lists the
+  suggestions (exit code 3).
+- **Strict (`--strict-names`).** Only an exact name matches. A name that autocorrect would
+  have corrected is an error (exit code 3) whose message carries the same "Did you mean"
+  suggestion and says that names must match exactly. Nothing runs. The fallback to the root
+  workspace for an unqualified name is a documented lookup rule, not a correction, so it still
+  applies. Glob patterns are unaffected.
+
+Strict mode is opt-in and off by default, so existing invocations behave as before. It exists
+for pipelines and automated callers, where a mistyped name that silently runs a different task
+would stay green.
 
 ### Argument Passthrough
 
@@ -82,17 +109,18 @@ not, and the run still fails with a non-zero exit code. See
 
 ### General Options
 
-| Flag            | Alias | Type    | Default                                  | Description                                                                               |
-| --------------- | ----- | ------- | ---------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `--config`      | `-c`  | string  | `nadle.config.{js,mjs,ts,mts}`           | Path to config file.                                                                      |
-| `--cache-dir`   |       | string  | `<projectDir>/node_modules/.cache/nadle` | Directory to store cache results.                                                         |
-| `--log-level`   |       | string  | `"log"`                                  | Logging level. Choices: `error`, `log`, `info`, `debug`.                                  |
-| `--reporter`    |       | string  | `"default"`                              | Output reporter: a built-in (`default`/`agent`) or a plugin-registered reporter name.     |
-| `--min-workers` |       | string  | `availableParallelism - 1`               | Minimum workers (integer or percentage).                                                  |
-| `--max-workers` |       | string  | `availableParallelism - 1`               | Maximum workers (integer or percentage).                                                  |
-| `--footer`      |       | boolean | `!isCI && isTTY`                         | Enable the live progress footer during execution.                                         |
-| `--summary`     |       | boolean | `false`                                  | Print profiling insights at the end: slow-task table, critical path, cache-miss hotspots. |
-| `--why`         |       | boolean | `false`                                  | Explain each task's cache outcome (hit/miss and changes).                                 |
+| Flag             | Alias | Type    | Default                                  | Description                                                                               |
+| ---------------- | ----- | ------- | ---------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `--config`       | `-c`  | string  | `nadle.config.{js,mjs,ts,mts}`           | Path to config file.                                                                      |
+| `--cache-dir`    |       | string  | `<projectDir>/node_modules/.cache/nadle` | Directory to store cache results.                                                         |
+| `--log-level`    |       | string  | `"log"`                                  | Logging level. Choices: `error`, `log`, `info`, `debug`.                                  |
+| `--reporter`     |       | string  | `"default"`                              | Output reporter: a built-in (`default`/`agent`) or a plugin-registered reporter name.     |
+| `--min-workers`  |       | string  | `availableParallelism - 1`               | Minimum workers (integer or percentage).                                                  |
+| `--max-workers`  |       | string  | `availableParallelism - 1`               | Maximum workers (integer or percentage).                                                  |
+| `--footer`       |       | boolean | `!isCI && isTTY`                         | Enable the live progress footer during execution.                                         |
+| `--summary`      |       | boolean | `false`                                  | Print profiling insights at the end: slow-task table, critical path, cache-miss hotspots. |
+| `--strict-names` |       | boolean | `false`                                  | Require exact task and workspace names; fail with a suggestion instead of autocorrecting. |
+| `--why`          |       | boolean | `false`                                  | Explain each task's cache outcome (hit/miss and changes).                                 |
 
 ### Miscellaneous
 
@@ -100,6 +128,29 @@ not, and the run still fails with a non-zero exit code. See
 | ----------- | ----- | -------------------- |
 | `--help`    | `-h`  | Show help.           |
 | `--version` | `-v`  | Show version number. |
+
+## Usage Errors
+
+A command line the parser cannot accept is a **usage error**: an unknown flag, a flag given an
+invalid value (including a value outside a flag's allowed choices), or a flag missing its value.
+
+Rules:
+
+- Nothing is executed; no task, handler or reporter runs.
+- The diagnostic is a single line on the error stream. The full help text is **not** printed.
+- An unknown flag names the flag as the user spelled it. When a known flag is close to it,
+  the line adds a "Did you mean" suggestion (for a negated boolean such as `--no-cache`, the
+  suggestion is the negated form).
+- An invalid value names the flag, the offending value and, for an enumerated flag, the allowed
+  values.
+- The line ends with a pointer to the help option.
+- The exit code is `1`, the generic failure code. This is the code Nadle has always used for a
+  rejected command line; it is distinct from the configuration-error code (`2`) used for
+  invalid configuration found after parsing.
+
+Example: `nadle build --no-chache` prints
+`Unknown option --no-chache. Did you mean --no-cache? Run nadle --help for all options.`
+and exits with `1`.
 
 ## Shell Completion
 

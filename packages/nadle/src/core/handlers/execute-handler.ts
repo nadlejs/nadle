@@ -22,9 +22,7 @@ export class ExecuteHandler extends BaseHandler {
 			// The interactive picker needs a TTY for raw-mode stdin. Without one
 			// (CI, pipes, exec-based tests) Ink crashes, so fall back to a message.
 			if (!process.stdin.isTTY) {
-				this.context.logger.log(Messages.NoTasksFound());
-
-				return;
+				return this.reportNothingToRun();
 			}
 
 			this.context.updateState((state) => ({ ...state, selectingTasks: true }));
@@ -36,9 +34,7 @@ export class ExecuteHandler extends BaseHandler {
 			this.context.updateState((state) => ({ ...state, selectingTasks: false }));
 
 			if (chosenTasks.length === 0) {
-				this.context.logger.log(Messages.NoTasksFound());
-
-				return;
+				return this.reportNothingToRun();
 			}
 		}
 
@@ -65,6 +61,14 @@ export class ExecuteHandler extends BaseHandler {
 			markFailed: (taskId) => scheduler.markFailed(taskId),
 			markCanceled: (taskId) => scheduler.markCanceled(taskId)
 		}).run();
+	}
+
+	// The run still exits 0, but it must not read as a success: say why nothing ran.
+	private reportNothingToRun(): void {
+		const excluded = this.context.options.excludedTasks.map(({ rawInput }) => rawInput);
+
+		this.context.logger.log(excluded.length === 0 ? Messages.NoTasksFound() : Messages.NothingLeftAfterExclude(excluded));
+		this.context.updateState((state) => ({ ...state, nothingToRun: true }));
 	}
 
 	private async filterAffected(roots: string[], since: string): Promise<string[]> {

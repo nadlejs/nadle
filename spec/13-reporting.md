@@ -132,7 +132,8 @@ used by UP-TO-DATE and FROM-CACHE tasks.
 
 ### Successful Run
 
-On successful completion:
+On successful completion (a run that had no task to run prints a "nothing to run" message
+instead, see [09-cli.md](09-cli.md)):
 
 ```
 RUN SUCCESSFUL in {duration}

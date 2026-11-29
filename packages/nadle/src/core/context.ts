@@ -11,6 +11,8 @@ import { type FileOptionRegistry } from "./registration/file-option-registry.js"
  * Represents the internal state of a Nadle execution session.
  */
 export interface State {
+	/** The run had no task to execute; the reporter must not call it a success. */
+	readonly nothingToRun?: boolean;
 	/** Indicates whether Nadle is currently in the task selection mode */
 	readonly selectingTasks: boolean;
 }

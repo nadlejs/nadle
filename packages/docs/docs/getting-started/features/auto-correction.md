@@ -36,4 +36,20 @@ nadle unknown:build
 # Nadle will throw: Workspace unknown not found.
 ```
 
+## Requiring exact names
+
+Autocorrection is convenient in a terminal, but in a CI script or an automated run a mistyped
+name that quietly runs a different task can leave a wrong pipeline green. Pass `--strict-names`
+to turn every correction into an error:
+
+```sh
+nadle biuld --strict-names
+# Task biuld not found in root workspace. Did you mean build? Names must match exactly because --strict-names is set.
+# exit code 3, nothing runs
+```
+
+With the flag, only exact task and workspace names match. The suggestion is still shown, and
+the fallback from a workspace to the root workspace for an unqualified name still applies.
+Without the flag, behavior is unchanged.
+
 This autocorrect feature applies to both workspace and task names, streamlining your workflow and reducing errors.

@@ -60,6 +60,8 @@ export interface NadleCLIOptions extends NadleBaseOptions {
 	readonly summary?: boolean;
 	/** Keep admitting tasks whose dependencies succeeded after another task fails. */
 	readonly continue?: boolean;
+	/** Fail on a task or workspace name that needs correcting instead of autocorrecting it. */
+	readonly strictNames?: boolean;
 	/** Print the task dependency graph instead of executing. "tree" (default) or "mermaid". */
 	readonly graph?: "tree" | "mermaid";
 
