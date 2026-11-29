@@ -20,8 +20,8 @@ function isZshShell(): boolean {
 
 function formatCompletion(completion: TaskCompletion, zsh: boolean): string {
 	if (zsh && completion.description) {
-		// `_describe` splits on the first unescaped colon; escape colons in the name.
-		return `${completion.label.replace(/:/g, "\\:")}:${completion.description}`;
+		// `_describe` splits on the first unescaped colon; escape backslashes, then colons, in the name.
+		return `${completion.label.replace(/\\/g, "\\\\").replace(/:/g, "\\:")}:${completion.description}`;
 	}
 
 	return completion.label;
