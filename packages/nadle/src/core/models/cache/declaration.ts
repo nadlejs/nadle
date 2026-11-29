@@ -65,7 +65,7 @@ export namespace Declaration {
 			return fg(pattern, options);
 		}
 
-		// A missing static path stays in the result so hashing it still reports the error.
+		// A missing static path stays in the result; fingerprinting records it as absent.
 		const path = Path.resolve(workingDir, pattern);
 
 		if (excludes.length === 0 || (await fg(fg.escapePath(pattern), { ...options, ignore: [] })).length === 0) {

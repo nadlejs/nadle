@@ -5,6 +5,7 @@ import c from "tinyrainbow";
 import { getWorkspaceById, countDeclaredWorkspaces } from "@nadle/project-resolver";
 
 import { BaseHandler } from "./base-handler.js";
+import { checkInputs } from "./doctor-input-checks.js";
 import { NadleError } from "../utilities/nadle-error.js";
 import { MaybeArray } from "../utilities/maybe-array.js";
 import { Declaration } from "../models/cache/declaration.js";
@@ -31,7 +32,8 @@ export class DoctorHandler extends BaseHandler {
 			...(await this.checkDeclaredWorkspaces()),
 			await this.checkCacheDir(),
 			...this.checkPartialCacheability(),
-			...(await this.checkStaleOutputs())
+			...(await this.checkStaleOutputs()),
+			...(await this.checkDeclaredInputs())
 		];
 
 		for (const finding of findings) {
@@ -146,6 +148,19 @@ export class DoctorHandler extends BaseHandler {
 					message: `Task ${task.label} has no existing declared outputs on disk; its cache cannot be trusted until it runs.`
 				});
 			}
+		}
+
+		return findings;
+	}
+
+	private async checkDeclaredInputs(): Promise<Finding[]> {
+		const findings: Finding[] = [];
+
+		for (const task of this.context.taskRegistry.tasks) {
+			const config = task.configResolver();
+			const messages = await checkInputs(task.label, config, this.resolveWorkingDir(task.workspaceId, config));
+
+			findings.push(...messages.map((message) => ({ message, status: "warning" as const })));
 		}
 
 		return findings;
