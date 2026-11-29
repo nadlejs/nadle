@@ -57,6 +57,8 @@ export const Messages = {
 		`Workspace ${highlight(workspaceInput)} not found. Available workspaces: ${availableWorkspaces}.`,
 	WorkspaceIdNotFound: (workspaceId: string, availableWorkspaces: string) =>
 		`Workspace with id ${highlight(workspaceId)} not found. Available workspaces: ${availableWorkspaces}.`,
+	AmbiguousWorkspace: (workspaceInput: string, candidates: string[]) =>
+		`Workspace ${highlight(workspaceInput)} is ambiguous: it matches ${candidates.map(highlight).join(", ")}. Use the full workspace id.`,
 	DuplicatedWorkspaceLabelWithOtherLabel: (workspaceId: string, workspaceLabel: string, duplicatedWorkspaceId: string) =>
 		`Workspace ${highlight(workspaceId)} has a duplicated label ${highlight(workspaceLabel)} with workspace ${highlight(duplicatedWorkspaceId)}. Please check the alias configuration in the configuration file.`,
 	DuplicatedWorkspaceLabelWithOtherId: (workspaceId: string, workspaceLabel: string, duplicatedWorkspaceId: string) =>

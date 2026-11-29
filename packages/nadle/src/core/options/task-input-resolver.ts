@@ -9,6 +9,7 @@ import { TaskIdentifier } from "../models/task-identifier.js";
 import { TaskNotFoundError } from "../utilities/nadle-error.js";
 import { type ResolvedTask } from "../interfaces/resolved-task.js";
 import { suggest, formatSuggestions, type SuggestionResult } from "../utilities/suggestion.js";
+import { isGlob, isCorrected, addressWorkspaces, hasWorkspaceWildcard, resolveAcrossWorkspaces } from "./workspace-address.js";
 
 export class TaskInputResolver {
 	public constructor(
@@ -29,9 +30,15 @@ export class TaskInputResolver {
 		return taskInputs.flatMap((taskInput) => {
 			const { taskNameInput, workspaceInput } = TaskIdentifier.parser(taskInput);
 
+			if (hasWorkspaceWildcard(workspaceInput)) {
+				return resolveAcrossWorkspaces({ project, taskInput, taskNameInput, workspaceInput }, this.taskNamesGetter);
+			}
+
 			if (isGlob(taskNameInput)) {
 				const targetWorkspaceId =
-					workspaceInput === undefined ? targetWorkspace : getWorkspaceByLabelOrId(project, this.resolveWorkspace(workspaceInput, workspaces)).id;
+					workspaceInput === undefined
+						? targetWorkspace
+						: getWorkspaceByLabelOrId(project, this.resolveWorkspace(workspaceInput, workspaces, project)).id;
 				const fallbackWorkspaceId = workspaceInput === undefined ? fallbackWorkspace : undefined;
 
 				return this.resolveGlob({ project, taskInput, taskNameInput, targetWorkspaceId, fallbackWorkspaceId });
@@ -46,7 +53,7 @@ export class TaskInputResolver {
 			let resolvedTask: string;
 
 			if (workspaceInput !== undefined) {
-				const suggestedWorkspaceLabelOrId = this.resolveWorkspace(workspaceInput, workspaces);
+				const suggestedWorkspaceLabelOrId = this.resolveWorkspace(workspaceInput, workspaces, project);
 
 				const workspace = getWorkspaceByLabelOrId(project, suggestedWorkspaceLabelOrId);
 				resolvedTask = this.resolveTask({
@@ -64,10 +71,7 @@ export class TaskInputResolver {
 				});
 			}
 
-			const corrected =
-				TaskIdentifier.parser(resolvedTask).taskNameInput !== taskNameInput ||
-				(workspaceInput !== undefined && TaskIdentifier.parser(resolvedTask).workspaceInput !== workspaceInput) ||
-				(workspaceInput === undefined && TaskIdentifier.parser(resolvedTask).workspaceInput !== targetWorkspace);
+			const corrected = isCorrected(resolvedTask, { taskNameInput, workspaceInput, targetWorkspace });
 
 			return [{ corrected, rawInput: taskInput, taskId: resolvedTask }];
 		});
@@ -203,7 +207,19 @@ export class TaskInputResolver {
 			.map(({ id }) => TaskIdentifier.create(id, taskName));
 	}
 
-	private resolveWorkspace(workspaceInput: string, workspaceLabels: string[]): string {
+	private resolveWorkspace(workspaceInput: string, workspaceLabels: string[], project: Project): string {
+		if (!workspaceLabels.includes(workspaceInput)) {
+			const addressed = addressWorkspaces(workspaceInput, getAllWorkspaces(project));
+
+			if (addressed.length > 1) {
+				throw new TaskNotFoundError(Messages.AmbiguousWorkspace(workspaceInput, addressed));
+			}
+
+			if (addressed.length === 1) {
+				return addressed[0];
+			}
+		}
+
 		const suggestedWorkspace = this.suggestName(workspaceInput, workspaceLabels);
 
 		if (suggestedWorkspace.result === undefined) {
@@ -214,8 +230,4 @@ export class TaskInputResolver {
 
 		return suggestedWorkspace.result;
 	}
-}
-
-function isGlob(taskNameInput: string): boolean {
-	return /[*?[\]{}!]/.test(taskNameInput);
 }
