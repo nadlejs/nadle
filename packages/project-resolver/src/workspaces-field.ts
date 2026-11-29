@@ -1,6 +1,6 @@
 import Path from "node:path";
 
-import { NpmTool, YarnTool, type Packages } from "@manypkg/tools";
+import { type Packages } from "@manypkg/tools";
 
 import { PACKAGE_JSON } from "./constants.js";
 import { readJson, isPathExists } from "./fs.js";
@@ -25,6 +25,7 @@ export async function readWorkspacesField(directory: string): Promise<Packages |
 	}
 
 	const { workspaces } = await readJson<WorkspacesFieldPackageJson>(packageJsonPath);
+	const { NpmTool, YarnTool } = await import("@manypkg/tools");
 
 	if (isStringArray(workspaces)) {
 		return NpmTool.getPackages(directory);
