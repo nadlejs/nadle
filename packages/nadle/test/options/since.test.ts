@@ -79,4 +79,48 @@ describe("--since", () => {
 			}
 		})
 	);
+
+	itPosix("dry run prints the nothing-to-run message when nothing is affected", () =>
+		withGeneratedFixture({
+			files: project,
+			testFn: async ({ cwd, exec }) => {
+				await gitInit(cwd);
+
+				const result = await settle(exec`build --since HEAD --dry-run`);
+
+				expect(result.exitCode).toBe(0);
+				expect(out(result)).toContain("No requested tasks were affected by changes since");
+				expect(out(result)).not.toContain("Execution plan");
+			}
+		})
+	);
+
+	itPosix("dry run lists only the affected tasks", () =>
+		withGeneratedFixture({
+			files: project,
+			testFn: async ({ cwd, exec }) => {
+				await gitInit(cwd);
+				await Fs.appendFile(Path.join(cwd, "packages/one/package.json"), "\n");
+
+				const dryRun = out(await settle(exec`build --since HEAD --dry-run`));
+				expect(dryRun).toContain("Task packages:one:build");
+				expect(dryRun).not.toContain("Task packages:two:build");
+			}
+		})
+	);
+
+	itPosix("graph lists only the affected tasks", () =>
+		withGeneratedFixture({
+			files: project,
+			testFn: async ({ cwd, exec }) => {
+				await gitInit(cwd);
+				await Fs.appendFile(Path.join(cwd, "packages/one/package.json"), "\n");
+
+				const graph = out(await settle(exec`build --since HEAD --graph`));
+
+				expect(graph).toContain("packages:one:build");
+				expect(graph).not.toContain("packages:two:build");
+			}
+		})
+	);
 });

@@ -8,18 +8,22 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
-## 4.11.0 — 2026-11-29
+## 4.11.1 — 2026-11-29
 
 ### Added
 
-- 04-execution: New "Interruption and Child Processes" section. When the run is interrupted or
-  terminated, the processes started by the built-in tasks are signalled as a group, the runner
-  waits a bounded time, ends what is left, and then ends by the received signal. No child process
-  outlives the runner.
+- 04-execution: New "Pool Sizing" note. The limits of the worker pool are capped at the number of
+  scheduled tasks; a run with a single task still runs it in one worker.
+
+## 4.11.0 — 2026-11-29
 
 ### Changed
 
-- 12-error-handling: Notes that an interruption is not reported as an error of the run.
+- 03-scheduling: An excluded task is no longer added to the run when a root task expands to the
+  same-named tasks of the workspaces.
+- 09-cli: The dry run and the graph output apply the changed-since filter, so they show the task
+  set a real run would execute. The explanation output describes relations in the whole graph and
+  stays unfiltered.
 
 ## 4.10.0 — 2026-11-29
 

@@ -57,6 +57,11 @@ tasks.register("build", {
 
 const cacheableFiles = fixture().packageJson("pool-cacheable").file("src/input.txt", "one\n").configRaw(CACHEABLE_CONFIG).build();
 
+const threadFiles = fixture()
+	.packageJson("pool-sizing")
+	.config(config().task("where", 'async () => { console.log("isMainThread=" + (await import("node:worker_threads")).isMainThread); }'))
+	.build();
+
 describe("pool executor", () => {
 	it("runs two tasks concurrently on separate worker threads", () =>
 		withGeneratedFixture({
@@ -107,6 +112,17 @@ describe("pool executor", () => {
 
 				expect(exitCode).toBe(0);
 				expect(stripAnsi(stdout)).toSettle("build", "from-cache");
+			}
+		}));
+
+	it("runs a lone scheduled task in a worker thread", () =>
+		withGeneratedFixture({
+			files: threadFiles,
+			testFn: async ({ exec }) => {
+				const { stdout, exitCode } = await settle(exec`where ${poolWorkers()}`);
+
+				expect(exitCode).toBe(0);
+				expect(stripAnsi(stdout)).toContain("isMainThread=false");
 			}
 		}));
 });

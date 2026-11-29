@@ -35,10 +35,20 @@ export class TaskPool {
 		private readonly getNextReadyTasks: (taskId?: TaskIdentifier) => Set<TaskIdentifier>,
 		private readonly outcomes: { markFailed: (taskId: TaskIdentifier) => void; markCanceled: (taskId: TaskIdentifier) => void }
 	) {
+		this.executor = this.createExecutor();
+	}
+
+	// Each worker re-loads nadle and the config, so never start more than the run can use.
+	private createExecutor(): Executor {
 		const { minWorkers, maxWorkers } = this.context.options;
 
-		this.executor =
-			maxWorkers === 1 ? new InlineExecutor(this.context as unknown as Nadle) : new PoolExecutor({ minThreads: minWorkers, maxThreads: maxWorkers });
+		if (maxWorkers === 1) {
+			return new InlineExecutor(this.context as unknown as Nadle);
+		}
+
+		const maxThreads = Math.max(1, Math.min(maxWorkers, this.context.taskScheduler.scheduledTask.length));
+
+		return new PoolExecutor({ maxThreads, minThreads: Math.min(minWorkers, maxThreads) });
 	}
 
 	/**

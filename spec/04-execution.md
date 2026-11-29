@@ -15,6 +15,15 @@ The pool is configured with:
 Worker count values are clamped to `[1, availableParallelism]`. Percentage strings
 (e.g., `"50%"`) are multiplied by `availableParallelism` and rounded.
 
+### Pool Sizing
+
+Starting a worker is costly: each one loads the engine and the configuration again. The
+pool therefore never holds more workers than the run can use. Both limits are capped at
+the number of tasks scheduled for the run, and the configured values still apply
+whenever more tasks are scheduled than workers are allowed.
+
+A run that schedules a single task still executes it in one worker thread.
+
 ## Worker Parameters
 
 Each task dispatch sends these parameters to the worker:
