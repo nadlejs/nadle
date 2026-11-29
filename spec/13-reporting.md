@@ -126,8 +126,8 @@ When disabled, a default renderer is used that does not perform any cursor manip
 ## Color
 
 Task status lines, the banner and explanation lines are colored only when stdout is a
-terminal, or when `FORCE_COLOR` is set to anything other than `0` or `false` (an explicit
-request is honored on a pipe). `NO_COLOR` and `TERM=dumb` turn color off for a terminal; the
+terminal, a CI environment is detected, or when `FORCE_COLOR` is set to anything other than `0` or `false` (an explicit
+request is honored on a pipe). `NO_COLOR` and `TERM=dumb` turn color off for a terminal or CI log; the
 terminal-capability variables alone (such as `TERM` or `COLORTERM`) never turn color on for
 a captured stream. The `agent` reporter and `--json` never color, whatever the environment,
 including the `--why` explanation lines.

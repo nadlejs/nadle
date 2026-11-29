@@ -50,6 +50,26 @@ describe("captured (non-TTY) output", () => {
 			}
 		}));
 
+	it("keeps color in a CI log", () =>
+		withGeneratedFixture({
+			files,
+			testFn: async ({ cwd }) => {
+				const stdout = await getStdout(createExec({ cwd, env: { ...plainEnv, CI: "true" } })`a`, RAW);
+
+				expect(stdout).not.toBe(stripAnsi(stdout));
+			}
+		}));
+
+	it("keeps a CI log plain when NO_COLOR is set", () =>
+		withGeneratedFixture({
+			files,
+			testFn: async ({ cwd }) => {
+				const stdout = await getStdout(createExec({ cwd, env: { ...plainEnv, CI: "true", NO_COLOR: "1" } })`a`, RAW);
+
+				expect(stdout).toBe(stripAnsi(stdout));
+			}
+		}));
+
 	it("keeps color when FORCE_COLOR is set explicitly", () =>
 		withGeneratedFixture({
 			files,

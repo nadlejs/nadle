@@ -263,7 +263,7 @@ Includes the number of scheduled tasks, running tasks, finished tasks, and other
 Useful for tracking task flow in complex or long-running builds.
 Enabled by default when running in an interactive terminal (TTY) outside of CI.
 Never shown when output is piped or redirected, even when enabled in the config file or with `--footer`.
-Color follows the same rule: a piped run is plain unless `FORCE_COLOR` is set, and the `agent`
+Color follows a similar rule: a piped run is plain unless it is a CI run or `FORCE_COLOR` is set, and the `agent`
 reporter is never colored.
 
 ### `reporter`
