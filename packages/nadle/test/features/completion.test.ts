@@ -27,6 +27,18 @@ describe.concurrent("shell completion", () => {
 			}
 		}));
 
+	it("fails on an unknown flag like the default command does", () =>
+		withGeneratedFixture({
+			files: fixture().packageJson("completion-unknown-flag").config(config().task("build")).build(),
+			testFn: async ({ exec }) => {
+				const { stdout, stderr, exitCode } = await settle(exec`completion --no-such-flag`);
+
+				expect(exitCode).toBe(1);
+				expect(stdout).not.toContain("nadle-completions");
+				expect(stderr).toContain("Unknown option --no-such-flag");
+			}
+		}));
+
 	it("completes live task names from the config", () =>
 		withGeneratedFixture({
 			files: fixture().packageJson("completion-tasks").config(config().task("build").task("lint").task("test")).build(),

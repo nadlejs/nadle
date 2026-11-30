@@ -8,6 +8,10 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.19.0 — 2026-11-30
+
+- 09-cli, 12-error-handling: `--clean-cache` honors `--dry-run` (reports the cache directory, deletes nothing). The `completion` command rejects unknown flags with exit 1. `--explain` without a task name exits 1.
+
 ## 4.18.0 — 2026-11-29
 
 - 09-cli, 12-error-handling: Structured error record: also emitted under `--json`; message is free

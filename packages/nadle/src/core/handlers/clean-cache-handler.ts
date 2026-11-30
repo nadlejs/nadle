@@ -11,11 +11,19 @@ export class CleanCacheHandler extends BaseHandler {
 	}
 
 	public async handle() {
+		const { dryRun, cacheDir } = this.context.options;
+
+		if (dryRun) {
+			this.context.logger.log(`Would delete the cache at ${cacheDir} (dry run, nothing deleted).`);
+
+			return;
+		}
+
 		try {
-			this.context.logger.log(`Cleaning cache at ${this.context.options.cacheDir}...`);
-			await Fs.rm(this.context.options.cacheDir, { force: true, recursive: true });
+			this.context.logger.log(`Cleaning cache at ${cacheDir}...`);
+			await Fs.rm(cacheDir, { force: true, recursive: true });
 		} catch (error) {
-			this.context.logger.error(`Failed to clean cache at ${this.context.options.cacheDir}:`, error);
+			this.context.logger.error(`Failed to clean cache at ${cacheDir}:`, error);
 			throw error;
 		}
 	}

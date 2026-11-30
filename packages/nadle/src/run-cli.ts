@@ -5,8 +5,8 @@ import { hideBin } from "yargs/helpers";
 
 import { CLIOptions } from "./core/options/cli-options.js";
 import { Nadle, type TaskCompletion } from "./core/nadle.js";
-import { toUsageError } from "./core/options/usage-error.js";
 import { CLIOptionsResolver } from "./core/options/cli-options-resolver.js";
+import { toUsageError, USAGE_EXIT_CODE, findUnknownFlags } from "./core/options/usage-error.js";
 
 // Matches how yargs itself detects zsh (SHELL / ZSH_NAME env). In zsh the completion
 // script feeds entries to `_describe`, which renders `value:description`. Other shells
@@ -104,6 +104,16 @@ const rawArgs = hideBin(Process.argv);
 if (rawArgs.includes("completion") && rawArgs.some((arg) => arg === "--help" || arg === "-h")) {
 	Process.stdout.write(`${COMPLETION_HELP}\n`);
 	Process.exit(0);
+}
+
+// yargs ignores strict mode for the `completion` command; reject unknown flags like the default does.
+if (rawArgs.includes("completion") && !rawArgs.includes("--get-yargs-completions")) {
+	const unknownFlags = findUnknownFlags(rawArgs);
+
+	if (unknownFlags.length > 0) {
+		Process.stderr.write(`${toUsageError(`Unknown arguments: ${unknownFlags.join(", ")}`, undefined, rawArgs).message}\n`);
+		Process.exit(USAGE_EXIT_CODE);
+	}
 }
 
 const parser = yargs(hideBin(Process.argv))
