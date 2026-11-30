@@ -3,7 +3,7 @@ import Util from "node:util";
 import { distance } from "fastest-levenshtein";
 
 import { CLIOptions } from "./cli-options.js";
-import { sanitizeStyled } from "../utilities/sanitize.js";
+import { sanitizeText, sanitizeStyled } from "../utilities/sanitize.js";
 import { ConfigurationError, type StructuredError } from "../utilities/nadle-error.js";
 import { cleanContext, HELP_COMMAND, type ErrorContext } from "../utilities/error-record.js";
 
@@ -196,8 +196,8 @@ export function toUsageError(message: string, cause: Error | undefined, rawArgs:
 		status: "error",
 		hint: HELP_COMMAND,
 		errorCode: USAGE_EXIT_CODE,
+		message: sanitizeText(text),
 		context: cleanContext(context),
-		message: Util.stripVTControlCharacters(text),
 		errorType: cause instanceof ConfigurationError ? "ConfigurationError" : "UsageError"
 	};
 
