@@ -187,6 +187,8 @@ candidate has the pairing separator escaped inside its name, whether or not it c
 description (task labels of workspace tasks contain it).
 
 `nadle completion --help` prints usage for the completion command, not the script.
+An unknown flag given to the `completion` command is rejected like on the default command: the
+unknown-option message goes to standard error, no script is printed, and the exit code is `1`.
 
 Completion discovers task names dynamically from the current project, so it always
 reflects the tasks actually defined. The completion command and the completion
@@ -278,7 +280,15 @@ If no task is affected, the handler reports it and plans or runs nothing (in
 machine-readable output the plan or graph is empty and no message is printed).
 **Explain** does not apply `--since`: it describes relations in the full task graph. It validates
 only the explained task's own dependency subgraph: a missing dependency or a cycle elsewhere
-in the configuration does not fail it, while one inside that subgraph does.
+in the configuration does not fail it, while one inside that subgraph does. `--explain` given
+without a task name is invalid usage: the handler reports that it needs a task name and the
+process exits with code `1`, the code of every other invalid-usage failure.
+
+### CleanCache
+
+The **CleanCache** handler (`--clean-cache`) deletes the cache directory. With `--dry-run` it
+deletes nothing: it states which directory it would delete and exits `0`. Like every dry run,
+it changes no state.
 
 ### Doctor
 
