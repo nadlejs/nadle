@@ -8,6 +8,10 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.21.0 — 2026-11-30
+
+- 12-error-handling: the structured error record gains `status`, `code`, `hint` and `context`; adds the Error codes, Hint and Context sections; command-line parse failures emit the record under machine output.
+
 ## 4.20.0 — 2026-11-30
 
 - 13-reporting: add Untrusted Text. Foreign text is neutralized in human output (escape sequences stripped; control, bidirectional and invisible characters shown as `\u{XXXX}`); JSON keeps values as data with JSON escapes, and bidirectional and invisible characters are written as `\uXXXX`.
