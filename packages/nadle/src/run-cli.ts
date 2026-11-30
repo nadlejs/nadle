@@ -5,8 +5,9 @@ import { hideBin } from "yargs/helpers";
 
 import { CLIOptions } from "./core/options/cli-options.js";
 import { Nadle, type TaskCompletion } from "./core/nadle.js";
+import { escapeJsonText } from "./core/utilities/sanitize.js";
 import { CLIOptionsResolver } from "./core/options/cli-options-resolver.js";
-import { toUsageError, USAGE_EXIT_CODE, findUnknownFlags } from "./core/options/usage-error.js";
+import { toUsageError, USAGE_EXIT_CODE, findUnknownFlags, wantsMachineOutput } from "./core/options/usage-error.js";
 
 // Matches how yargs itself detects zsh (SHELL / ZSH_NAME env). In zsh the completion
 // script feeds entries to `_describe`, which renders `value:description`. Other shells
@@ -209,6 +210,11 @@ const parser = yargs(hideBin(Process.argv))
 		const usageError = toUsageError(message, cause, hideBin(Process.argv));
 
 		Process.stderr.write(`${usageError.message}\n`);
+
+		if (wantsMachineOutput(hideBin(Process.argv))) {
+			Process.stderr.write(`${escapeJsonText(JSON.stringify(usageError.record))}\n`);
+		}
+
 		Process.exit(usageError.exitCode);
 	});
 

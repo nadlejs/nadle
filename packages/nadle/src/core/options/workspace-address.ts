@@ -61,7 +61,10 @@ export function resolveAcrossWorkspaces(
 	const workspaceIds = expandWorkspaceWildcard(workspaceInput, getAllWorkspaces(project));
 
 	if (workspaceIds.length === 0) {
-		throw new TaskNotFoundError(Messages.UnresolvedWorkspace(workspaceInput, "No workspace matches this pattern."));
+		throw new TaskNotFoundError(Messages.UnresolvedWorkspace(workspaceInput, "No workspace matches this pattern."), {
+			field: "workspace",
+			input: workspaceInput
+		});
 	}
 
 	// A workspace without the task is skipped: the pattern selects where the task exists.
@@ -70,7 +73,8 @@ export function resolveAcrossWorkspaces(
 
 	if (taskIds.length === 0) {
 		throw new TaskNotFoundError(
-			Messages.UnresolvedTaskPattern({ pattern: taskNameInput, fallbackWorkspaceId: undefined, targetWorkspaceId: workspaceInput })
+			Messages.UnresolvedTaskPattern({ pattern: taskNameInput, fallbackWorkspaceId: undefined, targetWorkspaceId: workspaceInput }),
+			{ input: taskNameInput }
 		);
 	}
 
