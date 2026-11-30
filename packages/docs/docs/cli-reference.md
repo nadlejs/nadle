@@ -142,6 +142,25 @@ and `nadle --guide json-output` prints it offline.
 | `checks`  | object[] | Each check has status, message and, for a task, task and suggestions. |
 | `summary` | object   | Counts: checks, warnings, errors.                                     |
 
+### `error`
+
+`nadle <failing command> --json` prints one object. The failure record, one line on stderr (not stdout) when a command fails under --json or --reporter agent.
+
+| Field         | Type               | Description                                                                      |
+| ------------- | ------------------ | -------------------------------------------------------------------------------- |
+| `status`      | string             | Always "error".                                                                  |
+| `code`        | string             | Stable UPPER_SNAKE failure kind, alias of errorType.                             |
+| `errorCode`   | number             | The process exit code.                                                           |
+| `errorType`   | string             | The error category name.                                                         |
+| `message`     | string             | The error message without styling.                                               |
+| `hint`        | string             | One runnable command to recover or learn more.                                   |
+| `context`     | object             | The failing input: field, observed, allowed, expected, task, file; may be empty. |
+| `task`        | string, optional   | Label of the task that failed.                                                   |
+| `file`        | string, optional   | Config file that failed to load.                                                 |
+| `line`        | number, optional   | Line in file.                                                                    |
+| `suggestions` | string[], optional | Close task names.                                                                |
+| `failed`      | object[], optional | When 2+ tasks failed: each with task and repro.                                  |
+
 ### `run`
 
 `nadle <tasks> --json` prints one object. The result of a run; task output and status lines go to stderr.

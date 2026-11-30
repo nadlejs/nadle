@@ -7,8 +7,8 @@ import { hideBin } from "yargs/helpers";
 import { runGuideIfRequested } from "./run-guide.js";
 import { CLIOptions } from "./core/options/cli-options.js";
 import { Nadle, type TaskCompletion } from "./core/nadle.js";
-import { HELP_USAGE, HELP_EPILOGUE, COMPLETION_HELP } from "./help-text.js";
 import { escapeJsonText } from "./core/utilities/sanitize.js";
+import { HELP_USAGE, HELP_EPILOGUE, COMPLETION_HELP } from "./help-text.js";
 import { CLIOptionsResolver } from "./core/options/cli-options-resolver.js";
 import { toUsageError, USAGE_EXIT_CODE, findUnknownFlags, wantsMachineOutput } from "./core/options/usage-error.js";
 

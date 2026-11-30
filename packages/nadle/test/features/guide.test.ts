@@ -97,14 +97,25 @@ describe("--help", () => {
 });
 
 describe("declared JSON fields", () => {
-	const commands: Record<string, ReturnType<typeof exec>> = {
-		run: exec`hello --json`,
-		list: exec`--list --json`,
-		doctor: exec`--doctor --json`,
-		graph: exec`copy --graph --json`,
-		explain: exec`--explain copy --json`,
-		"dry-run": exec`copy --dry-run --json`,
-		"list-workspaces": exec`--list-workspaces --json`
+	const commands: Record<string, () => ReturnType<typeof exec>> = {
+		run: () => exec`hello --json`,
+		list: () => exec`--list --json`,
+		doctor: () => exec`--doctor --json`,
+		graph: () => exec`copy --graph --json`,
+		error: () => exec`no-such-task --json`,
+		explain: () => exec`--explain copy --json`,
+		"dry-run": () => exec`copy --dry-run --json`,
+		"list-workspaces": () => exec`--list-workspaces --json`
+	};
+
+	const document = async (mode: string) => {
+		if (mode !== "error") {
+			return json(commands[mode]());
+		}
+
+		const { stderr } = await settle(commands[mode]());
+
+		return JSON.parse(stderr.trim().split("\n").at(-1)!);
 	};
 
 	it("describes every mode in --capabilities with a schema, and the output matches", async () => {
@@ -118,15 +129,15 @@ describe("declared JSON fields", () => {
 		for (const contract of capabilities.json) {
 			const declared = contract.fields.map((field: { name: string }) => field.name);
 			const required = contract.fields.filter((field: { optional?: boolean }) => !field.optional).map((field: { name: string }) => field.name);
-			const actual = await json(commands[contract.mode]);
-			const document = contract.shape === "array" ? actual[0] : actual;
+			const actual = await document(contract.mode);
+			const sample = contract.shape === "array" ? actual[0] : actual;
 
 			expect(
-				Object.keys(document).filter((key) => !declared.includes(key)),
+				Object.keys(sample).filter((key) => !declared.includes(key)),
 				`${contract.mode} undeclared keys`
 			).toEqual([]);
 			expect(
-				required.filter((key: string) => !(key in document)),
+				required.filter((key: string) => !(key in sample)),
 				`${contract.mode} missing keys`
 			).toEqual([]);
 			expect(contract.schema.type).toBe(contract.shape);

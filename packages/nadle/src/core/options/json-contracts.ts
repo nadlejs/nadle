@@ -96,6 +96,26 @@ export const JSON_CONTRACTS: readonly JsonContract[] = [
 		]
 	},
 	{
+		mode: "error",
+		shape: "object",
+		command: "nadle <failing command> --json",
+		description: "The failure record, one line on stderr (not stdout) when a command fails under --json or --reporter agent.",
+		fields: [
+			field("status", "string", 'Always "error".'),
+			field("code", "string", "Stable UPPER_SNAKE failure kind, alias of errorType."),
+			field("errorCode", "number", "The process exit code."),
+			field("errorType", "string", "The error category name."),
+			field("message", "string", "The error message without styling."),
+			field("hint", "string", "One runnable command to recover or learn more."),
+			field("context", "object", "The failing input: field, observed, allowed, expected, task, file; may be empty."),
+			optionalField("task", "string", "Label of the task that failed."),
+			optionalField("file", "string", "Config file that failed to load."),
+			optionalField("line", "number", "Line in file."),
+			optionalField("suggestions", "string[]", "Close task names."),
+			optionalField("failed", "object[]", "When 2+ tasks failed: each with task and repro.")
+		]
+	},
+	{
 		mode: "run",
 		shape: "object",
 		command: "nadle <tasks> --json",
