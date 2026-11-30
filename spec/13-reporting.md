@@ -62,6 +62,9 @@ reached a terminal status.
 With `--stacktrace`, the full error stack is printed after a failed run. The process
 exit code is unchanged from the default reporter.
 
+A read command under `--json` (see [09-cli.md](09-cli.md)) owns standard output for its one
+document: the `agent` reporter writes no summary line there, on success or failure.
+
 ## Task Output Prefix (`--output`)
 
 Tasks that run in parallel write to one shared output stream, so their lines interleave and

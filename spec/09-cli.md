@@ -253,7 +253,8 @@ When a command fails under `--json`, its failure is also reported as the structu
 record on the error stream (see Error Handling — Structured Error Output). The record never
 goes to standard output, which carries only the command's document, or nothing when the
 command failed before producing one; a read command that fails prints no failure banner or
-hint on standard output.
+hint on standard output. This holds whatever the reporter: under `--json`, a read command's
+standard output is its document alone, so neither reporter adds a summary line to it.
 
 `--show-config` and `--config-key` already emit JSON and are unaffected by `--json`.
 
