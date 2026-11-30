@@ -27,7 +27,7 @@ describe.concurrent("--clean-cache", () => {
 
 				expect(exitCode).toBe(0);
 				expect(stdout).toContain("Would delete");
-				expect(stdout).toContain(DEFAULT_CACHE_DIR);
+				expect(stdout).toContain(Path.normalize(DEFAULT_CACHE_DIR));
 				expect(stdout).not.toContain("Cleaning cache");
 				await expect(isPathExists(Path.join(cwd, DEFAULT_CACHE_DIR))).resolves.toBe(true);
 			}
