@@ -1,5 +1,30 @@
 # create-nadle
 
+## [0.0.6](https://github.com/nadlejs/nadle/compare/create-nadle/v0.0.5...create-nadle/v0.0.6) (2026-11-30)
+
+
+### Features
+
+* Add a wrap mode and an opt-in script rewrite to the scaffolder ([#818](https://github.com/nadlejs/nadle/issues/818)) ([b03b092](https://github.com/nadlejs/nadle/commit/b03b0929e1adedb87a7fabedb8eecbbf81c5fe7e))
+* Convert script chains and keep watchers and release scripts out of the generated config ([#853](https://github.com/nadlejs/nadle/issues/853)) ([a77500b](https://github.com/nadlejs/nadle/commit/a77500b8466a026acffaa3daf60314f6978b0db9))
+* Ship an agent guide and let create-nadle add it to AGENTS.md ([#839](https://github.com/nadlejs/nadle/issues/839)) ([c6e8a37](https://github.com/nadlejs/nadle/commit/c6e8a37dcede9d343db2b0e83a89cd6dd255660c))
+
+
+### Bug Fixes
+
+* Convert or wrap chained scripts in the scaffolder and list what happened to each ([#804](https://github.com/nadlejs/nadle/issues/804)) ([f639aa8](https://github.com/nadlejs/nadle/commit/f639aa83092ac69f3b3c2899a7a63f7f83242985))
+* Export TaskIdentifier as a type only in the published types ([7f0ea10](https://github.com/nadlejs/nadle/commit/7f0ea10cd50519b0292ed142459d9e35970ea647))
+* Find local tools from ExecTask, workspaces without a lockfile, and explain unsupported environments ([#815](https://github.com/nadlejs/nadle/issues/815)) ([6f672ac](https://github.com/nadlejs/nadle/commit/6f672ac40d59918e3fbf4bcfc1d449e4a00f4828))
+* Make the README quick start and the install instructions run as written ([#805](https://github.com/nadlejs/nadle/issues/805)) ([c74dc4d](https://github.com/nadlejs/nadle/commit/c74dc4da7590270e3a3b4ddec8a65b7fa985c82e))
+
+
+### Internal
+
+* **deps-dev:** Bump @size-limit/file from 12.1.0 to 13.0.3 ([#710](https://github.com/nadlejs/nadle/issues/710)) ([93082ab](https://github.com/nadlejs/nadle/commit/93082ab81d079b5c004a402da5e85dcfc71f9959))
+* **deps:** Bump postcss from 8.5.15 to 8.5.23 in the security-updates group across 1 directory ([#706](https://github.com/nadlejs/nadle/issues/706)) ([985c602](https://github.com/nadlejs/nadle/commit/985c602ccbf0eae61421e617bb3082573ff29160))
+* **deps:** Bump the minor-updates group across 1 directory with 7 updates ([#616](https://github.com/nadlejs/nadle/issues/616)) ([1d2791d](https://github.com/nadlejs/nadle/commit/1d2791dec488b4df5b7ea3e45877c5dd5f7dcba1))
+* Type against Node 22, the oldest supported version ([bb4b04e](https://github.com/nadlejs/nadle/commit/bb4b04e201266d4f31374f70ed70ae53a34820e4))
+
 ## [0.0.5](https://github.com/nadlejs/nadle/compare/create-nadle/v0.0.4...create-nadle/v0.0.5) (2026-06-12)
 
 
