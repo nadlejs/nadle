@@ -1,5 +1,7 @@
 import Util from "node:util";
 
+import { sanitizeStyled } from "./sanitize.js";
+
 /**
  * Machine-readable representation of an error, emitted on failure when a
  * structured error mode is active (e.g. the agent reporter).
@@ -37,7 +39,7 @@ export class NadleError extends Error {
 	public readonly errorCode: number;
 
 	public constructor(message: string, errorCode: number = 1, options?: ErrorOptions) {
-		super(message, options);
+		super(sanitizeStyled(message, { multiline: true }), options);
 		this.name = "NadleError";
 		this.errorCode = errorCode;
 	}

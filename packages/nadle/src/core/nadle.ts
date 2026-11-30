@@ -18,6 +18,7 @@ import { type State, type ExecutionContext } from "./context.js";
 import { ExecutionTracker } from "./models/execution-tracker.js";
 import { type SchedulerTask } from "./engine/scheduler-types.js";
 import { type TaskIdentifier } from "./models/task-identifier.js";
+import { sanitizeText, escapeJsonText } from "./utilities/sanitize.js";
 import { RunResultReporter } from "./reporting/run-result-reporter.js";
 import { DefaultLogger } from "./interfaces/defaults/default-logger.js";
 import { FileOptionRegistry } from "./registration/file-option-registry.js";
@@ -197,10 +198,10 @@ export class Nadle implements ExecutionContext {
 
 	private describeUnreportedError(error: unknown): string {
 		if (!(error instanceof Error)) {
-			return String(error);
+			return sanitizeText(String(error), { multiline: true });
 		}
 
-		return this.cliOptions.stacktrace ? (error.stack ?? error.message) : error.message;
+		return sanitizeText(this.cliOptions.stacktrace ? (error.stack ?? error.message) : error.message, { multiline: true });
 	}
 
 	private announceHandler(handlerName: string): void {
@@ -234,7 +235,7 @@ export class Nadle implements ExecutionContext {
 		const { failedLabels } = this.executionTracker;
 		const failed = failedLabels.length > 1 ? failedLabels.map((task) => ({ task, repro: `nadle ${task}` })) : undefined;
 
-		this.logger.errorStream.write(`${JSON.stringify(failed ? { ...structured, failed } : structured)}\n`);
+		this.logger.errorStream.write(`${escapeJsonText(JSON.stringify(failed ? { ...structured, failed } : structured))}\n`);
 	}
 
 	public get options(): NadleResolvedOptions {

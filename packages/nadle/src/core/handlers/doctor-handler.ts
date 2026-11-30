@@ -10,6 +10,7 @@ import { stringify } from "../utilities/stringify.js";
 import { checkInputs } from "./doctor-input-checks.js";
 import { NadleError } from "../utilities/nadle-error.js";
 import { MaybeArray } from "../utilities/maybe-array.js";
+import { sanitizeStyled } from "../utilities/sanitize.js";
 import { Declaration } from "../models/cache/declaration.js";
 import { type Finding, checkTaskGraph } from "./doctor-graph-checks.js";
 import { type TaskConfiguration } from "../interfaces/task-configuration.js";
@@ -44,7 +45,7 @@ export class DoctorHandler extends BaseHandler {
 			this.context.logger.log(stringify({ checks, summary: { errors, warnings, checks: findings.length } }));
 		} else {
 			for (const finding of findings) {
-				this.context.logger.log(`${DoctorHandler.icon(finding.status)} ${finding.message}`);
+				this.context.logger.log(`${DoctorHandler.icon(finding.status)} ${sanitizeStyled(finding.message, { multiline: true })}`);
 			}
 
 			this.context.logger.log("");

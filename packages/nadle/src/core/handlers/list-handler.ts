@@ -6,6 +6,7 @@ import { BaseHandler } from "./base-handler.js";
 import { DASH } from "../utilities/constants.js";
 import { capitalize } from "../utilities/utils.js";
 import { stringify } from "../utilities/stringify.js";
+import { sanitizeText } from "../utilities/sanitize.js";
 import { combineComparators } from "../utilities/comparator.js";
 import type { RegisteredTask } from "../interfaces/registered-task.js";
 import { collectDependsOn, formatDeclarations } from "../utilities/declarations.js";
@@ -52,7 +53,7 @@ export class ListHandler extends BaseHandler {
 				const { label, description } = task;
 
 				if (description) {
-					this.context.logger.log(c.bold(c.green(label)) + c.yellow(` - ${description}`));
+					this.context.logger.log(c.bold(c.green(label)) + c.yellow(` - ${sanitizeText(description)}`));
 				} else {
 					this.context.logger.log(c.green(label));
 				}
