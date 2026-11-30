@@ -8,6 +8,10 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.22.1 — 2026-11-30
+
+- 13-reporting: Untrusted Text covers task group names.
+
 ## 4.22.0 — 2026-11-30
 
 - 09-cli: add the `--guide` and `--guide-search` flags (offline guide, topics, search); help leads with examples and ends with the exit codes; `--capabilities` adds `schemaVersion`, `json` (fields and schema of each `--json` document and of the error record) and `exitCodes`.
