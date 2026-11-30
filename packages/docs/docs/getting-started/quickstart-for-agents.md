@@ -145,7 +145,8 @@ See [Autocorrection](./features/auto-correction).
 
 With `--reporter agent` or `--json`, a failure prints a single structured error record to
 **stderr** as one JSON line, in addition to the human-readable output. Parse it
-to learn what failed without scraping prose:
+to learn what failed without scraping prose. Command-line mistakes (unknown flag, invalid value)
+produce the record too:
 
 ```jsonc
 { "errorCode": 3, "errorType": "TaskNotFoundError", "message": "Task nope not found in root workspace." }
@@ -153,6 +154,10 @@ to learn what failed without scraping prose:
 
 | Field         | Description                                                                                             |
 | ------------- | ------------------------------------------------------------------------------------------------------- |
+| `status`      | Always `"error"`.                                                                                       |
+| `code`        | Stable UPPER_SNAKE name of the failure kind, e.g. `NOT_FOUND`, `VALIDATION_ERROR`, `TASK_FAILED`.       |
+| `hint`        | One command line to run next, such as `nadle --list` or `nadle <task> --stacktrace`.                    |
+| `context`     | The failing input: `field` (flag or `task`), `observed`, and `allowed` or `expected` for flag values.   |
 | `errorCode`   | The process exit code (`1` generic, `2` config, `3` not found, `4` cycle).                              |
 | `errorType`   | The error class name.                                                                                   |
 | `message`     | The message without colors or other terminal styling.                                                   |

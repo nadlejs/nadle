@@ -18,11 +18,13 @@ export type Callback<T = unknown, P = void> = (params: P) => T;
 
 // @public
 export class ConfigurationError extends NadleError {
-    constructor(message: string, location?: {
+    constructor(message: string, details?: {
         file?: string;
         line?: number;
+        input?: ErrorContext;
     });
     readonly file?: string;
+    readonly input?: ErrorContext;
     readonly line?: number;
     toStructured(): StructuredError;
 }
@@ -81,6 +83,16 @@ export interface DownloadTaskOptions {
     readonly into: string;
     readonly sha256?: string;
     readonly url: string;
+}
+
+// @public
+export interface ErrorContext {
+    readonly allowed?: readonly string[];
+    readonly expected?: string;
+    readonly field?: string;
+    readonly file?: string;
+    readonly observed?: string;
+    readonly task?: string;
 }
 
 // @public
@@ -325,6 +337,8 @@ export type SpecArg<Options = void> = TaskSpec<Options>;
 
 // @public
 export interface StructuredError {
+    readonly code: string;
+    readonly context: ErrorContext;
     readonly errorCode: number;
     readonly errorType: string;
     readonly failed?: readonly {
@@ -332,8 +346,10 @@ export interface StructuredError {
         readonly repro: string;
     }[];
     readonly file?: string;
+    readonly hint: string;
     readonly line?: number;
     readonly message: string;
+    readonly status: "error";
     readonly suggestions?: readonly string[];
     readonly task?: string;
 }
@@ -432,8 +448,12 @@ export namespace TaskIdentifier {
 export class TaskNotFoundError extends NadleError {
     constructor(message: string, details?: {
         task?: string;
+        input?: string;
+        field?: "task" | "workspace";
         suggestions?: readonly string[];
     });
+    readonly field: "task" | "workspace";
+    readonly input?: string;
     readonly suggestions?: readonly string[];
     readonly task?: string;
     toStructured(): StructuredError;

@@ -288,6 +288,8 @@ function createWorkerCoercer(type: "min" | "max") {
 			return workers;
 		}
 
-		throw new ConfigurationError(Messages.InvalidWorkerConfig(type, workers));
+		throw new ConfigurationError(Messages.InvalidWorkerConfig(type, workers), {
+			input: { field: `--${type}-workers`, observed: workers, expected: "an integer or a percentage" }
+		});
 	};
 }

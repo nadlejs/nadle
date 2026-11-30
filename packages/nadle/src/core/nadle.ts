@@ -1,4 +1,3 @@
-import Util from "node:util";
 import Process from "node:process";
 
 import { getWorkspaceById, ROOT_WORKSPACE_ID, isRootWorkspaceId } from "@nadle/project-resolver";
@@ -25,16 +24,7 @@ import { FileOptionRegistry } from "./registration/file-option-registry.js";
 import { DefaultFileReader } from "./interfaces/defaults/default-file-reader.js";
 import { Handlers, JSON_HANDLERS, READ_ONLY_HANDLERS } from "./handlers/index.js";
 import { type NadleCLIOptions, type NadleResolvedOptions } from "./options/types.js";
-import { NadleError, ConfigurationError, TaskExecutionError, type StructuredError } from "./utilities/nadle-error.js";
-
-/** Structure a non-NadleError failure: generic exit code 1 and the error's class name. */
-function toStructuredError(error: unknown): StructuredError {
-	return {
-		errorCode: 1,
-		errorType: error instanceof Error ? error.name : "Error",
-		message: Util.stripVTControlCharacters(error instanceof Error ? error.message : String(error))
-	};
-}
+import { NadleError, toStructuredError, ConfigurationError, TaskExecutionError, type StructuredError } from "./utilities/nadle-error.js";
 
 /** A task name paired with its optional description, for shell completion menus. */
 export interface TaskCompletion {

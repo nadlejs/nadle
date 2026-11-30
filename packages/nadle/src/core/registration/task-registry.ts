@@ -88,7 +88,7 @@ export class TaskRegistry {
 			const workspaceId = targetWorkspace.label || targetWorkspace.id;
 			const close = suggestions.result === undefined ? suggestions.suggestions : [suggestions.result];
 			const hints = hintNames(close, this.getTaskNameByWorkspace(targetWorkspace.id));
-			const details = { suggestions: hints.names };
+			const details = { input: taskNameInput, suggestions: hints.names };
 
 			if (requester === undefined) {
 				throw new TaskNotFoundError(
@@ -104,7 +104,8 @@ export class TaskRegistry {
 
 			throw new TaskNotFoundError(Messages.UnresolvedDependency({ requester, workspaceId, dependency: taskInput, suggestions: hints.text }), {
 				...details,
-				task: requester
+				task: requester,
+				input: taskInput
 			});
 		}
 
