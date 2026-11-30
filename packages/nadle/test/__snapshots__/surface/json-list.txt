@@ -1,0 +1,11 @@
+[].dependsOn
+[].dependsOn[]
+[].description
+[].group
+[].inputs
+[].inputs[]
+[].label
+[].name
+[].outputs
+[].outputs[]
+[].workspace

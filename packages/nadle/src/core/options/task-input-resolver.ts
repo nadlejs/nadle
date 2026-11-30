@@ -123,7 +123,9 @@ export class TaskInputResolver {
 			}
 		}
 
-		throw new TaskNotFoundError(Messages.UnresolvedTaskPattern({ targetWorkspaceId, fallbackWorkspaceId, pattern: taskNameInput }));
+		throw new TaskNotFoundError(Messages.UnresolvedTaskPattern({ targetWorkspaceId, fallbackWorkspaceId, pattern: taskNameInput }), {
+			input: taskNameInput
+		});
 	}
 
 	private resolveTask(options: {
@@ -144,7 +146,7 @@ export class TaskInputResolver {
 					fallbackWorkspaceId,
 					suggestions: formatSuggestions(elsewhere)
 				}),
-				{ suggestions: elsewhere }
+				{ input: taskNameInput, suggestions: elsewhere }
 			);
 		}
 
@@ -181,7 +183,7 @@ export class TaskInputResolver {
 				fallbackWorkspaceId,
 				suggestions: hints.text + this.strictNotice()
 			}),
-			{ suggestions: hints.names }
+			{ input: taskNameInput, suggestions: hints.names }
 		);
 	}
 
@@ -217,7 +219,7 @@ export class TaskInputResolver {
 			const addressed = addressWorkspaces(workspaceInput, getAllWorkspaces(project));
 
 			if (addressed.length > 1) {
-				throw new TaskNotFoundError(Messages.AmbiguousWorkspace(workspaceInput, addressed));
+				throw new TaskNotFoundError(Messages.AmbiguousWorkspace(workspaceInput, addressed), { field: "workspace", input: workspaceInput });
 			}
 
 			if (addressed.length === 1) {
@@ -229,7 +231,8 @@ export class TaskInputResolver {
 
 		if (suggestedWorkspace.result === undefined) {
 			throw new TaskNotFoundError(
-				Messages.UnresolvedWorkspace(workspaceInput, formatSuggestions(suggestedWorkspace.suggestions) + this.strictNotice())
+				Messages.UnresolvedWorkspace(workspaceInput, formatSuggestions(suggestedWorkspace.suggestions) + this.strictNotice()),
+				{ field: "workspace", input: workspaceInput }
 			);
 		}
 

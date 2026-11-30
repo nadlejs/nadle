@@ -7,6 +7,7 @@ import { Nadle } from "../nadle.js";
 import { workerRows } from "./worker-rows.js";
 import { type ExecutionContext } from "../context.js";
 import { stringify } from "../utilities/stringify.js";
+import { sanitizeText } from "../utilities/sanitize.js";
 import { type Listener } from "../interfaces/listener.js";
 import { highlight, formatTime } from "../utilities/utils.js";
 import { FooterRenderer } from "./renderers/footer-renderer.js";
@@ -113,7 +114,7 @@ export class DefaultReporter implements Listener {
 		this.context.logger.log(
 			`\n${c.red(CROSS)} Task ${c.bold(task.label)} ${c.red("FAILED")} ${formatTime(this.tracker.getTaskState(task.id).duration ?? 0)}`
 		);
-		this.context.logger.log(`  ${error.message.split("\n")[0]}`);
+		this.context.logger.log(`  ${sanitizeText(error.message.split("\n")[0])}`);
 		this.context.logger.log(c.dim(`  ${CURVE_ARROW} to re-run just this task: ${this.reproCommand(task)}`));
 		this.renderer.schedule();
 	}
@@ -123,7 +124,7 @@ export class DefaultReporter implements Listener {
 		const passthroughArgs = this.context.options.passthroughArgs;
 
 		if (requested && passthroughArgs.length > 0) {
-			return `nadle ${task.label} -- ${passthroughArgs.join(" ")}`;
+			return `nadle ${task.label} -- ${sanitizeText(passthroughArgs.join(" "))}`;
 		}
 
 		return `nadle ${task.label}`;
@@ -243,7 +244,7 @@ export class DefaultReporter implements Listener {
 				`\nFor more details, re-run the command with the ${c.yellow("--stacktrace")} option to display the full error and help identify the root cause.`
 			);
 		} else {
-			this.context.logger.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
+			this.context.logger.error(sanitizeText(error instanceof Error ? (error.stack ?? error.message) : String(error), { multiline: true }));
 		}
 	}
 

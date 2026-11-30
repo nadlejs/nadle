@@ -8,6 +8,7 @@ import { BaseHandler } from "./base-handler.js";
 import { TaskPool } from "../engine/task-pool.js";
 import { Messages } from "../utilities/messages.js";
 import { TaskWatcher } from "../watch/task-watcher.js";
+import { sanitizeText } from "../utilities/sanitize.js";
 import { MaybeArray } from "../utilities/maybe-array.js";
 import { Declaration } from "../models/cache/declaration.js";
 import { ResolvedTask } from "../interfaces/resolved-task.js";
@@ -47,7 +48,7 @@ export class WatchHandler extends BaseHandler {
 				}).run();
 			} catch (error) {
 				// Watch mode never exits on a failed run — report and keep watching.
-				this.context.logger.error(error instanceof Error ? error.message : String(error));
+				this.context.logger.error(sanitizeText(error instanceof Error ? error.message : String(error)));
 			}
 
 			this.context.logger.log(c.dim("\nWatching for changes… (press Ctrl-C to exit)"));

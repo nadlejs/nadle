@@ -1,6 +1,7 @@
 import { type Project, getWorkspaceById, getWorkspaceByLabelOrId } from "@nadle/project-resolver";
 
 import { Messages } from "../utilities/messages.js";
+import { sanitizeText } from "../utilities/sanitize.js";
 import { TaskIdentifier } from "../models/task-identifier.js";
 import { TaskNotFoundError } from "../utilities/nadle-error.js";
 import { suggest, hintNames } from "../utilities/suggestion.js";
@@ -29,7 +30,7 @@ export class TaskRegistry {
 		for (const bufferedTask of this.buffer.values()) {
 			const { id, name, workspaceId } = bufferedTask;
 			const workspaceLabel = getWorkspaceById(project, workspaceId).label;
-			const task = { ...bufferedTask, label: TaskIdentifier.create(workspaceLabel, name) };
+			const task = { ...bufferedTask, label: sanitizeText(TaskIdentifier.create(workspaceLabel, name)) };
 
 			this.registry.set(id, task);
 
@@ -87,7 +88,7 @@ export class TaskRegistry {
 			const workspaceId = targetWorkspace.label || targetWorkspace.id;
 			const close = suggestions.result === undefined ? suggestions.suggestions : [suggestions.result];
 			const hints = hintNames(close, this.getTaskNameByWorkspace(targetWorkspace.id));
-			const details = { suggestions: hints.names };
+			const details = { input: taskNameInput, suggestions: hints.names };
 
 			if (requester === undefined) {
 				throw new TaskNotFoundError(
@@ -103,7 +104,8 @@ export class TaskRegistry {
 
 			throw new TaskNotFoundError(Messages.UnresolvedDependency({ requester, workspaceId, dependency: taskInput, suggestions: hints.text }), {
 				...details,
-				task: requester
+				task: requester,
+				input: taskInput
 			});
 		}
 

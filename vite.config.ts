@@ -89,7 +89,13 @@ export default defineConfig({
 				cli: "packages/nadle/src/cli.ts",
 				index: "packages/nadle/src/index.ts",
 				worker: "packages/nadle/src/core/engine/worker.ts"
-			}
+			},
+			// Docs pages served by `nadle --guide <topic>`; a copy, so they cannot drift from the site.
+			copy: [
+				{ to: "packages/nadle/guide", from: "packages/docs/docs/guides/ci.md" },
+				{ to: "packages/nadle/guide", from: "packages/docs/docs/concepts/task.md" },
+				{ to: "packages/nadle/guide", from: "packages/docs/docs/getting-started/features/auto-correction.md" }
+			]
 		},
 		typesBuild("nadle", "packages/nadle"),
 		{

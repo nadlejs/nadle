@@ -1,0 +1,10 @@
+nodes
+nodes[]
+nodes[].dependencies
+nodes[].dependencies[]
+nodes[].id
+nodes[].implicitDependencies
+nodes[].implicitDependencies[]
+nodes[].label
+roots
+roots[]

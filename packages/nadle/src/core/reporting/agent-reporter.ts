@@ -1,5 +1,6 @@
 import { formatTime } from "../utilities/utils.js";
 import { type ExecutionContext } from "../context.js";
+import { sanitizeText } from "../utilities/sanitize.js";
 import { type Listener } from "../interfaces/listener.js";
 import { StringBuilder } from "../utilities/string-builder.js";
 import { countNonExecuted } from "../engine/failure-classifier.js";
@@ -76,7 +77,7 @@ export class AgentReporter implements Listener {
 		this.context.logger.log(this.summaryLine("FAILED"));
 
 		if (this.context.options.stacktrace) {
-			this.context.logger.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
+			this.context.logger.error(sanitizeText(error instanceof Error ? (error.stack ?? error.message) : String(error), { multiline: true }));
 		}
 	}
 

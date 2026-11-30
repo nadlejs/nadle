@@ -1,7 +1,9 @@
 import { Nadle } from "../nadle.js";
 import { BaseHandler } from "./base-handler.js";
 import { stringify } from "../utilities/stringify.js";
+import { EXIT_CODES } from "../options/exit-codes.js";
 import { buildFlagManifest } from "../options/flag-manifest.js";
+import { toJsonSchema, JSON_CONTRACTS } from "../options/json-contracts.js";
 import { TaskConfigurationSchema } from "../interfaces/task-configuration-schema.js";
 
 interface CapabilityTask {
@@ -24,10 +26,13 @@ export class CapabilitiesHandler extends BaseHandler {
 	public handle(): void {
 		this.context.logger.log(
 			stringify({
+				schemaVersion: 1,
+				exitCodes: EXIT_CODES,
 				version: Nadle.version,
 				flags: buildFlagManifest(),
 				tasks: this.collectTasks(),
-				config: TaskConfigurationSchema
+				config: TaskConfigurationSchema,
+				json: JSON_CONTRACTS.map((contract) => ({ ...contract, schema: toJsonSchema(contract) }))
 			})
 		);
 	}

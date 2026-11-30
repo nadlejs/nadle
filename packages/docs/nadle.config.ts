@@ -24,7 +24,7 @@ tasks.register("buildCliReference", {
 	outputs: [Outputs.files("docs/cli-reference.md")],
 	description: "Build CLI reference markdown from source",
 	options: { command: "tsx", args: "scripts/build-cli-reference.ts" },
-	inputs: [Inputs.files("../nadle/src/core/options/cli-options.ts"), Inputs.files("scripts/build-cli-reference.ts")]
+	inputs: [Inputs.files("../nadle/src/core/options/{cli-options,exit-codes,json-contracts}.ts"), Inputs.files("scripts/build-cli-reference.ts")]
 });
 
 tasks.register("prepareAPIMarkdown", {

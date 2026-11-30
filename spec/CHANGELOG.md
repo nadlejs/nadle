@@ -8,6 +8,18 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.22.0 — 2026-11-30
+
+- 09-cli: add the `--guide` and `--guide-search` flags (offline guide, topics, search); help leads with examples and ends with the exit codes; `--capabilities` adds `schemaVersion`, `json` (fields and schema of each `--json` document and of the error record) and `exitCodes`.
+
+## 4.21.0 — 2026-11-30
+
+- 12-error-handling: the structured error record gains `status`, `code`, `hint` and `context`; adds the Error codes, Hint and Context sections; command-line parse failures emit the record under machine output.
+
+## 4.20.0 — 2026-11-30
+
+- 13-reporting: add Untrusted Text. Foreign text is neutralized in human output (escape sequences stripped; control, bidirectional and invisible characters shown as `\u{XXXX}`); JSON keeps values as data with JSON escapes, and bidirectional and invisible characters are written as `\uXXXX`.
+
 ## 4.19.0 — 2026-11-30
 
 - 09-cli, 12-error-handling: `--clean-cache` honors `--dry-run` (reports the cache directory, deletes nothing). The `completion` command rejects unknown flags with exit 1. `--explain` without a task name exits 1.

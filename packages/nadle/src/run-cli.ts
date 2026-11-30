@@ -1,12 +1,16 @@
+import Path from "node:path";
 import Process from "node:process";
 
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
 
+import { runGuideIfRequested } from "./run-guide.js";
 import { CLIOptions } from "./core/options/cli-options.js";
 import { Nadle, type TaskCompletion } from "./core/nadle.js";
+import { escapeJsonText } from "./core/utilities/sanitize.js";
+import { HELP_USAGE, HELP_EPILOGUE, COMPLETION_HELP } from "./help-text.js";
 import { CLIOptionsResolver } from "./core/options/cli-options-resolver.js";
-import { toUsageError, USAGE_EXIT_CODE, findUnknownFlags } from "./core/options/usage-error.js";
+import { toUsageError, USAGE_EXIT_CODE, findUnknownFlags, wantsMachineOutput } from "./core/options/usage-error.js";
 
 // Matches how yargs itself detects zsh (SHELL / ZSH_NAME env). In zsh the completion
 // script feeds entries to `_describe`, which renders `value:description`. Other shells
@@ -86,18 +90,6 @@ async function completeTaskNames(
 	}
 }
 
-const COMPLETION_HELP = [
-	"nadle completion",
-	"",
-	"Print a shell completion script (bash/zsh/fish) to standard output.",
-	"",
-	"Install it by appending the output to your shell profile, then reload the shell:",
-	"",
-	"  nadle completion >> ~/.zshrc   # or ~/.bashrc, or your fish config",
-	"",
-	"TAB then completes option flags, the values of enum flags, and task names."
-].join("\n");
-
 const rawArgs = hideBin(Process.argv);
 
 // yargs prints the script for any `completion` invocation, even with --help.
@@ -128,6 +120,7 @@ const parser = yargs(hideBin(Process.argv))
 		[CLIOptions.graph.key]: CLIOptions.graph.options,
 		[CLIOptions.watch.key]: CLIOptions.watch.options,
 		[CLIOptions.since.key]: CLIOptions.since.options,
+		[CLIOptions.guide.key]: CLIOptions.guide.options,
 		[CLIOptions.dryRun.key]: CLIOptions.dryRun.options,
 		[CLIOptions.footer.key]: CLIOptions.footer.options,
 		[CLIOptions.doctor.key]: CLIOptions.doctor.options,
@@ -149,10 +142,12 @@ const parser = yargs(hideBin(Process.argv))
 		[CLIOptions.showConfig.key]: CLIOptions.showConfig.options,
 		[CLIOptions.stacktrace.key]: CLIOptions.stacktrace.options,
 		[CLIOptions.strictNames.key]: CLIOptions.strictNames.options,
+		[CLIOptions.guideSearch.key]: CLIOptions.guideSearch.options,
 		[CLIOptions.capabilities.key]: CLIOptions.capabilities.options,
 		[CLIOptions.listWorkspaces.key]: CLIOptions.listWorkspaces.options,
 		[CLIOptions.sinceDependents.key]: CLIOptions.sinceDependents.options
 	})
+	.usage(HELP_USAGE)
 	.version("version", "Show version number", Nadle.version)
 	.alias("v", "version")
 	.help("help", "Show this help")
@@ -177,6 +172,8 @@ const parser = yargs(hideBin(Process.argv))
 			CLIOptions.json.key,
 			CLIOptions.doctor.key,
 			CLIOptions.capabilities.key,
+			CLIOptions.guide.key,
+			CLIOptions.guideSearch.key,
 			CLIOptions.stacktrace.key
 		],
 		"Execution options:"
@@ -201,7 +198,7 @@ const parser = yargs(hideBin(Process.argv))
 	.group(["help", "version"], "Miscellaneous options:")
 	.completion("completion", "Print a shell completion script (bash/zsh/fish)", completeTaskNames)
 	.example("nadle test -- -u", "Run the test task, passing -u through to its underlying command")
-	.epilogue("Agents and scripts: --reporter agent, --json, --capabilities. Guide: https://nadle.dev/llms.txt")
+	.epilogue(HELP_EPILOGUE)
 	.parserConfiguration({ "populate--": true })
 	.wrap(100)
 	.strict()
@@ -209,10 +206,18 @@ const parser = yargs(hideBin(Process.argv))
 		const usageError = toUsageError(message, cause, hideBin(Process.argv));
 
 		Process.stderr.write(`${usageError.message}\n`);
+
+		if (wantsMachineOutput(hideBin(Process.argv))) {
+			Process.stderr.write(`${escapeJsonText(JSON.stringify(usageError.record))}\n`);
+		}
+
 		Process.exit(usageError.exitCode);
 	});
 
 const argv = parser.parseSync();
+
+// The guide ships with the package and needs no project, config or network.
+await runGuideIfRequested(argv, Path.resolve(import.meta.dirname, ".."));
 
 // yargs handles the `completion` command and `--get-yargs-completions` internally
 // (printing and exiting). Skip normal execution in that case.

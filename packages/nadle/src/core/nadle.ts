@@ -1,4 +1,3 @@
-import Util from "node:util";
 import Process from "node:process";
 
 import { getWorkspaceById, ROOT_WORKSPACE_ID, isRootWorkspaceId } from "@nadle/project-resolver";
@@ -18,22 +17,14 @@ import { type State, type ExecutionContext } from "./context.js";
 import { ExecutionTracker } from "./models/execution-tracker.js";
 import { type SchedulerTask } from "./engine/scheduler-types.js";
 import { type TaskIdentifier } from "./models/task-identifier.js";
+import { sanitizeText, escapeJsonText } from "./utilities/sanitize.js";
 import { RunResultReporter } from "./reporting/run-result-reporter.js";
 import { DefaultLogger } from "./interfaces/defaults/default-logger.js";
 import { FileOptionRegistry } from "./registration/file-option-registry.js";
 import { DefaultFileReader } from "./interfaces/defaults/default-file-reader.js";
 import { Handlers, JSON_HANDLERS, READ_ONLY_HANDLERS } from "./handlers/index.js";
 import { type NadleCLIOptions, type NadleResolvedOptions } from "./options/types.js";
-import { NadleError, ConfigurationError, TaskExecutionError, type StructuredError } from "./utilities/nadle-error.js";
-
-/** Structure a non-NadleError failure: generic exit code 1 and the error's class name. */
-function toStructuredError(error: unknown): StructuredError {
-	return {
-		errorCode: 1,
-		errorType: error instanceof Error ? error.name : "Error",
-		message: Util.stripVTControlCharacters(error instanceof Error ? error.message : String(error))
-	};
-}
+import { NadleError, toStructuredError, ConfigurationError, TaskExecutionError, type StructuredError } from "./utilities/nadle-error.js";
 
 /** A task name paired with its optional description, for shell completion menus. */
 export interface TaskCompletion {
@@ -197,10 +188,10 @@ export class Nadle implements ExecutionContext {
 
 	private describeUnreportedError(error: unknown): string {
 		if (!(error instanceof Error)) {
-			return String(error);
+			return sanitizeText(String(error), { multiline: true });
 		}
 
-		return this.cliOptions.stacktrace ? (error.stack ?? error.message) : error.message;
+		return sanitizeText(this.cliOptions.stacktrace ? (error.stack ?? error.message) : error.message, { multiline: true });
 	}
 
 	private announceHandler(handlerName: string): void {
@@ -234,7 +225,7 @@ export class Nadle implements ExecutionContext {
 		const { failedLabels } = this.executionTracker;
 		const failed = failedLabels.length > 1 ? failedLabels.map((task) => ({ task, repro: `nadle ${task}` })) : undefined;
 
-		this.logger.errorStream.write(`${JSON.stringify(failed ? { ...structured, failed } : structured)}\n`);
+		this.logger.errorStream.write(`${escapeJsonText(JSON.stringify(failed ? { ...structured, failed } : structured))}\n`);
 	}
 
 	public get options(): NadleResolvedOptions {

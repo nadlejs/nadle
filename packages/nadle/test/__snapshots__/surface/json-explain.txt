@@ -1,0 +1,14 @@
+cachingEnabled
+dependencies
+dependencies[]
+dependents
+dependents[]
+inputs
+inputs[]
+label
+pullPaths
+pullPaths[]
+pullPaths[][]
+requestedDirectly
+transitiveDependencies
+transitiveDependencies[]

@@ -1,0 +1,11 @@
+checks
+checks[]
+checks[].message
+checks[].status
+checks[].suggestions
+checks[].suggestions[]
+checks[].task
+summary
+summary.checks
+summary.errors
+summary.warnings

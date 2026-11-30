@@ -4,6 +4,7 @@ import { type Workspace, getAllWorkspaces, isRootWorkspaceId } from "@nadle/proj
 import { BaseHandler } from "./base-handler.js";
 import { highlight } from "../utilities/utils.js";
 import { stringify } from "../utilities/stringify.js";
+import { sanitizeText } from "../utilities/sanitize.js";
 import { createTree } from "../utilities/create-tree.js";
 import { StringBuilder } from "../utilities/string-builder.js";
 
@@ -47,7 +48,7 @@ export class ListWorkspacesHandler extends BaseHandler {
 				new StringBuilder()
 					.add(isRootWorkspaceId(workspace.id) ? "Root workspace" : "Workspace")
 					.add(highlight(workspace.id))
-					.addIf(workspace.label !== workspace.id && workspace.label !== "", c.dim(`(alias: ${workspace.label})`))
+					.addIf(workspace.label !== workspace.id && workspace.label !== "", c.dim(`(alias: ${sanitizeText(workspace.label)})`))
 					.build()
 		);
 
