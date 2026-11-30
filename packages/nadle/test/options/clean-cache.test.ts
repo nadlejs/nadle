@@ -1,7 +1,7 @@
 import Path from "node:path";
 
 import { it, expect, describe } from "vite-plus/test";
-import { fixture, readConfig, withGeneratedFixture } from "setup";
+import { settle, fixture, readConfig, withGeneratedFixture } from "setup";
 
 import { isPathExists } from "../../src/core/utilities/fs.js";
 
@@ -17,6 +17,22 @@ const CUSTOM_CACHE_DIR = ".nadle-custom";
 const cacheDirNames = [DEFAULT_CACHE_DIR, CUSTOM_CACHE_DIR];
 
 describe.concurrent("--clean-cache", () => {
+	it("should delete nothing and say what it would delete with --dry-run", () =>
+		withGeneratedFixture({
+			files,
+			testFn: async ({ cwd, exec }) => {
+				await exec`build`;
+
+				const { stdout, exitCode } = await settle(exec`--clean-cache --dry-run`);
+
+				expect(exitCode).toBe(0);
+				expect(stdout).toContain("Would delete");
+				expect(stdout).toContain(DEFAULT_CACHE_DIR);
+				expect(stdout).not.toContain("Cleaning cache");
+				await expect(isPathExists(Path.join(cwd, DEFAULT_CACHE_DIR))).resolves.toBe(true);
+			}
+		}));
+
 	it("should remove the default cache directory", () =>
 		withGeneratedFixture({
 			files,
