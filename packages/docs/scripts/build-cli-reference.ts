@@ -47,13 +47,53 @@ For flags and exit codes in continuous integration, see [Using Nadle in CI](./gu
 ## Flags
 `;
 
-const EXIT_CODES = [
-	["`0`", "Every requested task succeeded."],
-	["`1`", "A task failed, or an unexpected error occurred."],
-	["`2`", "Invalid configuration: config file missing or unloadable, invalid task names or options."],
-	["`3`", "A requested task or workspace was not found."],
-	["`4`", "The task graph contains a dependency cycle."]
-];
+interface SharedContracts {
+	EXIT_CODES: readonly { code: number; meaning: string }[];
+	JSON_CONTRACTS: readonly {
+		mode: string;
+		shape: string;
+		command: string;
+		description: string;
+		fields: readonly { name: string; type: string; optional?: boolean; description: string }[];
+	}[];
+}
+
+// Exit codes and JSON fields are declared once in nadle's sources, like the flags.
+async function loadContracts(): Promise<SharedContracts> {
+	const dir = Path.join(import.meta.dirname, "..", "..", "nadle", "src", "core", "options");
+	const exitCodes = (await import(Url.pathToFileURL(Path.join(dir, "exit-codes.ts")).href)) as Pick<SharedContracts, "EXIT_CODES">;
+	const contracts = (await import(Url.pathToFileURL(Path.join(dir, "json-contracts.ts")).href)) as Pick<SharedContracts, "JSON_CONTRACTS">;
+
+	return { ...exitCodes, ...contracts };
+}
+
+function renderJsonSection({ JSON_CONTRACTS }: SharedContracts): string {
+	const modes = JSON_CONTRACTS.map(({ mode, shape, fields, command, description }) => {
+		const rows = fields.map(({ name, type, optional, description: text }) => [
+			`\`${name}\``,
+			escapeCell(`${type}${optional ? ", optional" : ""}`),
+			escapeCell(text)
+		]);
+
+		return `### \`${mode}\`\n\n\`${command}\` prints ${shape === "array" ? "an array of objects" : "one object"}. ${description}\n\n${renderTable(["Field", "Type", "Description"], rows)}`;
+	});
+
+	return `## JSON Output
+
+Every \`--json\` document and its top-level fields. Fields are only added within a schema version;
+\`nadle --capabilities\` carries the same list and a JSON Schema for each document under \`json\`,
+and \`nadle --guide json-output\` prints it offline.
+
+${modes.join("\n\n")}`;
+}
+
+const GUIDE_SECTION = `
+## Offline Guide
+
+\`nadle --guide\` prints the agent guide and the list of topics without a project or network access.
+\`nadle --guide <topic>\` prints one topic, \`nadle --guide <topic>/<section>\` one section, and
+\`nadle --guide-search <word>\` finds topics, sections and flags. Add \`--json\` for a parsable result.
+`;
 
 const FOOTER = `
 ## Shell Completion
@@ -155,10 +195,14 @@ async function main() {
 
 	const table = renderTable(["Flag", "Type", "Default", "Description"], rows);
 
-	const exitCodes = renderTable(["Code", "Meaning"], EXIT_CODES);
+	const contracts = await loadContracts();
+	const exitCodes = renderTable(
+		["Code", "Meaning"],
+		contracts.EXIT_CODES.map(({ code, meaning }) => [`\`${code}\``, meaning])
+	);
 	const EXIT_CODES_SECTION = `## Exit Codes\n\n${exitCodes}`;
 
-	const content = `${FRONTMATTER}\n\n${HEADER}\n${table}\n\n${EXIT_CODES_SECTION}\n${FOOTER}`;
+	const content = `${FRONTMATTER}\n\n${HEADER}\n${table}\n\n${EXIT_CODES_SECTION}\n\n${renderJsonSection(contracts)}\n${GUIDE_SECTION}${FOOTER}`;
 
 	await Fs.writeFile(outputFile, content, "utf-8");
 

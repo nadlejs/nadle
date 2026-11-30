@@ -4,6 +4,16 @@ This project runs its tasks with [Nadle](https://nadle.dev). Use the commands be
 guessing. Run them from the project root with your package manager's runner (`npx nadle ...`,
 `pnpm nadle ...`, `yarn nadle ...` or `bunx nadle ...`).
 
+## Read this guide offline
+
+```bash
+nadle --guide                  # this guide, then the list of topics (no project, no network)
+nadle --guide ci               # one topic; add --json for { page, title, summary, text }
+nadle --guide agent/exit-codes # one section of a topic
+nadle --guide-search cache     # topics, sections and flags that mention a word
+nadle --guide json-output      # the fields of every --json document
+```
+
 ## Find tasks
 
 ```bash
@@ -38,7 +48,7 @@ nadle --explain build --json   # why a task runs, what depends on it, its inputs
 nadle --doctor                 # check project, config and cache health
 ```
 
-`--json` works with `--list`, `--list-workspaces`, `--dry-run`, `--graph` and `--explain`.
+`nadle --capabilities` also lists the fields and a JSON Schema of each `--json` document under `json`. `--json` works with `--list`, `--list-workspaces`, `--dry-run`, `--graph` and `--explain`.
 
 ## Exit codes
 

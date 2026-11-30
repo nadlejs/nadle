@@ -50,6 +50,8 @@ export interface NadleCLIOptions extends NadleBaseOptions {
 	readonly why?: boolean;
 	/** Run only the requested tasks affected by changes since the given git ref. */
 	readonly since?: string;
+	/** Print the shipped agent guide or one of its topics instead of executing; empty lists the topics. */
+	readonly guide?: string;
 	/** Perform a dry run without executing tasks. */
 	readonly dryRun: boolean;
 	/** Re-run the requested tasks whenever their declared inputs change. */
@@ -60,6 +62,8 @@ export interface NadleCLIOptions extends NadleBaseOptions {
 	readonly summary?: boolean;
 	/** Keep admitting tasks whose dependencies succeeded after another task fails. */
 	readonly continue?: boolean;
+	/** Search the guide topics and flags for a word instead of executing. */
+	readonly guideSearch?: string;
 	/** Fail on a task or workspace name that needs correcting instead of autocorrecting it. */
 	readonly strictNames?: boolean;
 	/** With `since`, also select the workspaces that depend, transitively, on a changed workspace. */
@@ -107,7 +111,10 @@ export type AliasOption = Record<string, string> | ((workspacePath: string) => s
  * Fully resolved Nadle options, including required fields and project reference.
  */
 export interface NadleResolvedOptions extends Required<
-	Omit<NadleCLIOptions, "maxWorkers" | "minWorkers" | "configKey" | "configFile" | "tasks" | "excludedTasks" | "graph" | "explain" | "since">
+	Omit<
+		NadleCLIOptions,
+		"maxWorkers" | "minWorkers" | "configKey" | "configFile" | "tasks" | "excludedTasks" | "graph" | "explain" | "since" | "guide" | "guideSearch"
+	>
 > {
 	/** Project information. */
 	readonly project: Project;

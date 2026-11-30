@@ -9,6 +9,7 @@
 	},
 	"files": [
 		"lib",
+		"guide",
 		"agent-guide.md"
 	],
 	"exports": {

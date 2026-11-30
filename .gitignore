@@ -14,6 +14,7 @@ nadle.iml
 **/build
 **/dist
 **/lib
+packages/nadle/guide
 __temp__
 .vercel
 # legacy cache directory (before v0.6)
