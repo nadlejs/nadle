@@ -1,6 +1,7 @@
 import { type Project, getWorkspaceById, getWorkspaceByLabelOrId } from "@nadle/project-resolver";
 
 import { Messages } from "../utilities/messages.js";
+import { sanitizeText } from "../utilities/sanitize.js";
 import { TaskIdentifier } from "../models/task-identifier.js";
 import { TaskNotFoundError } from "../utilities/nadle-error.js";
 import { suggest, hintNames } from "../utilities/suggestion.js";
@@ -29,7 +30,7 @@ export class TaskRegistry {
 		for (const bufferedTask of this.buffer.values()) {
 			const { id, name, workspaceId } = bufferedTask;
 			const workspaceLabel = getWorkspaceById(project, workspaceId).label;
-			const task = { ...bufferedTask, label: TaskIdentifier.create(workspaceLabel, name) };
+			const task = { ...bufferedTask, label: sanitizeText(TaskIdentifier.create(workspaceLabel, name)) };
 
 			this.registry.set(id, task);
 

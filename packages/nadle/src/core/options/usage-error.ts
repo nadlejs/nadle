@@ -1,6 +1,7 @@
 import { distance } from "fastest-levenshtein";
 
 import { CLIOptions } from "./cli-options.js";
+import { sanitizeStyled } from "../utilities/sanitize.js";
 import { ConfigurationError } from "../utilities/nadle-error.js";
 
 interface FlagDefinition {
@@ -136,5 +137,5 @@ export function toUsageError(message: string, cause: Error | undefined, rawArgs:
 		formatInvalidValues(message) ??
 		`${message.trim().replace(/\.$/, "")}. ${HELP_POINTER}`;
 
-	return { message: text, exitCode: USAGE_EXIT_CODE };
+	return { exitCode: USAGE_EXIT_CODE, message: sanitizeStyled(text, { multiline: true }) };
 }

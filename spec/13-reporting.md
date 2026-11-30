@@ -278,3 +278,26 @@ corrected mappings are displayed:
 Resolved tasks:
     {original}  → {corrected}
 ```
+
+## Untrusted Text
+
+Text the implementation did not author reaches the output of every mode: task labels and
+descriptions, workspace names and paths from manifests, strings derived from configuration,
+arguments echoed back in errors, and the messages of errors thrown by task code. Such text
+MUST be neutralized before it is shown in any human-readable output (lists, explanations,
+graphs, dry runs, doctor findings, reporters and error messages):
+
+- Terminal escape sequences (CSI, OSC and other control sequences) are removed.
+- Remaining control characters (including carriage return and the C1 range), bidirectional
+  overrides and isolates, and zero-width or otherwise invisible characters are shown as a
+  visible escape of the form `\u{XXXX}` (hexadecimal code point, upper case).
+- Newline and tab are kept in fields that are multi-line by nature (error messages, stack
+  traces) and escaped in single-line fields.
+- The implementation's own styling is applied after neutralization, so it is preserved.
+
+Machine-readable output keeps values as data: strings are serialized with JSON escapes only.
+Bidirectional and invisible characters are additionally written as `\uXXXX` escapes in the
+serialized text, so the decoded value is unchanged. The structured error record's message has
+terminal escape sequences removed.
+
+Output produced by the user's own task commands passes through unchanged.
