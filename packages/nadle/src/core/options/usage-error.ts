@@ -9,7 +9,7 @@ interface FlagDefinition {
 }
 
 // Same code yargs used before this module existed; the spec's configuration code (2) is not adopted.
-const USAGE_EXIT_CODE = 1;
+export const USAGE_EXIT_CODE = 1;
 const HELP_POINTER = "Run nadle --help for all options.";
 
 function knownFlagNames(): string[] {
@@ -50,6 +50,28 @@ function closestFlag(name: string): string | undefined {
 	}
 
 	return best?.flag;
+}
+
+/** Flag names in the arguments that no option, alias or negation accepts. */
+export function findUnknownFlags(rawArgs: readonly string[]): string[] {
+	const known = new Set(knownFlagNames());
+
+	for (const { options } of Object.values(CLIOptions)) {
+		const { alias } = options as { alias?: string };
+
+		if (alias) {
+			known.add(alias);
+		}
+	}
+
+	const end = rawArgs.indexOf("--");
+	const flagArgs = rawArgs.slice(0, end === -1 ? undefined : end);
+
+	return flagArgs.flatMap((arg) => {
+		const match = /^--?([^=]+)/.exec(arg);
+
+		return match && !known.has(match[1]) ? [match[1]] : [];
+	});
 }
 
 /** Recovers how the user spelled a flag, since yargs reports --no-x as the bare name x. */
