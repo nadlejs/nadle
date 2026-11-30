@@ -1,0 +1,4 @@
+ConfigurationError 2
+CyclicDependencyError 4
+TaskExecutionError 1
+TaskNotFoundError 3

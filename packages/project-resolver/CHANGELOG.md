@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.0.4](https://github.com/nadlejs/nadle/compare/project-resolver/v0.0.3...project-resolver/v0.0.4) (2026-11-30)
+
+
+### Features
+
+* Validate alias config keys against known workspaces ([#701](https://github.com/nadlejs/nadle/issues/701)) ([6868b1d](https://github.com/nadlejs/nadle/commit/6868b1d78394072e647112636fac77a56781c103))
+
+
+### Bug Fixes
+
+* Export TaskIdentifier as a type only in the published types ([7f0ea10](https://github.com/nadlejs/nadle/commit/7f0ea10cd50519b0292ed142459d9e35970ea647))
+* Find local tools from ExecTask, workspaces without a lockfile, and explain unsupported environments ([#815](https://github.com/nadlejs/nadle/issues/815)) ([6f672ac](https://github.com/nadlejs/nadle/commit/6f672ac40d59918e3fbf4bcfc1d449e4a00f4828))
+* Ignore workspace pattern matching the project root ([#702](https://github.com/nadlejs/nadle/issues/702)) ([3a6d959](https://github.com/nadlejs/nadle/commit/3a6d9592ed837bb6e1d5c2ad358f69ba2ceaf49c))
+
+
+### Performance
+
+* Load heavy modules only when a run needs them ([#848](https://github.com/nadlejs/nadle/issues/848)) ([b3564f4](https://github.com/nadlejs/nadle/commit/b3564f4e074eac7faacde1da1685c2df295264e9))
+
+
+### Internal
+
+* **deps:** Bump the minor-updates group across 1 directory with 7 updates ([#616](https://github.com/nadlejs/nadle/issues/616)) ([1d2791d](https://github.com/nadlejs/nadle/commit/1d2791dec488b4df5b7ea3e45877c5dd5f7dcba1))
+* Type against Node 22, the oldest supported version ([bb4b04e](https://github.com/nadlejs/nadle/commit/bb4b04e201266d4f31374f70ed70ae53a34820e4))
+
 ## [0.0.3](https://github.com/nadlejs/nadle/compare/project-resolver/v0.0.2...project-resolver/v0.0.3) (2026-06-12)
 
 

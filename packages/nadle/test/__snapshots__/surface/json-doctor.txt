@@ -1,0 +1,8 @@
+checks
+checks[]
+checks[].message
+checks[].status
+summary
+summary.checks
+summary.errors
+summary.warnings

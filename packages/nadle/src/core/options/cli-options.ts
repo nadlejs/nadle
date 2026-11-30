@@ -221,6 +221,22 @@ export const CLIOptions = {
 			description: "Diagnose project, config, and cache health without executing tasks"
 		}
 	},
+	guide: {
+		key: "guide",
+		options: {
+			type: "string",
+			defaultDescription: "undefined",
+			description: "Print the agent guide and its topics offline; give a topic (or topic/section) to print only that page"
+		}
+	},
+	guideSearch: {
+		key: "guide-search",
+		options: {
+			type: "string",
+			defaultDescription: "undefined",
+			description: "Search the guide topics and CLI flags for a word, offline"
+		}
+	},
 	capabilities: {
 		key: "capabilities",
 		options: {
@@ -288,6 +304,8 @@ function createWorkerCoercer(type: "min" | "max") {
 			return workers;
 		}
 
-		throw new ConfigurationError(Messages.InvalidWorkerConfig(type, workers));
+		throw new ConfigurationError(Messages.InvalidWorkerConfig(type, workers), {
+			input: { field: `--${type}-workers`, observed: workers, expected: "an integer or a percentage" }
+		});
 	};
 }
