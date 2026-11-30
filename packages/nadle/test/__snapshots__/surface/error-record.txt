@@ -1,0 +1,6 @@
+unknown-task (exit 3): code, context, errorCode, errorType, hint, message, status, suggestions
+missing-dependency (exit 3): code, context, errorCode, errorType, hint, message, status, suggestions, task
+failed-task (exit 1): code, context, errorCode, errorType, hint, message, status, task
+failed-tasks (exit 1): code, context, errorCode, errorType, failed, hint, message, status, task
+cycle (exit 4): code, context, errorCode, errorType, hint, message, status
+usage-error (exit 1): code, context, errorCode, errorType, hint, message, status

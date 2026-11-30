@@ -1,0 +1,8 @@
+FORCE_COLOR
+NADLE_MAX_WORKERS
+NO_COLOR
+SHELL
+TERM
+ZSH_NAME
+std-env:isCI
+std-env:isTest
