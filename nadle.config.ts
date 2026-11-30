@@ -96,9 +96,14 @@ tasks.register("bundle", {
 	dependsOn: ["compile"],
 	options: { command: "vp", args: ["pack"] },
 	description: "Bundle all vp pack packages in one pass",
-	outputs: [Outputs.dirs("packages/nadle/lib", "packages/language-server/lib", "packages/vscode-extension/lib")],
+	outputs: [Outputs.dirs("packages/nadle/lib", "packages/nadle/guide", "packages/language-server/lib", "packages/vscode-extension/lib")],
 	inputs: [
 		Inputs.dirs("packages/nadle/src", "packages/language-server/src", "packages/vscode-extension/src"),
+		Inputs.files(
+			"packages/docs/docs/guides/ci.md",
+			"packages/docs/docs/concepts/task.md",
+			"packages/docs/docs/getting-started/features/auto-correction.md"
+		),
 		Inputs.files("vite.config.ts", "tsconfig.src.json", "tsconfig.base.json", "pnpm-lock.yaml")
 	]
 });

@@ -104,6 +104,8 @@ Rules:
 | `--json`             |       | boolean  | `false` | Emit machine-readable JSON from read commands and run results.        |
 | `--doctor`           |       | boolean  | `false` | Diagnose project, config, and cache health; no execution.             |
 | `--capabilities`     |       | boolean  | `false` | Emit a machine-readable JSON description of flags, tasks, and config. |
+| `--guide`            |       | string   |         | Print the shipped agent guide, or one topic of it; no project needed. |
+| `--guide-search`     |       | string   |         | Search guide topics and flags for a word; no project needed.          |
 | `--stacktrace`       |       | boolean  | `false` | Print full stacktrace on error.                                       |
 
 `--continue` changes only which tasks are admitted after a failure: a task whose
@@ -135,9 +137,11 @@ not, and the run still fails with a non-zero exit code. See
 | `--help`    | `-h`  | Show help.           |
 | `--version` | `-v`  | Show version number. |
 
-The help text ends with one line for programs and agents: it names the machine-readable
-options (the agent reporter, JSON output, capabilities) and the address of the agent-facing
-documentation.
+The help text opens, right after the one-line summary, with two or three runnable examples,
+before any option. It ends with one line for programs and agents (it names the machine-readable
+options, the guide option and the address of the agent-facing documentation), a pointer to the
+fields of each JSON mode, and the table of exit codes (see Exit Codes). `completion --help`
+also shows an example.
 
 ## Usage Errors
 
@@ -194,6 +198,27 @@ Completion discovers task names dynamically from the current project, so it alwa
 reflects the tasks actually defined. The completion command and the completion
 callback produce no other output (no banner, footer, or logs).
 
+## Guide
+
+The guide ships with the program and is read through it, with no network, project or
+configuration. The commands below print a result and exit `0`; they run before any
+project is resolved.
+
+- `--guide` prints the agent guide, followed by the list of topics, each with a one-line summary.
+- `--guide <topic>` prints one topic. `--guide <topic>/<section>` prints one section of it,
+  where the section name is its heading in lower case with words joined by hyphens.
+  An unknown topic or section is a usage error (exit code `1`) that lists the valid topics and
+  names the search option.
+- `--guide-search <word>` lists at most ten topics, sections and flags that mention the word,
+  best match first, each with a kind, a name and a summary. With no match it says how to list the topics.
+- With `--json`, the topic list is `{ "pages": [{ "page", "title", "summary", "sections" }] }`,
+  a topic is `{ "page", "title", "summary", "text" }`, and a search is
+  `{ "items": [{ "kind", "name", "summary" }], "truncated" }`.
+
+Topics are the agent guide, the pages of the documentation that matter to a command line
+user (continuous integration, the task model, name correction), and the field list of every JSON
+document. The pages are the same text as the documentation site and are versioned with the program.
+
 ## JSON Output
 
 The `--json` flag switches the read-only inspection commands and the execution of tasks from
@@ -231,6 +256,9 @@ command failed before producing one; a read command that fails prints no failure
 hint on standard output.
 
 `--show-config` and `--config-key` already emit JSON and are unaffected by `--json`.
+
+Each document's top-level fields are listed in the CLI reference, in the guide topic
+`json-output` and in `--capabilities`. A key in a document is always declared there.
 
 A task's `dependsOn`, `inputs`, and `outputs` reflect its declared configuration. `inputs`
 and `outputs` are rendered as `<type>: <pattern>` entries (one per declared pattern).
@@ -332,6 +360,13 @@ The document is the only output (no banner, footer, or logs) and has the shape:
 - `tasks` — the tasks discovered from the live configuration (exactly the set `--list`
   would show), each with its identifier, name, label, workspace, and optional `group`
   and `description`.
+- `schemaVersion` — the version of this document's shape, `1`; fields are only added within a version.
+- `json` — one entry per JSON document of the JSON Output section (`list`, `list-workspaces`,
+  `dry-run`, `graph`, `explain`, `doctor`, `run`): its `mode`, the `command` that prints it,
+  its `shape` (`object` or `array`), a `description`, its top-level `fields` (each with
+  `name`, `type`, `description` and, when it can be absent, `optional`) and a JSON Schema of the
+  document. The fields are declared once and the guide and the CLI reference read the same declaration.
+- `exitCodes` — the exit codes of Exit Codes, each with `code` and `meaning`.
 - `config` — a JSON Schema describing the task configuration object accepted in a
   configuration file (the fields a task may declare, e.g. `dependsOn`, `env`,
   `workingDir`, `inputs`, `outputs`, and caching/retry controls).
