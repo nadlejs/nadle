@@ -7,12 +7,12 @@ import { getWorkspaceById, countDeclaredWorkspaces } from "@nadle/project-resolv
 
 import { BaseHandler } from "./base-handler.js";
 import { stringify } from "../utilities/stringify.js";
-import { checkInputs } from "./doctor-input-checks.js";
 import { NadleError } from "../utilities/nadle-error.js";
 import { MaybeArray } from "../utilities/maybe-array.js";
 import { sanitizeStyled } from "../utilities/sanitize.js";
 import { Declaration } from "../models/cache/declaration.js";
 import { type Finding, checkTaskGraph } from "./doctor-graph-checks.js";
+import { checkInputs, findMissingInputs } from "./doctor-input-checks.js";
 import { type TaskConfiguration } from "../interfaces/task-configuration.js";
 
 type Status = Finding["status"];
@@ -161,12 +161,29 @@ export class DoctorHandler extends BaseHandler {
 
 	private async checkDeclaredInputs(): Promise<Finding[]> {
 		const findings: Finding[] = [];
+		const missingByFile = new Map<string, { pattern: string; tasks: string[] }>();
 
 		for (const task of this.context.taskRegistry.tasks) {
 			const config = task.configResolver();
-			const messages = await checkInputs(task.label, config, this.resolveWorkingDir(task.workspaceId, config));
+			const workingDir = this.resolveWorkingDir(task.workspaceId, config);
+			const messages = await checkInputs(task.label, config);
 
 			findings.push(...messages.map((message) => ({ message, status: "warning" as const })));
+
+			for (const { pattern, resolved } of await findMissingInputs(config, workingDir)) {
+				const entry = missingByFile.get(resolved) ?? { pattern, tasks: [] };
+
+				entry.tasks.push(task.label);
+				missingByFile.set(resolved, entry);
+			}
+		}
+
+		for (const [resolved, { tasks, pattern }] of missingByFile) {
+			findings.push({
+				tasks,
+				status: "warning",
+				message: `Input file "${pattern}" does not exist (resolved to ${resolved}); it is fingerprinted as absent. Declared by: ${tasks.join(", ")}.`
+			});
 		}
 
 		return findings;

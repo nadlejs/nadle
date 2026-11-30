@@ -50,7 +50,7 @@ export class AgentReporter implements Listener {
 	}
 
 	public onExecutionFinish() {
-		if (this.context.options.showConfig) {
+		if (this.context.options.showConfig || this.ownsStdoutDocument()) {
 			return;
 		}
 
@@ -59,6 +59,11 @@ export class AgentReporter implements Listener {
 		}
 
 		this.context.logger.log(this.summaryLine("SUCCESS"));
+	}
+
+	/** A read command under `--json` writes one document to stdout; a summary line would break parsing. */
+	private ownsStdoutDocument(): boolean {
+		return this.context.options.json === true && !this.context.state.structuredRun;
 	}
 
 	private emitProfile() {
@@ -74,7 +79,9 @@ export class AgentReporter implements Listener {
 	}
 
 	public onExecutionFailed(error: unknown) {
-		this.context.logger.log(this.summaryLine("FAILED"));
+		if (!this.ownsStdoutDocument()) {
+			this.context.logger.log(this.summaryLine("FAILED"));
+		}
 
 		if (this.context.options.stacktrace) {
 			this.context.logger.error(sanitizeText(error instanceof Error ? (error.stack ?? error.message) : String(error), { multiline: true }));

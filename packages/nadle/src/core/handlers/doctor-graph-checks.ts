@@ -9,6 +9,8 @@ export interface Finding {
 	/** The task the finding is about, when it concerns one. */
 	task?: string;
 	message: string;
+	/** The tasks the finding is about, when it concerns several (one finding per shared cause). */
+	tasks?: readonly string[];
 	suggestions?: readonly string[];
 	status: "ok" | "warning" | "error";
 }

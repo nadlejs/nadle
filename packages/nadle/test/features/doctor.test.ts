@@ -75,7 +75,7 @@ describe.concurrent("doctor", () => {
 				const { stdout, exitCode } = await settle(exec`--doctor`);
 
 				expect(exitCode).toBe(0);
-				expect(stdout).toContain('input file "src/a.txt" which does not exist');
+				expect(stdout).toContain('Input file "src/a.txt" does not exist');
 				expect(stdout).toContain(Path.join("sub", "src", "a.txt"));
 				expect(stdout).toContain("sub");
 			},
@@ -90,5 +90,32 @@ describe.concurrent("doctor", () => {
 				)
 				.dir("sub")
 				.build()
+		}));
+
+	it("groups a missing input file declared by several tasks into one finding", () =>
+		withGeneratedFixture({
+			files: fixture()
+				.packageJson("doctor-missing-input-grouped")
+				.configRaw(
+					[
+						'import { tasks, Inputs } from "nadle";',
+						"",
+						'tasks.register("one", { run: () => {}, inputs: [Inputs.files("gen.txt")] });',
+						'tasks.register("two", { run: () => {}, inputs: [Inputs.files("gen.txt")] });'
+					].join("\n")
+				)
+				.build(),
+			testFn: async ({ exec }) => {
+				const { stdout } = await settle(exec`--doctor`);
+
+				expect(stdout.match(/does not exist/g)).toHaveLength(1);
+				expect(stdout).toContain("Declared by: one, two.");
+
+				const { checks } = JSON.parse((await settle(exec`--doctor --json`)).stdout);
+				const missing = checks.filter((check: { message: string }) => check.message.includes("does not exist"));
+
+				expect(missing).toHaveLength(1);
+				expect(missing[0]).toMatchObject({ status: "warning", tasks: ["one", "two"] });
+			}
 		}));
 });

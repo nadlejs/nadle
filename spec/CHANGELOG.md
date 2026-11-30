@@ -8,6 +8,11 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.22.2 — 2026-11-30
+
+- 09-cli, 13-reporting: under `--json` a read command's standard output is its document alone under either reporter; the agent reporter writes no summary line there.
+- 09-cli: Doctor reports a missing declared input file once, listing every task that declares it; the JSON check gains a `tasks` array.
+
 ## 4.22.1 — 2026-11-30
 
 - 13-reporting: Untrusted Text covers task group names.

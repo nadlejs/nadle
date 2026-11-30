@@ -6,8 +6,13 @@ import fg from "fast-glob";
 import { MaybeArray } from "../utilities/maybe-array.js";
 import { type TaskConfiguration } from "../interfaces/task-configuration.js";
 
+export interface MissingInput {
+	readonly pattern: string;
+	readonly resolved: string;
+}
+
 /** Warnings about declared inputs that cannot do what the author likely meant. */
-export async function checkInputs(label: string, config: TaskConfiguration, workingDir: string): Promise<string[]> {
+export async function checkInputs(label: string, config: TaskConfiguration): Promise<string[]> {
 	if (config.inputs === undefined) {
 		return [];
 	}
@@ -20,23 +25,26 @@ export async function checkInputs(label: string, config: TaskConfiguration, work
 		];
 	}
 
-	const warnings: string[] = [];
+	return [];
+}
 
-	for (const declaration of declarations) {
+/** Statically declared input files that are absent on disk, with their path resolved against the working directory. */
+export async function findMissingInputs(config: TaskConfiguration, workingDir: string): Promise<MissingInput[]> {
+	const missing: MissingInput[] = [];
+
+	for (const declaration of config.inputs === undefined ? [] : MaybeArray.toArray(config.inputs)) {
 		const staticFiles = declaration.type === "file" ? declaration.patterns.filter((p) => !p.startsWith("!") && !fg.isDynamicPattern(p)) : [];
 
 		for (const pattern of staticFiles) {
 			const resolved = Path.resolve(workingDir, pattern);
 
 			if (!(await exists(resolved))) {
-				warnings.push(
-					`Task ${label} declares input file "${pattern}" which does not exist (resolved to ${resolved} from working directory ${workingDir}); it is fingerprinted as absent.`
-				);
+				missing.push({ pattern, resolved });
 			}
 		}
 	}
 
-	return warnings;
+	return missing;
 }
 
 async function exists(path: string): Promise<boolean> {
