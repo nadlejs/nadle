@@ -1,5 +1,70 @@
 # nadle
 
+## [0.6.2](https://github.com/nadlejs/nadle/compare/nadle/v0.6.1...nadle/v0.6.2) (2026-11-30)
+
+
+### Features
+
+* Add status, code, hint and context to the error record ([#865](https://github.com/nadlejs/nadle/issues/865)) ([b502b9e](https://github.com/nadlejs/nadle/commit/b502b9ec31bd040a4bb271c02055df487c06b169))
+* Address a workspace by package name, unique path suffix or wildcard ([#817](https://github.com/nadlejs/nadle/issues/817)) ([7e9966d](https://github.com/nadlejs/nadle/commit/7e9966d29a2e92e4f2d8fd3c31e011669525bda3))
+* Drop footer IDLE rows no pending task can fill ([#752](https://github.com/nadlejs/nadle/issues/752)) ([567ab77](https://github.com/nadlejs/nadle/commit/567ab77c9b5518cf07d21718df005d4b3bb58174))
+* Fan a root task out to the workspaces that register it ([#809](https://github.com/nadlejs/nadle/issues/809)) ([d262839](https://github.com/nadlejs/nadle/commit/d2628393f87e615e1da038571acc62ca326726d4))
+* Give every error a structured record and validate the task graph in doctor ([#857](https://github.com/nadlejs/nadle/issues/857)) ([37f78ba](https://github.com/nadlejs/nadle/commit/37f78ba9db7121ddf5d321df350f7199dfa56cb0))
+* Include dependents in affected-only runs and explain each selection ([#856](https://github.com/nadlejs/nadle/issues/856)) ([80d5415](https://github.com/nadlejs/nadle/commit/80d541555b01052f10b83ca11e9aac04e01f9796))
+* Let a task opt out of implicit workspace edges ([#811](https://github.com/nadlejs/nadle/issues/811)) ([c2b2542](https://github.com/nadlejs/nadle/commit/c2b254263e8b91604c0b80a21f5a327ac9c26f89))
+* Serve the agent guide offline and lead help with examples ([#866](https://github.com/nadlejs/nadle/issues/866)) ([7765fc7](https://github.com/nadlejs/nadle/commit/7765fc733a665bb58931d12f50faf311a6ff6172))
+* Ship an agent guide and let create-nadle add it to AGENTS.md ([#839](https://github.com/nadlejs/nadle/issues/839)) ([c6e8a37](https://github.com/nadlejs/nadle/commit/c6e8a37dcede9d343db2b0e83a89cd6dd255660c))
+* Write a machine-readable run result with --json ([#838](https://github.com/nadlejs/nadle/issues/838)) ([30e1edc](https://github.com/nadlejs/nadle/commit/30e1edc75c72c710afc41487ef466baa17a3355b))
+
+
+### Bug Fixes
+
+* Bump glob to 14 for GHSA-3g3m-2fjr-6pw4 ([#765](https://github.com/nadlejs/nadle/issues/765)) ([a341318](https://github.com/nadlejs/nadle/commit/a341318c475effd84686f5e7c27cc9b1cbfbdadc))
+* Explain the colon in an invalid task name and show how to migrate script families ([#816](https://github.com/nadlejs/nadle/issues/816)) ([c376d7d](https://github.com/nadlejs/nadle/commit/c376d7d760a13c2b4e51be97e93c62b171dee7bb))
+* Export TaskIdentifier as a type only in the published types ([7f0ea10](https://github.com/nadlejs/nadle/commit/7f0ea10cd50519b0292ed142459d9e35970ea647))
+* Find local tools from ExecTask, workspaces without a lockfile, and explain unsupported environments ([#815](https://github.com/nadlejs/nadle/issues/815)) ([6f672ac](https://github.com/nadlejs/nadle/commit/6f672ac40d59918e3fbf4bcfc1d449e4a00f4828))
+* Honor dry run in clean-cache and fail on two silent usage errors ([#863](https://github.com/nadlejs/nadle/issues/863)) ([a27a87a](https://github.com/nadlejs/nadle/commit/a27a87a5d28d47a6f3980e2c1af2ef1c9ec728f2))
+* Honor negated patterns in input and output declarations and bound hashing concurrency ([#812](https://github.com/nadlejs/nadle/issues/812)) ([520ade0](https://github.com/nadlejs/nadle/commit/520ade029c4b2d836f4b00f59e3b879f6244e7b8))
+* Keep captured output plain and state why a dependent reruns ([#847](https://github.com/nadlejs/nadle/issues/847)) ([d8c5c2c](https://github.com/nadlejs/nadle/commit/d8c5c2cf1db2d67034e8b2b0ee6144ebdfd1a164))
+* Key dependents on the restored outputs after a cache restore ([#855](https://github.com/nadlejs/nadle/issues/855)) ([a813819](https://github.com/nadlejs/nadle/commit/a813819339f35b6e2a3010523cdda001ebf17a06))
+* List every failed task in the agent reporter's closing error ([#766](https://github.com/nadlejs/nadle/issues/766)) ([68867b7](https://github.com/nadlejs/nadle/commit/68867b766556acfcdd8333a3d97dcb7b696bc10e))
+* Log child process output one line per log call ([#762](https://github.com/nadlejs/nadle/issues/762)) ([5fb3171](https://github.com/nadlejs/nadle/commit/5fb3171a8fb47a1167903caddee7c14178065e7e))
+* Make the README quick start and the install instructions run as written ([#805](https://github.com/nadlejs/nadle/issues/805)) ([c74dc4d](https://github.com/nadlejs/nadle/commit/c74dc4da7590270e3a3b4ddec8a65b7fa985c82e))
+* Neutralize control characters in a task group name ([#869](https://github.com/nadlejs/nadle/issues/869)) ([7cc4427](https://github.com/nadlejs/nadle/commit/7cc44274c875faf20ed7525e5a7fdeb74bbbc35a))
+* Neutralize control characters in text nadle did not author ([#864](https://github.com/nadlejs/nadle/issues/864)) ([5dc8f6b](https://github.com/nadlejs/nadle/commit/5dc8f6bf60951bfcb8db301c6aac496ac3ac7da6))
+* Print one-line usage errors, stop calling an empty run successful, and add --strict-names ([#810](https://github.com/nadlejs/nadle/issues/810)) ([3afccda](https://github.com/nadlejs/nadle/commit/3afccdabd8e550683daee849e739f35b5ad11ddf))
+* Quieter read-only commands, complete flags and values, and an opt-in task prefix for output ([#823](https://github.com/nadlejs/nadle/issues/823)) ([b9c86db](https://github.com/nadlejs/nadle/commit/b9c86db3a89ff154cf3146627207c9b104169e59))
+* Restore a missing file output from the cache ([#826](https://github.com/nadlejs/nadle/issues/826)) ([4827b0e](https://github.com/nadlejs/nadle/commit/4827b0e9c9d20b980bc37144368565518985b35a))
+* Settle a canceled task so the sequential walk can advance ([#770](https://github.com/nadlejs/nadle/issues/770)) ([14f9458](https://github.com/nadlejs/nadle/commit/14f945894b723d2f3cf21a25e0d53b75f76a60bb))
+* Show why a task failed and report task-not-found errors once ([#806](https://github.com/nadlejs/nadle/issues/806)) ([3be9102](https://github.com/nadlejs/nadle/commit/3be91029644e951dacd80d062bdbdba8b33c37df))
+* Skip excluded tasks in a root run and apply --since to --dry-run and --graph ([#819](https://github.com/nadlejs/nadle/issues/819)) ([1b20e1f](https://github.com/nadlejs/nadle/commit/1b20e1f8c97d4057a415d7fbe306dff72fbb057d))
+* Stop the child processes of exec tasks when nadle is interrupted ([#820](https://github.com/nadlejs/nadle/issues/820)) ([433345d](https://github.com/nadlejs/nadle/commit/433345d5196414da99a022f426b79d8560f9742e))
+* Treat a missing declared input file as absent instead of failing ([#850](https://github.com/nadlejs/nadle/issues/850)) ([099f3cf](https://github.com/nadlejs/nadle/commit/099f3cfebac9ebbb90f4f5fe4984fd31f54b2798))
+
+
+### Documentation
+
+* Add a CI guide, a status section and corrected Turborepo and Nx guides ([#808](https://github.com/nadlejs/nadle/issues/808)) ([b169a41](https://github.com/nadlejs/nadle/commit/b169a4197ed2044a95f599ad662a024125e3d688))
+
+
+### Performance
+
+* Cap the worker pool at the number of scheduled tasks ([#821](https://github.com/nadlejs/nadle/issues/821)) ([ef805a6](https://github.com/nadlejs/nadle/commit/ef805a68735cc9916eb05f80ba6c9025f70c04ab))
+* Load heavy modules only when a run needs them ([#848](https://github.com/nadlejs/nadle/issues/848)) ([b3564f4](https://github.com/nadlejs/nadle/commit/b3564f4e074eac7faacde1da1685c2df295264e9))
+
+
+### Internal
+
+* Cover the pool executor and name what the single-worker default hides ([#736](https://github.com/nadlejs/nadle/issues/736)) ([9a1347f](https://github.com/nadlejs/nadle/commit/9a1347f596317e151c3f0cf9e077d88eb73bdb71))
+* Delete the nadle benchmarks ([eb763de](https://github.com/nadlejs/nadle/commit/eb763de7ee49915a62b086c0820ddfdab1e7637f))
+* Generate reference pages and feeds for the VitePress docs ([#773](https://github.com/nadlejs/nadle/issues/773)) ([ffd13cf](https://github.com/nadlejs/nadle/commit/ffd13cf49c422245bc962fc50344c4aac351ea7c))
+* Pin the cli surface in committed key-set snapshots ([#867](https://github.com/nadlejs/nadle/issues/867)) ([0c722d4](https://github.com/nadlejs/nadle/commit/0c722d4893d67fa8aa82809daaf2de15bf32fdf5))
+* Raise the nadle bundle size limit to 300 KB ([#854](https://github.com/nadlejs/nadle/issues/854)) ([f970fa2](https://github.com/nadlejs/nadle/commit/f970fa2499487b9664d069c4d6c55afaaed9e486))
+* Skip the tsc failure output tests until child output is line-buffered ([4df1d4b](https://github.com/nadlejs/nadle/commit/4df1d4b6177bcda6ed30fe776ae72e71d7c7613c))
+* Stop the suite from flaking under load and from rewriting snapshots ([#822](https://github.com/nadlejs/nadle/issues/822)) ([3391359](https://github.com/nadlejs/nadle/commit/3391359dbfe96079561e3a93181bed64a353e5e5))
+* Switch the docs site to VitePress ([#776](https://github.com/nadlejs/nadle/issues/776)) ([ee55abd](https://github.com/nadlejs/nadle/commit/ee55abdfbea765c80e523d4d53162027dcc9098d))
+* Type against Node 22, the oldest supported version ([bb4b04e](https://github.com/nadlejs/nadle/commit/bb4b04e201266d4f31374f70ed70ae53a34820e4))
+
 ## [0.6.1](https://github.com/nadlejs/nadle/compare/nadle/v0.6.0...nadle/v0.6.1) (2026-09-30)
 
 
