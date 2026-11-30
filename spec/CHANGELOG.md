@@ -8,6 +8,10 @@ Versioning follows [Semantic Versioning](https://semver.org/):
 - **MINOR**: New concept, new section, or materially expanded rules
 - **PATCH**: Clarifications, corrections, wording improvements
 
+## 4.20.0 — 2026-11-30
+
+- 13-reporting: add Untrusted Text. Foreign text is neutralized in human output (escape sequences stripped; control, bidirectional and invisible characters shown as `\u{XXXX}`); JSON keeps values as data with JSON escapes, and bidirectional and invisible characters are written as `\uXXXX`.
+
 ## 4.19.0 — 2026-11-30
 
 - 09-cli, 12-error-handling: `--clean-cache` honors `--dry-run` (reports the cache directory, deletes nothing). The `completion` command rejects unknown flags with exit 1. `--explain` without a task name exits 1.
