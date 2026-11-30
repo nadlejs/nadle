@@ -3,6 +3,7 @@ import { ROOT_WORKSPACE_ID } from "@nadle/project-resolver";
 import { BaseHandler } from "./base-handler.js";
 import { stringify } from "../utilities/stringify.js";
 import { NadleError } from "../utilities/nadle-error.js";
+import { USAGE_EXIT_CODE } from "../options/usage-error.js";
 import { type TaskScheduler } from "../engine/task-scheduler.js";
 import { formatDeclarations } from "../utilities/declarations.js";
 import { type TaskExplanation, renderTaskExplanation } from "../reporting/task-explanation.js";
@@ -19,9 +20,7 @@ export class ExplainHandler extends BaseHandler {
 		const input = this.context.options.explain;
 
 		if (input === undefined || input === "") {
-			this.context.logger.error("`--explain` needs a task name, e.g. `nadle --explain build`.");
-
-			return;
+			throw new NadleError("`--explain` needs a task name, e.g. `nadle --explain build`.", USAGE_EXIT_CODE);
 		}
 
 		const taskId = this.context.taskRegistry.parse(input, ROOT_WORKSPACE_ID);

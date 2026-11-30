@@ -1,6 +1,6 @@
 // cspell:ignore biuld
 import { it, expect, describe } from "vite-plus/test";
-import { fixture, getStdout, getStderr, readConfig, withGeneratedFixture } from "setup";
+import { settle, fixture, getStdout, getStderr, readConfig, withGeneratedFixture } from "setup";
 
 const dependsOnFiles = fixture()
 	.packageJson("explain")
@@ -68,6 +68,17 @@ describe("--explain", () => {
 
 				expect(stdout).not.toContain("STARTED");
 				expect(stdout).not.toContain("DONE");
+			}
+		}));
+
+	it("exits non-zero when no task name is given", () =>
+		withGeneratedFixture({
+			files: dependsOnFiles,
+			testFn: async ({ exec }) => {
+				const { stdout, stderr, exitCode } = await settle(exec`--explain`);
+
+				expect(`${stdout}${stderr}`).toContain("needs a task name");
+				expect(exitCode).toBe(1);
 			}
 		}));
 
