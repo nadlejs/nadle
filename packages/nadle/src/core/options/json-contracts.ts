@@ -91,7 +91,7 @@ export const JSON_CONTRACTS: readonly JsonContract[] = [
 		command: "nadle --doctor --json",
 		description: "Health checks of the project, config and cache.",
 		fields: [
-			field("checks", "object[]", "Each check has status, message and, for a task, task and suggestions."),
+			field("checks", "object[]", "Each check has status, message and, for a task, task and suggestions; a missing input shared by tasks has tasks."),
 			field("summary", "object", "Counts: checks, warnings, errors.")
 		]
 	},

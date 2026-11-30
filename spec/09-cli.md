@@ -247,7 +247,7 @@ ignoring command and its exit code are unchanged):
 | `--dry-run`         | An object with the ordered execution `plan`; each entry has the task `id`, `label`, its implicit-dependency ids, and the passthrough arguments it would receive. With `--since`, also a `since` object (see Handler Chain).                                  |
 | `--graph`           | An object describing the dependency graph: the requested `roots` and a `nodes` array, each node with `id`, `label`, explicit `dependencies`, and `implicitDependencies`. The `tree`/`mermaid` format choice is ignored.                                      |
 | `--explain`         | An object describing one task: its `label`, whether it was `requestedDirectly`, the `pullPaths` that transitively request it, its `dependents`, its `dependencies` and `transitiveDependencies` (labels), declared `inputs`, and whether caching is enabled. |
-| `--doctor`          | An object with `checks` (each with `status`, `message`, and, when it concerns a task, `task` and `suggestions`) and a `summary` of the `checks`, `warnings` and `errors` counts. The exit code is unchanged.                                                 |
+| `--doctor`          | An object with `checks` (each with `status`, `message`, and, when it concerns a task, `task` and `suggestions`; when it concerns several tasks, `tasks`) and a `summary` of the `checks`, `warnings` and `errors` counts. The exit code is unchanged.        |
 
 When a command fails under `--json`, its failure is also reported as the structured error
 record on the error stream (see Error Handling — Structured Error Output). The record never
@@ -328,15 +328,15 @@ exits non-zero if any check is an error (zero if only warnings or all ok).
 
 The checks are:
 
-| Check                | Warning / error condition                                                                                                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Project              | Reports the detected package manager and workspace count (informational, always ok).                                                                                                  |
-| Declared workspaces  | Warns when the root `package.json` declares a number of `workspaces` that differs from the resolved count.                                                                            |
-| Cache directory      | Warns if the cache directory exists but is not writable.                                                                                                                              |
-| Partial cacheability | Warns for each task that declares `inputs` without `outputs` or vice versa (never cached).                                                                                            |
-| Stale outputs        | Warns for each cacheable task whose declared outputs are entirely missing on disk.                                                                                                    |
-| Declared inputs      | Warns for a verdict-cached task with an empty `inputs` list, and for each statically declared input file that does not exist, naming the path resolved against the working directory. |
-| Task graph           | Errors for each declared dependency that names no registered task, and for each dependency cycle.                                                                                     |
+| Check                | Warning / error condition                                                                                                                                                                                                                             |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project              | Reports the detected package manager and workspace count (informational, always ok).                                                                                                                                                                  |
+| Declared workspaces  | Warns when the root `package.json` declares a number of `workspaces` that differs from the resolved count.                                                                                                                                            |
+| Cache directory      | Warns if the cache directory exists but is not writable.                                                                                                                                                                                              |
+| Partial cacheability | Warns for each task that declares `inputs` without `outputs` or vice versa (never cached).                                                                                                                                                            |
+| Stale outputs        | Warns for each cacheable task whose declared outputs are entirely missing on disk.                                                                                                                                                                    |
+| Declared inputs      | Warns for a verdict-cached task with an empty `inputs` list, and for each statically declared input file that does not exist, naming the path resolved against the working directory. One finding per missing file lists every task that declares it. |
+| Task graph           | Errors for each declared dependency that names no registered task, and for each dependency cycle.                                                                                                                                                     |
 
 With `--json` the report is one JSON document instead of status lines (see JSON Output); the
 exit code rules are unchanged.
