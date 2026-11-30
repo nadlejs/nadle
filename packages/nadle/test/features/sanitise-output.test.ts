@@ -4,7 +4,7 @@ import { it, expect, describe } from "vite-plus/test";
 const HOSTILE = "ok\\u001b[2J\\u001b]0;pwned\\u0007pay\\u202Eusd\\u200b";
 const CONFIG = `import { tasks } from "nadle";
 const bad = "${HOSTILE}";
-tasks.register("a", { description: bad, run: () => {} });
+tasks.register("a", { group: bad, description: bad, run: () => {} });
 tasks.register("b", { dependsOn: ["a"], run: () => { throw new Error(bad); } });
 tasks.register("c", { dependsOn: ["a"], run: () => {} });
 `;
@@ -59,6 +59,7 @@ describe.concurrent("control characters in foreign text", () => {
 
 		expect(list.out).toContain("pay\\u{202E}usd");
 		expect(list.out).not.toContain("pwned\u0007");
+		expect(list.out).toContain("pay\\u{202E}usd\\u{200B}\n");
 
 		const failure = await runCli("b");
 

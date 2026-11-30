@@ -281,8 +281,8 @@ Resolved tasks:
 
 ## Untrusted Text
 
-Text the implementation did not author reaches the output of every mode: task labels and
-descriptions, workspace names and paths from manifests, strings derived from configuration,
+Text the implementation did not author reaches the output of every mode: task labels,
+descriptions, group names, workspace names and paths from manifests, strings derived from configuration,
 arguments echoed back in errors, and the messages of errors thrown by task code. Such text
 MUST be neutralized before it is shown in any human-readable output (lists, explanations,
 graphs, dry runs, doctor findings, reporters and error messages):

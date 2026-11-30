@@ -45,7 +45,7 @@ export class ListHandler extends BaseHandler {
 		for (let groupIndex = 0; groupIndex < groups.length; groupIndex++) {
 			const [groupName, tasks] = groups[groupIndex];
 
-			const label = `${capitalize(groupName)} tasks`;
+			const label = `${capitalize(sanitizeText(groupName))} tasks`;
 			this.context.logger.log(c.bold(label));
 			this.context.logger.log(c.bold(DASH.repeat(label.length)));
 
