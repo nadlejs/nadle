@@ -52,7 +52,7 @@ const project = fixture()
 function recordKeys(stderr: string): string {
 	const line = stderr.split("\n").find((candidate) => candidate.startsWith("{") && candidate.endsWith("}"));
 
-	// A usage error is reported as plain text only; pinned so adding a record is a visible diff.
+	// Failures without a record are pinned as "(no record)" so adding one is a visible diff.
 	if (line === undefined) {
 		return "(no record)";
 	}
@@ -102,6 +102,9 @@ describe("write modes", () => {
 		"lonely --graph",
 		"lonely --explain lonely",
 		"--clean-cache",
+		"--clean-cache --dry-run",
+		"--guide",
+		"--guide-search cache",
 		"emit"
 	];
 

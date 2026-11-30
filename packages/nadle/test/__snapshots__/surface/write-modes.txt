@@ -1,6 +1,9 @@
 --capabilities: read-only
+--clean-cache --dry-run: read-only
 --clean-cache: writes
 --doctor: read-only
+--guide-search cache: read-only
+--guide: read-only
 --list-workspaces: read-only
 --list: read-only
 --show-config: read-only
