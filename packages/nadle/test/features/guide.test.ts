@@ -46,6 +46,12 @@ describe("--guide", () => {
 		expect(stderr).toContain("--guide-search");
 	});
 
+	it("shows control characters of an unknown topic escaped", async () => {
+		const { stderr } = await settle(exec`--guide ${"bad\u001b[31m topic"}`);
+
+		expect(stderr).not.toContain("\u001b");
+	});
+
 	it("finds a topic and a flag by a word", async () => {
 		const { items } = await json(exec`--guide-search cache --json`);
 		const names = items.map((item: { name: string }) => item.name);

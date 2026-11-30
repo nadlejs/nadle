@@ -61,13 +61,13 @@ For flags and exit codes in continuous integration, see [Using Nadle in CI](./gu
 
 ## Exit Codes
 
-| Code | Meaning                                                                                        |
-| ---- | ---------------------------------------------------------------------------------------------- |
-| `0`  | Every requested task succeeded.                                                                |
-| `1`  | A task failed, an unknown option or invalid option value, or an unexpected error.              |
-| `2`  | Invalid configuration: config file missing or cannot be loaded, invalid task names or options. |
-| `3`  | A requested task or workspace was not found.                                                   |
-| `4`  | The task graph contains a dependency cycle.                                                    |
+| Code | Meaning                                                                                                 |
+| ---- | ------------------------------------------------------------------------------------------------------- |
+| `0`  | Every requested task succeeded.                                                                         |
+| `1`  | A task failed, a usage error (unknown option, invalid or missing option value), or an unexpected error. |
+| `2`  | Invalid configuration: config file missing or cannot be loaded, invalid task names or options.          |
+| `3`  | A requested task or workspace was not found.                                                            |
+| `4`  | The task graph contains a dependency cycle.                                                             |
 
 ## JSON Output
 

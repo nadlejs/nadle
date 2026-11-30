@@ -1,5 +1,6 @@
 import Process from "node:process";
 
+import { sanitizeText } from "./core/utilities/sanitize.js";
 import { readPage, searchGuide, loadGuidePages } from "./guide.js";
 
 const out = (text: string): void => void Process.stdout.write(`${text}\n`);
@@ -51,8 +52,9 @@ async function runGuide(packageDir: string, options: { json: boolean; topic?: st
 	const page = readPage(pages, options.topic);
 
 	if (page === undefined) {
+		const topic = sanitizeText(options.topic);
 		Process.stderr.write(
-			`Unknown guide topic ${options.topic}. Topics: ${pages.map((entry) => entry.page).join(", ")}. Try: nadle --guide-search ${options.topic}\n`
+			`Unknown guide topic ${topic}. Topics: ${pages.map((entry) => entry.page).join(", ")}. Try: nadle --guide-search ${topic}\n`
 		);
 		Process.exit(1);
 	}
