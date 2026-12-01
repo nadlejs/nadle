@@ -8,9 +8,9 @@ packages:
 
 # Exact exclusions for versions that must install before the default 24h minimumReleaseAge passes.
 minimumReleaseAgeExclude:
-  - "@nadle/kernel@0.0.2"
-  - "@nadle/project-resolver@0.0.3"
-  - nadle@0.6.0
+  - "@nadle/kernel@0.0.3"
+  - "@nadle/project-resolver@0.0.4"
+  - nadle@0.6.3
   - "@voidzero-dev/vite-plus-core@8.3.8001"
   - "@voidzero-dev/vite-plus-darwin-arm64@1.8.0"
   - "@voidzero-dev/vite-plus-darwin-x64@1.8.0"

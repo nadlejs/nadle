@@ -1,7 +1,5 @@
 [build]
-# --no-cache: the checkout is fresh but node_modules (with the task cache) is kept between builds,
-# and restoring a missing file output from that cache fails.
-command = "nadle packages:docs:buildSite --no-cache"
+command = "nadle packages:docs:buildSite"
 publish = "packages/docs/.vitepress/dist/"
 
 # Pages and feeds of the previous site generator that have no counterpart now.
