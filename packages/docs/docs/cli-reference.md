@@ -137,10 +137,10 @@ and `nadle --guide json-output` prints it offline.
 
 `nadle --doctor --json` prints one object. Health checks of the project, config and cache.
 
-| Field     | Type     | Description                                                           |
-| --------- | -------- | --------------------------------------------------------------------- |
-| `checks`  | object[] | Each check has status, message and, for a task, task and suggestions. |
-| `summary` | object   | Counts: checks, warnings, errors.                                     |
+| Field     | Type     | Description                                                                                                      |
+| --------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
+| `checks`  | object[] | Each check has status, message and, for a task, task and suggestions; a missing input shared by tasks has tasks. |
+| `summary` | object   | Counts: checks, warnings, errors.                                                                                |
 
 ### `error`
 
