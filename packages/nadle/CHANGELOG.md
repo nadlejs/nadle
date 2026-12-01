@@ -1,5 +1,12 @@
 # nadle
 
+## [0.6.3](https://github.com/nadlejs/nadle/compare/nadle/v0.6.2...nadle/v0.6.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* Keep stdout a single json document under the agent reporter ([#872](https://github.com/nadlejs/nadle/issues/872)) ([8bd76a0](https://github.com/nadlejs/nadle/commit/8bd76a0fe8c91b02ae40d9c2850ec3cc29758881))
+
 ## [0.6.2](https://github.com/nadlejs/nadle/compare/nadle/v0.6.1...nadle/v0.6.2) (2026-11-30)
 
 
