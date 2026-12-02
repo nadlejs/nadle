@@ -55,7 +55,7 @@
 		"@types/yargs": "^17.0.35",
 		"@vitest/expect": "catalog:",
 		"fixturify": "^3.0.0",
-		"knip": "^6.47.0",
+		"knip": "^6.49.0",
 		"serialize-javascript": "^7.1.4",
 		"size-limit": "^12.1.0",
 		"strip-ansi": "^7.2.0",
