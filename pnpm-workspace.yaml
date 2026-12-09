@@ -46,7 +46,7 @@ overrides:
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
   vitest: 5.1.1
-  vite-plus: 1.8.0
+  vite-plus: 1.9.0
   "@vitest/coverage-v8": 5.1.1
   "@vitest/expect": 5.1.1
 
