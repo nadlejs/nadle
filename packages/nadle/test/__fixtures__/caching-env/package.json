@@ -3,7 +3,7 @@
 	"type": "module",
 	"private": true,
 	"dependencies": {
-		"glob": "^14.0.2",
+		"glob": "^14.0.7",
 		"nadle": "workspace:*"
 	},
 	"nadle": {
